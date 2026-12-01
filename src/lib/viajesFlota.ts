@@ -387,6 +387,8 @@ function tramoFacturableParaCliente(
         monto?: number | null;
         cantidadFactura?: number | null;
         precioUnitarioFactura?: number | null;
+        cantidad?: number | null;
+        precioUnitario?: number | null;
       }
     | undefined =
     v.clienteId === clienteId
@@ -395,12 +397,14 @@ function tramoFacturableParaCliente(
   if (!tramo) return { pertenece: false, facturable: false };
   if (v.etapa === "cancelado") return { pertenece: true, facturable: false };
 
+  const cantidad = tramo.cantidadFactura ?? tramo.cantidad;
+  const precioUnitario = tramo.precioUnitarioFactura ?? tramo.precioUnitario;
   const tieneMonto =
     (typeof tramo.monto === "number" && tramo.monto > 0) ||
-    (typeof tramo.cantidadFactura === "number" &&
-      tramo.cantidadFactura > 0 &&
-      typeof tramo.precioUnitarioFactura === "number" &&
-      tramo.precioUnitarioFactura > 0);
+    (typeof cantidad === "number" &&
+      cantidad > 0 &&
+      typeof precioUnitario === "number" &&
+      precioUnitario > 0);
 
   const facturable =
     tieneMonto &&

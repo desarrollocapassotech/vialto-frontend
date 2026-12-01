@@ -53,7 +53,10 @@ import {
   formatViajeImporteForListado,
   numeroVisibleViaje,
 } from "@/lib/viajesFlota";
-import { viajeTieneLiquidacionActivaParaTransportista } from "@/lib/viajesComprobantes";
+import {
+  viajeTieneLiquidacionActivaParaTransportista,
+  viajeTieneMontoTransportista,
+} from "@/lib/viajesComprobantes";
 import type { LiquidacionConTransportista } from "@/components/liquidaciones/LiquidacionViewModal";
 import type { Viaje } from "@/types/api";
 import { ordenarAlfabetico } from "@/lib/ordenAlfabetico";
@@ -438,12 +441,13 @@ export function LiquidacionEditModal({
   }, [selectedViajeIds, canEditViajes]);
 
   // Viajes elegibles en la tabla: los ya incluidos + los del transportista que no
-  // tengan otra liquidación activa ni estén cancelados (misma regla que "Nueva liquidación").
+  // tengan otra liquidación activa, no estén cancelados y tengan monto cargado.
   const viajesParaTabla = useMemo(() => {
     return viajesTransportista.filter(
       (v) =>
         selectedViajeIds.has(v.id) ||
         (v.etapa !== "cancelado" &&
+          viajeTieneMontoTransportista(v) &&
           !viajeTieneLiquidacionActivaParaTransportista(v, liq.transportistaId)),
     );
   }, [viajesTransportista, selectedViajeIds]);
