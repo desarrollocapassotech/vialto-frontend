@@ -98,6 +98,8 @@ export interface Viaje {
   estado: string;
   /** Etapa operativa del viaje: pendiente | en_curso | finalizado | cancelado. */
   etapa: string;
+  /** True si un usuario reabrió manualmente el viaje finalizado (evita auto-finalización). */
+  etapaManual?: boolean;
   /** Estado de facturación al cliente (derivado, no editable a mano). */
   facturacionEstado: string;
   /** Estado de liquidación al transportista (derivado); null si no aplica (sin transportista externo o tenant sin integración ARCA). */
