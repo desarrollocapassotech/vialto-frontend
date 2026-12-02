@@ -55,7 +55,6 @@ import {
   facturaLetraFromCondicionIva,
 } from "@/lib/arcaCbteTipo";
 import { apiJson, apiFetch, ApiError } from "@/lib/api";
-import { hoyArgentinaIso, vencimientoPorDefecto } from "@/lib/facturaFechaEmision";
 import { verPdfLiquidacion } from "@/lib/liquidacionContratoPdf";
 import { useToast } from "@/lib/toast";
 import { friendlyError } from "@/lib/friendlyError";
@@ -194,7 +193,10 @@ import { LiquidacionViewModal } from "@/components/liquidaciones/LiquidacionView
 
 // Importaciones para el nuevo flujo de Facturación Inline
 import { FacturaCreateModal } from "@/components/facturacion/FacturaCreateModal";
-import type { FacturaDraft } from "@/components/facturacion/FacturaEditModal";
+import {
+  emptyFacturaDraft,
+  type FacturaDraft,
+} from "@/components/facturacion/FacturaEditModal";
 
 /** Un campo de `ListadoCard` (tarjeta mobile de la grilla). */
 type ListadoCardCampo = { label: ReactNode; value: ReactNode };
@@ -408,22 +410,9 @@ export function ViajesTenantPage({
 
   const [isFacturaModalOpen, setIsFacturaModalOpen] = useState(false);
   const [ordenColumnasAbierto, setOrdenColumnasAbierto] = useState(false);
-  const [facturaDraft, setFacturaDraft] = useState<FacturaDraft>({
-    tipo: "cliente",
-    transportistaId: "",
-    clienteId: "",
-    numero: "",
-    fechaEmision: hoyArgentinaIso(),
-    fechaVencimiento: vencimientoPorDefecto(hoyArgentinaIso()),
-    ivaPct: "",
-    viajeIds: [],
-    facturarPorTramo: false,
-    tramos: [],
-    observaciones: [],
-    comprobanteUrl: null,
-    comprobanteFile: null,
-    letraComprobante: null,
-  });
+  const [facturaDraft, setFacturaDraft] = useState<FacturaDraft>(() =>
+    emptyFacturaDraft(),
+  );
 
   const platform = Boolean(tenantId?.trim());
   const esAdmin = puedeGestionarComoAdminEmpresa(orgRole, user?.publicMetadata);
@@ -458,6 +447,12 @@ export function ViajesTenantPage({
   // `tenantModules`, que trae `ViajesSuperadminPage.tsx` desde `useTenantsList()`) — sin
   // esto la grilla embebida en superadmin siempre caía al badge de "pago transportista"
   // en vez de "sin liquidar"/"liquidado", aunque la empresa sí tuviera Liquidaciones.
+  const hasFacturasArcaResuelto = platform
+    ? canAccessEmisionFacturasArca(tenantModules ?? [])
+    : hasFacturasArca;
+  const hasFacturacionResuelto = platform
+    ? hasFacturasArcaResuelto || canAccessFacturacion(tenantModules ?? [])
+    : hasFacturasArca || hasFacturacionSinArca;
   const hasLiquidoProductoArcaResuelto = platform
     ? canAccessEmisionLiquidoProductoArca(tenantModules ?? [])
     : hasLiquidoProductoArca;
@@ -465,6 +460,9 @@ export function ViajesTenantPage({
     ? hasLiquidoProductoArcaResuelto ||
       canAccessLiquidaciones(tenantModules ?? [])
     : hasLiquidaciones;
+  const modulosTenantCargados = platform
+    ? tenantModules !== undefined
+    : currentTenant != null;
   const tid = tenantId?.trim() ?? "";
   // Empresa solo de flota propia (Tenant.tipoFlota): no terceriza transporte,
   // la columna "Transporte" diría siempre "Flota propia".
@@ -489,17 +487,21 @@ export function ViajesTenantPage({
     const url = platform
       ? `/api/platform/viajes?tenantId=${encodeURIComponent(tid)}`
       : "/api/viajes";
-    apiJson<Viaje[]>(url, () => getToken())
-      .then((data) => {
-        if (!cancelado) setViajesFactura(data);
-      })
-      .catch(() => {
+    void (async () => {
+      try {
+        const data = await apiJson<Viaje[]>(url, () => getToken());
+        if (!cancelado) {
+          setViajesFactura(data);
+          setViajesFacturaLoading(false);
+        }
+      } catch {
         // best-effort: si falla, el selector de viajes de la factura queda vacío
-        if (!cancelado) setViajesFactura([]);
-      })
-      .finally(() => {
-        if (!cancelado) setViajesFacturaLoading(false);
-      });
+        if (!cancelado) {
+          setViajesFactura([]);
+          setViajesFacturaLoading(false);
+        }
+      }
+    })();
     return () => {
       cancelado = true;
     };
@@ -960,10 +962,12 @@ export function ViajesTenantPage({
       // Cada conteo usa exactamente el mismo filtro que aplica su chip; si no, el número
       // no coincide con lo que muestra la grilla al tocarlo.
       const [estadoSF, estadoSL, pagoPag] = await Promise.allSettled([
-        apiJson<ViajesPaginatedResponse>(
-          `${base}facturacionEstado=sin_facturar&page=1&pageSize=1`,
-          () => getToken(),
-        ),
+        hasFacturacionResuelto
+          ? apiJson<ViajesPaginatedResponse>(
+              `${base}facturacionEstado=sin_facturar&page=1&pageSize=1`,
+              () => getToken(),
+            )
+          : Promise.resolve(null),
         // Mismo filtro que aplica el chip "Sin liquidar" (columna Liquidación).
         apiJson<ViajesPaginatedResponse>(
           `${base}liquidacionEstado=sin_liquidar&page=1&pageSize=1`,
@@ -979,7 +983,9 @@ export function ViajesTenantPage({
       // Un conteo que falló queda sin número (no 0: el chip se mostraría "sin registros").
       setResumen({
         sinFacturar:
-          estadoSF.status === "fulfilled" ? estadoSF.value.meta.total : undefined,
+          estadoSF.status === "fulfilled" && estadoSF.value
+            ? estadoSF.value.meta.total
+            : undefined,
         sinLiquidar:
           estadoSL.status === "fulfilled" ? estadoSL.value.meta.total : undefined,
         pagados: pagoPag.status === "fulfilled" ? pagoPag.value : undefined,
@@ -988,7 +994,7 @@ export function ViajesTenantPage({
     return () => {
       cancelled = true;
     };
-  }, [getToken, isLoaded, isSignedIn, platform, tid, resumenVersion]);
+  }, [getToken, hasFacturacionResuelto, isLoaded, isSignedIn, platform, tid, resumenVersion]);
 
   // Opciones acotadas dinámicamente según los filtros activos:
   // cada filtro que se aplica acota las opciones de los demás,
@@ -1722,7 +1728,10 @@ export function ViajesTenantPage({
     viajesSeleccionLote.current.clear();
   }, [clienteIdFiltroActivo, transportistaIdFiltroActivo]);
 
-  const loteFacturarActivo = operaFacturas && clienteIdFiltroActivo.trim() !== "";
+  const loteFacturarActivo =
+    operaFacturas &&
+    hasFacturacionResuelto &&
+    clienteIdFiltroActivo.trim() !== "";
   const loteLiquidarActivo =
     operaLiquidaciones &&
     hasLiquidacionesResuelto &&
@@ -1812,6 +1821,23 @@ export function ViajesTenantPage({
     setLiquidarLote({ transportistaId: tid, viajeIds: seleccion.map((v) => v.id) });
   }
 
+  function abrirNuevaFacturaDesdeViajes(
+    clienteId: string,
+    viajeIds: string[],
+    letraComprobante: FacturaLetra | null = null,
+  ) {
+    setViajesFacturaLoading(true);
+    setFacturaDraft({
+      ...emptyFacturaDraft(),
+      ivaPct: "",
+      clienteId,
+      viajeIds,
+      letraComprobante,
+      conceptos: undefined,
+    });
+    setIsFacturaModalOpen(true);
+  }
+
   function facturarSeleccionMultiple() {
     const ids = viajesSeleccionados()
       .filter(esElegibleFacturarLote)
@@ -1829,23 +1855,7 @@ export function ViajesTenantPage({
       }
     }
 
-    setFacturaDraft({
-      tipo: "cliente",
-      transportistaId: "",
-      clienteId: cid,
-      numero: "",
-      fechaEmision: hoyArgentinaIso(),
-      fechaVencimiento: vencimientoPorDefecto(hoyArgentinaIso()),
-      ivaPct: "",
-      viajeIds: ids,
-      facturarPorTramo: false,
-      tramos: [],
-      observaciones: [],
-      comprobanteUrl: null,
-      comprobanteFile: null,
-      letraComprobante: null,
-    });
-    setIsFacturaModalOpen(true);
+    abrirNuevaFacturaDesdeViajes(cid, ids);
   }
 
   function requestDeleteViaje(v: Viaje) {
@@ -2189,13 +2199,9 @@ export function ViajesTenantPage({
 
   /**
    * "Facturar" y "Liquidar" son acciones separadas (grilla y modal de edición), sin
-   * selector intermedio. Facturar se ofrece si el tenant factura desde Vialto — o si no
-   * tiene Liquidaciones (criterio heredado del viejo selector, que en ese caso iba
-   * directo a la factura).
+   * selector intermedio. Facturar solo se ofrece si la empresa tiene el módulo Facturación.
    */
-  const puedeFacturarDesdeGrilla =
-    operaFacturas &&
-    (platform || hasFacturasArca || hasFacturacionSinArca || !hasLiquidaciones);
+  const puedeFacturarDesdeGrilla = operaFacturas && hasFacturacionResuelto;
   /** Liquidar desde la grilla, los indicadores y el editor. */
   const puedeLiquidarDesdeGrilla = operaLiquidaciones && hasLiquidacionesResuelto;
 
@@ -2322,23 +2328,11 @@ export function ViajesTenantPage({
       setFacturandoLoadingId(null);
     }
 
-    setFacturaDraft({
-      tipo: "cliente",
-      transportistaId: "",
-      clienteId: targetClienteId ?? v.clienteId ?? "",
-      numero: "",
-      fechaEmision: hoyArgentinaIso(),
-      fechaVencimiento: vencimientoPorDefecto(hoyArgentinaIso()),
-      ivaPct: "",
-      viajeIds: [v.id],
-      facturarPorTramo: false,
-      tramos: [],
-      observaciones: [],
-      comprobanteUrl: null,
-      comprobanteFile: null,
-      letraComprobante: letra ?? null,
-    });
-    setIsFacturaModalOpen(true);
+    abrirNuevaFacturaDesdeViajes(
+      targetClienteId ?? v.clienteId ?? "",
+      [v.id],
+      letra ?? null,
+    );
   }
 
   async function abrirFacturaModalEnContexto(
@@ -2462,10 +2456,9 @@ export function ViajesTenantPage({
   // Columna "Etapa": una sola línea con hasta 3 íconos (etapa, factura, liquidación),
   // cada uno visible según la configuración de campos del tenant.
   const mostrarColumnaEtapa = isViajeFieldVisible("detalle_viaje", "etapa");
-  const mostrarColumnaFactura = isViajeFieldVisible(
-    "detalle_viaje",
-    "facturacionEstado",
-  );
+  const mostrarColumnaFactura =
+    hasFacturacionResuelto &&
+    isViajeFieldVisible("detalle_viaje", "facturacionEstado");
   const mostrarColumnaLiquidacion = isViajeFieldVisible(
     "detalle_viaje",
     "liquidacionEstado",
@@ -2484,9 +2477,7 @@ export function ViajesTenantPage({
 
   // Filtros de la columna Etapa. Los estados de AFIP solo se ofrecen si el tenant
   // emite por ARCA (sin ARCA nunca existen y el filtro siempre vendría vacío).
-  const arcaFacturasResuelto = platform
-    ? canAccessEmisionFacturasArca(tenantModules ?? [])
-    : hasFacturasArca;
+  const arcaFacturasResuelto = hasFacturasArcaResuelto;
   const opcionesFiltroFacturacion: { value: string; label: string }[] = [
     { value: "", label: "Todas" },
     { value: "sin_facturar", label: "Sin facturar" },
@@ -2537,6 +2528,7 @@ export function ViajesTenantPage({
   const viajesExportColumnsDisponibles = VIAJES_EXPORT_COLUMNS.filter((c) => {
     if (c.id === "chofer") return mostrarColumnaChofer;
     if (c.id === "transportista") return mostrarColumnaTransporte;
+    if (c.id === "estadoFacturacion") return mostrarColumnaFactura;
     if (c.id === "estadoPago") return mostrarPagosTransportista;
     if (c.id === "idPropio2") return mostrarColumnaIdPropio2;
     if (c.id === "numero") return mostrarColumnaIdSistema;
@@ -2584,6 +2576,15 @@ export function ViajesTenantPage({
       aplicarFiltroColumnaObservaciones("");
     }
   }, [mostrarColumnaObservaciones]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (
+      modulosTenantCargados &&
+      !mostrarColumnaFactura &&
+      facturacionFiltro.trim()
+    ) {
+      aplicarFiltroFacturacion("");
+    }
+  }, [modulosTenantCargados, mostrarColumnaFactura]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const mostrarCargandoListado = !error && (rows === null || listadoRefetching);
 
@@ -3429,6 +3430,7 @@ export function ViajesTenantPage({
             onFiltroFacturacion={aplicarFiltroFacturacion}
             onFiltroLiquidacion={aplicarFiltroLiquidacion}
             onFiltroPago={aplicarFiltroPagoTransportista}
+            mostrarFiltroFacturacion={mostrarColumnaFactura}
             mostrarFiltroPago={mostrarPagosTransportista}
             mostrarFiltroLiquidacion={mostrarColumnaLiquidacion}
           />
@@ -3888,6 +3890,7 @@ export function ViajesTenantPage({
                       : undefined
                   }
                   onReintentarFactura={(() => {
+                    if (!puedeFacturarDesdeGrilla) return undefined;
                     const id = facturaIdConErrorDeViaje(v);
                     return id ? () => abrirEmisionFactura(id) : undefined;
                   })()}
@@ -3898,6 +3901,7 @@ export function ViajesTenantPage({
                       : undefined;
                   })()}
                   onContinuarFactura={(() => {
+                    if (!puedeFacturarDesdeGrilla) return undefined;
                     const id = facturaBorradorIdDeViaje(v);
                     return id ? () => abrirEmisionFactura(id) : undefined;
                   })()}
@@ -3960,7 +3964,7 @@ export function ViajesTenantPage({
               )}
               {v.etapa?.toLowerCase() !== "cancelado" && (
                 <>
-                  {isViajeFieldVisible("detalle_viaje", "facturacionEstado") && (
+                  {mostrarColumnaFactura && (
                     <ViajeFacturacionIndicador
                       viaje={v}
                       idPropio2Habilitado={idPropio2Habilitado(currentTenant)}
@@ -4169,6 +4173,7 @@ export function ViajesTenantPage({
                       : undefined
                   }
                   onReintentarFactura={(() => {
+                    if (!puedeFacturarDesdeGrilla) return undefined;
                     const id = facturaIdConErrorDeViaje(v);
                     return id ? () => abrirEmisionFactura(id) : undefined;
                   })()}
@@ -4179,6 +4184,7 @@ export function ViajesTenantPage({
                       : undefined;
                   })()}
                   onContinuarFactura={(() => {
+                    if (!puedeFacturarDesdeGrilla) return undefined;
                     const id = facturaBorradorIdDeViaje(v);
                     return id ? () => abrirEmisionFactura(id) : undefined;
                   })()}
@@ -4351,7 +4357,7 @@ export function ViajesTenantPage({
               }
               onContinuarFactura={(() => {
                 const id = facturaBorradorIdDeViaje(viajeEditor.viajeSnapshot);
-                return id && operaFacturas ? () => abrirEmisionFactura(id) : undefined;
+                return id && puedeFacturarDesdeGrilla ? () => abrirEmisionFactura(id) : undefined;
               })()}
               onContinuarLiquidacion={(() => {
                 const id = liquidacionBorradorIdDeViaje(viajeEditor.viajeSnapshot);

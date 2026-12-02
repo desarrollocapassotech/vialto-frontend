@@ -70,6 +70,7 @@ import {
   canAccessStock,
 } from "@/lib/tenantModules";
 import { calcularSaldoTransportista } from "@/lib/viajesTransportistaPagos";
+import { formatPesoTnTexto } from "@/lib/productosViaje";
 import { nroComprobante } from "@/lib/arcaCbteTipo";
 
 function fmtDate(iso: string | null | undefined) {
@@ -92,16 +93,33 @@ function rutaClienteAdicional(c: ViajeCliente): string {
   );
 }
 
-function cargaClienteAdicional(c: ViajeCliente, mostrarUnidad?: boolean): ReactNode {
+function textoLineaCargaDetalle(
+  p: {
+    producto: { nombre: string };
+    cantidad?: number | null;
+    pesoTn?: number | null;
+    presentacion?: { nombre: string } | null;
+  },
+  opts: { mostrarUnidad?: boolean; mostrarPeso?: boolean },
+): string {
+  const unidad =
+    opts.mostrarUnidad && p.presentacion?.nombre ? ` ${p.presentacion.nombre}` : "";
+  const base = `${p.producto.nombre}${p.cantidad != null ? ` × ${p.cantidad}${unidad}` : unidad ? ` (${p.presentacion?.nombre})` : ""}`;
+  const peso = opts.mostrarPeso ? formatPesoTnTexto(p.pesoTn) : null;
+  return `${base}${peso ? ` · ${peso}` : ""}`;
+}
+
+function cargaClienteAdicional(
+  c: ViajeCliente,
+  opts: { mostrarUnidad?: boolean; mostrarPeso?: boolean },
+): ReactNode {
   const productos = [...(c.productosCliente ?? [])].sort((a, b) => a.orden - b.orden);
   if (!productos.length) return "—";
   return (
     <div className="flex flex-col gap-0.5">
-      {productos.map((p, idx) => {
-        const unidad = mostrarUnidad && p.presentacion?.nombre ? ` ${p.presentacion.nombre}` : "";
-        const texto = `${p.producto.nombre}${p.cantidad != null ? ` × ${p.cantidad}${unidad}` : unidad ? ` (${p.presentacion?.nombre})` : ""}`;
-        return <span key={p.id ?? idx}>{texto}</span>;
-      })}
+      {productos.map((p, idx) => (
+        <span key={p.id ?? idx}>{textoLineaCargaDetalle(p, opts)}</span>
+      ))}
     </div>
   );
 }
@@ -281,7 +299,8 @@ export function ViajeViewModal({
     mods == null ||
     canAccessFacturacion(mods) ||
     canAccessEmisionFacturasArca(mods) ||
-    !!viaje.facturaId;
+    !!viaje.facturaId ||
+    (viaje.clientesViaje ?? []).some((c) => !!c.facturaId);
   const tieneLiqArca =
     hasLiquidoProductoArca ||
     (mods != null && canAccessEmisionLiquidoProductoArca(mods));
@@ -307,13 +326,15 @@ export function ViajeViewModal({
   const ver = (key: string) => isVisible("detalle_viaje", key);
   const tieneStock = canAccessStock(tenantEfectivo?.modules ?? currentTenant?.modules ?? []);
   const mostrarUnidad = tieneStock && ver("unidadCarga");
+  const mostrarPeso = ver("pesoCarga");
+  const opcionesCargaDetalle = { mostrarUnidad, mostrarPeso };
   const productosDetalle = viaje.productosViaje?.length ? (
     <div className="flex flex-col gap-0.5">
-      {viaje.productosViaje.map((p, idx) => {
-        const unidad = mostrarUnidad && p.presentacion?.nombre ? ` ${p.presentacion.nombre}` : "";
-        const texto = `${p.producto.nombre}${p.cantidad != null ? ` × ${p.cantidad}${unidad}` : unidad ? ` (${p.presentacion?.nombre})` : ""}`;
-        return <span key={p.id ?? idx}>{texto}</span>;
-      })}
+      {viaje.productosViaje.map((p, idx) => (
+        <span key={p.id ?? idx}>
+          {textoLineaCargaDetalle(p, opcionesCargaDetalle)}
+        </span>
+      ))}
     </div>
   ) : null;
 
@@ -351,7 +372,7 @@ export function ViajeViewModal({
         id: c.id,
         nombre: c.cliente?.nombre || "—",
         ruta: rutaClienteAdicional(c),
-        carga: cargaClienteAdicional(c, mostrarUnidad),
+        carga: cargaClienteAdicional(c, opcionesCargaDetalle),
         monedaMonto: c.monedaMonto,
         facturado: !facturacionPermiteVincular(c.facturacionEstado),
         ivaPct: c.factura?.ivaPct ?? null,
@@ -929,7 +950,7 @@ export function ViajeViewModal({
           >
             Cerrar
           </button>
-          {onFacturar && (
+          {tieneFacturacion && onFacturar && (
             <button
               type="button"
               onClick={onFacturar}
@@ -1109,21 +1130,25 @@ export function ViajeViewModal({
                   cell: (c) => c.carga,
                   tdClassName: `${listadoTablaTdClass} text-vialto-steel`,
                 },
-                {
-                  id: "facturado",
-                  header: "Facturado",
-                  cell: (c) =>
-                    c.facturado
-                      ? `Sí${c.ivaPct != null ? ` (${c.ivaPct}% IVA)` : ""}`
-                      : "No",
-                  tdClassName: `${listadoTablaTdClass} text-vialto-steel whitespace-nowrap`,
-                },
+                ...(tieneFacturacion
+                  ? [
+                      {
+                        id: "facturado",
+                        header: "Facturado",
+                        cell: (c: (typeof clientesDetalle)[number]) =>
+                          c.facturado
+                            ? `Sí${c.ivaPct != null ? ` (${c.ivaPct}% IVA)` : ""}`
+                            : "No",
+                        tdClassName: `${listadoTablaTdClass} text-vialto-steel whitespace-nowrap`,
+                      },
+                    ]
+                  : []),
                 {
                   id: "monto",
                   header: "Monto",
                   cell: (c) => (
                     <span className="inline-flex items-center justify-end gap-1.5">
-                      {c.facturado && c.ivaPct != null && (
+                      {tieneFacturacion && c.facturado && c.ivaPct != null && (
                         <span
                           className="rounded-sm border border-black/10 px-1 py-px text-[9px] font-normal uppercase tracking-wide text-vialto-steel"
                           title={`Incluye ${c.ivaPct}% de IVA`}

@@ -1604,24 +1604,35 @@ export function CrearLiquidacionManualModal({
                       {transportistaNombre}
                     </span>
                   </div>
+                  {/* Montos de la liquidación emitida (lo autorizado por ARCA, igual que el
+                      PDF). Antes el neto sumaba los conceptos con su IVA y el IVA no los
+                      incluía: con gastos en contra, neto e IVA salían corridos (NyM, CVLP 165). */}
                   <div className="flex justify-between text-xs">
                     <span className="text-vialto-steel">Neto</span>
                     <span className="tabular-nums text-vialto-charcoal">
                       {fmtLiquidacionMoney(
-                        (netoGravado ?? 0) + conceptosEfecto,
+                        liquidacionEmitida
+                          ? liquidacionEmitida.liquido - liquidacionEmitida.gastosAdminIva
+                          : (netoGravadoPdf ?? 0),
                       )}
                     </span>
                   </div>
                   <div className="flex justify-between text-xs">
                     <span className="text-vialto-steel">IVA</span>
                     <span className="tabular-nums text-vialto-charcoal">
-                      {fmtLiquidacionMoney(ivaMonto ?? 0)}
+                      {fmtLiquidacionMoney(
+                        liquidacionEmitida
+                          ? liquidacionEmitida.gastosAdminIva
+                          : (ivaTotalPdf ?? 0),
+                      )}
                     </span>
                   </div>
                   <div className="flex justify-between text-xs font-semibold text-vialto-charcoal border-t border-black/10 pt-1.5 mt-0.5">
                     <span>Total</span>
                     <span className="tabular-nums">
-                      {fmtLiquidacionMoney(totalALiquidar ?? 0)}
+                      {fmtLiquidacionMoney(
+                        liquidacionEmitida ? liquidacionEmitida.liquido : (totalALiquidar ?? 0),
+                      )}
                     </span>
                   </div>
                 </section>

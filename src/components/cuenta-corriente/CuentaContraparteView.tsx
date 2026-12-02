@@ -101,6 +101,8 @@ type MovimientoConSaldo = MovimientoCc & {
   comprobanteMostrado: string | null;
   /** Cobro/pago imputado: el número de cada factura/liquidación que cancela (tooltip y filtro). */
   comprobantesImputados: string[];
+  /** Columna Viaje: los del movimiento o, en un cobro/pago, los de lo que cancela. */
+  viajesMostrados: string[];
 };
 
 /**
@@ -299,12 +301,22 @@ export function CuentaContraparteView({
               (id) => porId.get(id)?.numeroComprobante?.trim() || 'Sin número',
             )
           : [];
+      const viajesPropios = m.viajesReferencia ?? [];
+      const viajesMostrados =
+        viajesPropios.length > 0 || m.tipo !== 'pago'
+          ? viajesPropios
+          : [
+              ...new Set(
+                (m.cargosImputadosIds ?? []).flatMap((id) => porId.get(id)?.viajesReferencia ?? []),
+              ),
+            ];
       conSaldo.push({
         ...m,
         saldoAcumulado: acumulado,
         saldosAcumulados: Object.fromEntries(acumuladoPorMoneda),
         cargoUnico,
         comprobantesImputados,
+        viajesMostrados,
         comprobanteMostrado: m.numeroComprobante?.trim() || null,
       });
     }
@@ -315,6 +327,7 @@ export function CuentaContraparteView({
   const [hastaFiltro, setHastaFiltro] = useState('');
   const [tipoFiltro, setTipoFiltro] = useState('');
   const [comprobanteFiltro, setComprobanteFiltro] = useState('');
+  const [viajeFiltro, setViajeFiltro] = useState('');
   // Estado de imputación (Sin imputar / Imputado en parte / Imputado). Vacío = todos.
   const [imputacionFiltro, setImputacionFiltro] = useState<EstadoImputacionComprobanteCc | ''>('');
   // Filtro de la columna Moneda.
@@ -337,11 +350,12 @@ export function CuentaContraparteView({
     if (desdeFiltro || hastaFiltro) n += 1;
     if (tipoFiltro.trim()) n += 1;
     if (comprobanteFiltro.trim()) n += 1;
+    if (viajeFiltro.trim()) n += 1;
     if (imputacionFiltro) n += 1;
     if (monedaFiltro) n += 1;
     if (filtroRapido) n += 1;
     return n;
-  }, [desdeFiltro, hastaFiltro, tipoFiltro, comprobanteFiltro, imputacionFiltro, monedaFiltro, filtroRapido]);
+  }, [desdeFiltro, hastaFiltro, tipoFiltro, comprobanteFiltro, viajeFiltro, imputacionFiltro, monedaFiltro, filtroRapido]);
   const anyFiltroActivo = activeFilterCount > 0;
 
   // Filtro solo de despliegue: se aplica sobre `movimientosConSaldo` (ya calculado con
@@ -367,6 +381,11 @@ export function CuentaContraparteView({
         )
       )
         return false;
+      if (
+        viajeFiltro.trim() &&
+        !m.viajesMostrados.some((v) => v.toLowerCase().includes(viajeFiltro.trim().toLowerCase()))
+      )
+        return false;
       return true;
     });
   }, [
@@ -377,6 +396,7 @@ export function CuentaContraparteView({
     hastaFiltro,
     tipoFiltro,
     comprobanteFiltro,
+    viajeFiltro,
     filtroRapido,
   ]);
 
@@ -388,6 +408,7 @@ export function CuentaContraparteView({
     setHastaFiltro('');
     setTipoFiltro('');
     setComprobanteFiltro('');
+    setViajeFiltro('');
   }
 
   /**
@@ -687,6 +708,17 @@ export function CuentaContraparteView({
     />
   );
 
+  const viajeFiltroInput = (
+    <input
+      type="text"
+      value={viajeFiltro}
+      onChange={(e) => setViajeFiltro(e.target.value)}
+      placeholder="Buscar…"
+      className={`${filtroInputClass} ${viajeFiltro.trim() ? 'text-vialto-fire' : 'text-vialto-charcoal'}`}
+      aria-label="Filtrar por viaje"
+    />
+  );
+
   // Orden lógico del circuito (no alfabético): sin imputar → en parte → imputado.
   const imputacionFiltroInput = (
     <select
@@ -865,6 +897,27 @@ export function CuentaContraparteView({
             ),
             tdClassName: `${listadoTablaTdClass} text-vialto-steel`,
           },
+          // Viaje de la factura/liquidación/compra (pedido de LSF, nov 2026); en un cobro/pago,
+          // los de lo que cancela. Varios: el primero + "+N", todos en el tooltip.
+          {
+            id: 'viaje',
+            header: 'Viaje',
+            cell: (m: MovimientoConSaldo) =>
+              m.viajesMostrados.length === 0 ? (
+                '—'
+              ) : (
+                <span
+                  className="flex items-center gap-1 whitespace-nowrap"
+                  title={m.viajesMostrados.join('\n')}
+                >
+                  <TruncarInicio className="max-w-[9rem]">{m.viajesMostrados[0]}</TruncarInicio>
+                  {m.viajesMostrados.length > 1 && (
+                    <span className="text-xs text-vialto-steel">+{m.viajesMostrados.length - 1}</span>
+                  )}
+                </span>
+              ),
+            tdClassName: `${listadoTablaTdClass} text-vialto-steel`,
+          },
           {
             id: 'debe',
             header: 'Debe',
@@ -934,6 +987,9 @@ export function CuentaContraparteView({
             <ListadoFiltroCampo label="Comprobante" active={!!comprobanteFiltro.trim()}>
               {comprobanteFiltroInput}
             </ListadoFiltroCampo>
+            <ListadoFiltroCampo label="Viaje" active={!!viajeFiltro.trim()}>
+              {viajeFiltroInput}
+            </ListadoFiltroCampo>
             <ListadoFiltroCampo label="Imputación" active={!!imputacionFiltro}>
               {imputacionFiltroInput}
             </ListadoFiltroCampo>
@@ -983,6 +1039,16 @@ export function CuentaContraparteView({
                 onClear={() => setComprobanteFiltro('')}
               >
                 {comprobanteFiltroInput}
+              </ViajesListadoHeaderFiltro>
+            </th>
+            <th scope="col" rowSpan={filasHead} className={`${listadoTablaThClass} align-top`}>
+              <ViajesListadoHeaderFiltro
+                title="Viaje"
+                filterActive={!!viajeFiltro.trim()}
+                filterSignature={viajeFiltro}
+                onClear={() => setViajeFiltro('')}
+              >
+                {viajeFiltroInput}
               </ViajesListadoHeaderFiltro>
             </th>
             <th scope="col" rowSpan={filasHead} className={`${listadoTablaThClass} align-top`}>

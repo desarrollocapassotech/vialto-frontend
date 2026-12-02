@@ -52,6 +52,11 @@ export type MovimientoCc = {
   vencimientoEditable?: boolean;
   /** Cobro/pago: cargos a los que está imputado (sin repetir). */
   cargosImputadosIds?: string[];
+  /**
+   * ID de los viajes del movimiento (ID propio o número): los de su factura, liquidación o
+   * compra, o el del viaje del que salió el pago. Una anulación trae los del original.
+   */
+  viajesReferencia?: string[];
   /** Cobro/pago: cuánto se aplicó a cada cargo, con el id de la imputación (para deshacerla). */
   imputacionesPorCargo?: { imputacionId: string; cargoId: string; importe: number }[];
   /**
