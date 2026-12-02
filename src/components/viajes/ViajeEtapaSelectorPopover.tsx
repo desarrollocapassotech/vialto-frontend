@@ -1,4 +1,4 @@
-﻿import {
+import {
   useEffect,
   useLayoutEffect,
   useRef,
@@ -27,7 +27,6 @@ import {
   facturacionEstadoAgregado,
   tooltipEtapaViaje,
 } from "@/lib/viajesIndicadores";
-import { evaluarValorizacionViaje } from "@/lib/viajesValorizacion";
 import { numeroVisibleViaje } from "@/lib/viajesFlota";
 import type { Viaje } from "@/types/api";
 
@@ -60,8 +59,6 @@ export function ViajeEtapaSelectorPopover({
 
   const botonRef = useRef<HTMLButtonElement | HTMLSpanElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
-
-  const valorizacion = evaluarValorizacionViaje(viaje);
 
   // Un miembro no puede cambiar la etapa de un viaje que ya está finalizado.
   const bloqueadoPorRol = !esAdmin && viaje.etapa === "finalizado";
@@ -229,12 +226,6 @@ export function ViajeEtapaSelectorPopover({
                 const esActual = viaje.etapa === etapa;
                 const esSeleccionada = etapaSeleccionada === etapa;
 
-                // Validación preventiva: 'finalizado' requiere estar valorizado para poder transicionar
-                const deshabilitadoPorValorizacion =
-                  !esActual &&
-                  etapa === "finalizado" &&
-                  !valorizacion.valorizado;
-
                 // Validación preventiva: 'cancelado' requiere no tener factura ni liquidación vigente
                 const estadoFact = facturacionEstadoAgregado(viaje);
                 const tieneFacturaVigente = !["sin_facturar", "anulado"].includes(
@@ -249,16 +240,10 @@ export function ViajeEtapaSelectorPopover({
                   etapa === "cancelado" &&
                   (tieneFacturaVigente || tieneLiquidacionVigente);
 
-                const disabled =
-                  esActual ||
-                  deshabilitadoPorValorizacion ||
-                  deshabilitadoPorComprobante;
+                const disabled = esActual || deshabilitadoPorComprobante;
 
                 let motivoDisabled: ReactNode = null;
-                if (deshabilitadoPorValorizacion) {
-                  motivoDisabled =
-                    valorizacion.mensajePendiente ?? "No valorizado";
-                } else if (deshabilitadoPorComprobante) {
+                if (deshabilitadoPorComprobante) {
                   if (tieneFacturaVigente && tieneLiquidacionVigente) {
                     motivoDisabled =
                       "Factura y liquidación vigentes: anulalas antes de cancelar";
