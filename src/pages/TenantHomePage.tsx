@@ -85,6 +85,7 @@ export function TenantHomePage() {
     vehiculos: maestro.vehiculos,
     hasFacturasArca: hasFacturasArca,
     validarCiudades: tenant?.recomendacionCiudadesHabilitada !== false,
+    tenantModules: tenant?.modules,
     refreshMaestroListas: async () => {
       const [clientes, choferes, transportistas, vehiculos] = await Promise.all(
         [

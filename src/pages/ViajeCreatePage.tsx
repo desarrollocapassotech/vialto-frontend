@@ -617,10 +617,14 @@ export function ViajeCreatePage() {
   }
 
   // ─── NAVEGACIÓN ENTRE PASOS ───────────────────────────────────────────────
+  const mostrarUnidad =
+    canAccessStock(tenantConfig?.modules ?? tenantEfectivo?.modules ?? []) &&
+    isVisible("alta_viaje", "unidadCarga");
   // Alta: todas las tarjetas de cliente completas (ver `validarClientesRows`, modo `completo`).
   const opcionesValidacionClientes = {
     completo: true,
     desglose: desgloseActivo,
+    mostrarUnidad,
   };
   // Después de un intento fallido (Continuar / Agregar cliente / Crear), los campos
   // que faltan se marcan en rojo. Se calcula en vivo: al completar un campo deja de
@@ -1042,7 +1046,7 @@ export function ViajeCreatePage() {
           ...destinosPayloadParaApi(destinosVal.destinos),
           fechaCarga: fechaHoraToIso(fechaCarga, horaCarga),
           fechaDescarga: fechaHoraToIso(fechaDescarga, horaDescarga),
-          productoItems: productoItemsParaApi(principal.productoItems),
+          productoItems: productoItemsParaApi(principal.productoItems, mostrarUnidad),
           detalleCarga: detalleCarga.trim() || undefined,
           observaciones: observaciones.trim() || undefined,
           numeroIdentificacionPersonalizado:
@@ -1073,7 +1077,7 @@ export function ViajeCreatePage() {
           ...gananciaBrutaManualPayload,
           otrosGastos: otrosGastos.map(otroGastoDraftToApi).filter(Boolean),
           pagosTransportista: externo ? pagosTransportistaApi : [],
-          clientes: clientesPayloadParaApi(clientesRows.slice(1)),
+          clientes: clientesPayloadParaApi(clientesRows.slice(1), mostrarUnidad),
         }),
       });
 
@@ -1305,7 +1309,7 @@ export function ViajeCreatePage() {
                 clientes={clientes}
                 desgloseActivo={desgloseActivo}
                 mostrarProductos={isVisible("alta_viaje", "productoItems")}
-                mostrarUnidad={canAccessStock(tenantConfig?.modules ?? tenantEfectivo?.modules ?? []) && isVisible("alta_viaje", "unidadCarga")}
+                mostrarUnidad={mostrarUnidad}
                 mostrarPeso={isVisible("alta_viaje", "pesoCarga")}
                 tenantId={tenantId}
                 paises={paisesConSesion}

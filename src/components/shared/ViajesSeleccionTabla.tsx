@@ -1,4 +1,4 @@
-﻿import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { CalendarDays, Filter, Search, X } from "lucide-react";
 import { Spinner } from "@/components/ui/Spinner";
 import { numeroVisibleViaje } from "@/lib/viajesFlota";
@@ -16,7 +16,11 @@ export type ViajeSeleccionable = {
   destino: string | null;
   choferId?: string | null;
   chofer?: { nombre: string } | null;
-  productosViaje?: Array<{ producto: { nombre: string } }>;
+  productosViaje?: Array<{
+    producto?: { nombre: string } | null;
+    presentacion?: { nombre: string } | null;
+    cantidad?: number | null;
+  }>;
   transportista?: { nombre: string } | null;
   cliente?: { nombre: string } | null;
 };

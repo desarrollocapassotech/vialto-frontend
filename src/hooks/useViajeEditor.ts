@@ -42,10 +42,13 @@ import { evaluarValorizacionViaje } from "@/lib/viajesValorizacion";
 import { fechaHoraToIso, isoToFechaHora } from "@/lib/viajeFechaHora";
 import {
   esCantidadManualInicial,
+  esCargaItemValida,
+  indicesCargaDuplicada,
   mergeOpcionesProducto,
   productoItemsDesdeViaje,
   productoItemsParaApi,
 } from "@/lib/productosViaje";
+import { canAccessStock } from "@/lib/tenantModules";
 import {
   destinosPayloadParaApi,
   destinosRowsDesdeViaje,
@@ -102,6 +105,8 @@ export type UseViajeEditorConfig = {
   hasFacturasArca?: boolean;
   /** `Tenant.recomendacionCiudadesHabilitada` (default true): false = origen/destinos en texto libre, sin validar contra el catálogo. */
   validarCiudades?: boolean;
+  /** Módulos habilitados de la empresa editada (para resolver `unidadCarga`). */
+  tenantModules?: string[];
 };
 
 function mensajeErrorTransportistaEfectivoExternoLocal(
@@ -551,7 +556,24 @@ export function useViajeEditor(config: UseViajeEditorConfig) {
       return;
     }
     setDestinosError(null);
-    const clientesValidacion = await validarClientesRows(draft.clientesRows, validarCiudades);
+    const mostrarUnidad =
+      canAccessStock(configRef.current.tenantModules ?? []) &&
+      isVisible("edicion_viaje", "unidadCarga");
+    if (
+      draft.productoItems.some((item) => !esCargaItemValida(item, mostrarUnidad))
+    ) {
+      setError("Completá los campos de carga marcados en rojo.");
+      return;
+    }
+    if (indicesCargaDuplicada(draft.productoItems, mostrarUnidad).size > 0) {
+      setError("No se puede repetir la misma carga con la misma unidad.");
+      return;
+    }
+    const clientesValidacion = await validarClientesRows(
+      draft.clientesRows,
+      validarCiudades,
+      { mostrarUnidad },
+    );
     if (!clientesValidacion.ok) {
       setClientesRowErrors(clientesValidacion.rowErrors);
       setError(clientesValidacion.message);
@@ -758,7 +780,7 @@ export function useViajeEditor(config: UseViajeEditorConfig) {
             fechaDescarga: draft.fechaDescarga.trim()
               ? fechaHoraToIso(draft.fechaDescarga, draft.horaDescarga)
               : null,
-            productoItems: productoItemsParaApi(draft.productoItems),
+            productoItems: productoItemsParaApi(draft.productoItems, mostrarUnidad),
             detalleCarga: draft.detalleCarga.trim() || undefined,
             observaciones: draft.observaciones.trim() || undefined,
             monto: clienteBloqueado ? undefined : (calcMonto ?? (draft.monto.trim() ? parseCurrencyForMoneda(draft.monto, draft.monedaMonto) : null)),
@@ -782,7 +804,7 @@ export function useViajeEditor(config: UseViajeEditorConfig) {
             pagosTransportista: transporteBloqueado ? undefined : (externo ? pagosTransportistaApi : []),
             clientes: clientesBloqueados
               ? undefined
-              : clientesPayloadParaApi(draft.clientesRows),
+              : clientesPayloadParaApi(draft.clientesRows, mostrarUnidad),
           }),
         },
       );

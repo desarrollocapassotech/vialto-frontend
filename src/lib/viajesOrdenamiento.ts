@@ -1,4 +1,5 @@
 import type { Viaje } from "@/types/api";
+import { etiquetaCargaGrilla } from "@/lib/productosViaje";
 import {
   etiquetaDirOrden,
   ordenarPorClaves,
@@ -77,7 +78,7 @@ function clavesOrdenColumna(
       const primero = [...(v.productosViaje ?? [])].sort(
         (x, y) => x.orden - y.orden,
       )[0];
-      return [primero?.producto?.nombre];
+      return [primero ? etiquetaCargaGrilla(primero) : null];
     }
     case "etapa": {
       const e = v.etapa?.trim().toLowerCase();
