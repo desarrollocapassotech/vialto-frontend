@@ -95,17 +95,26 @@ function rutaClienteAdicional(c: ViajeCliente): string {
 
 function textoLineaCargaDetalle(
   p: {
-    producto: { nombre: string };
+    producto?: { nombre: string } | null;
     cantidad?: number | null;
     pesoTn?: number | null;
     presentacion?: { nombre: string } | null;
   },
   opts: { mostrarUnidad?: boolean; mostrarPeso?: boolean },
 ): string {
-  const unidad =
-    opts.mostrarUnidad && p.presentacion?.nombre ? ` ${p.presentacion.nombre}` : "";
-  const base = `${p.producto.nombre}${p.cantidad != null ? ` × ${p.cantidad}${unidad}` : unidad ? ` (${p.presentacion?.nombre})` : ""}`;
+  const prod = p.producto?.nombre?.trim() || null;
+  const pres = p.presentacion?.nombre?.trim() || null;
   const peso = opts.mostrarPeso ? formatPesoTnTexto(p.pesoTn) : null;
+  let base = "";
+  if (prod) {
+    const unidad = opts.mostrarUnidad && pres ? ` ${pres}` : "";
+    base = `${prod}${p.cantidad != null ? ` × ${p.cantidad}${unidad}` : unidad ? ` (${pres})` : ""}`;
+  } else if (pres) {
+    base = p.cantidad != null ? `${p.cantidad} ${pres}` : pres;
+  } else if (p.cantidad != null) {
+    base = String(p.cantidad);
+  }
+  if (!base) return peso ?? "—";
   return `${base}${peso ? ` · ${peso}` : ""}`;
 }
 

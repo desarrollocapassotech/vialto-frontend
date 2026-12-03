@@ -1,6 +1,7 @@
 import * as XLSX from "xlsx";
 import { formatIsoFechaHoraListadoEsAr } from "@/lib/viajeFechaHora";
 import { etapaViajeLabel } from "@/lib/viajesIndicadores";
+import { nombresProductosViaje } from "@/lib/productosViaje";
 import {
   clientesRutaListadoViaje,
   nombreTransportistaExternoListadoViaje,
@@ -28,6 +29,7 @@ export const VIAJES_EXPORT_COLUMNS: ExcelExportColOption[] = [
   { id: "etapa", label: "Etapa" },
   { id: "origen", label: "Origen" },
   { id: "destino", label: "Destino" },
+  { id: "productos", label: "Productos" },
   { id: "fechaCarga", label: "Fecha de Carga" },
   { id: "fechaDescarga", label: "Fecha de Descarga" },
   { id: "estadoFacturacion", label: "Estado Facturación" },
@@ -84,6 +86,9 @@ export async function generarViajesExcel(
             typeof v.destino === "string"
               ? v.destino
               : (v.destino as any)?.nombre || "";
+          break;
+        case "productos":
+          row[col.label] = nombresProductosViaje(v).join(", ");
           break;
         case "fechaCarga":
           row[col.label] = formatIsoFechaHoraListadoEsAr(v.fechaCarga) || "";
