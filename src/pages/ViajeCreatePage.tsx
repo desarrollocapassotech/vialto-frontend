@@ -23,6 +23,12 @@ import {
   type PagoTransportistaDraft,
 } from "@/components/viajes/PagosTransportistaFieldset";
 import {
+  EMPTY_DATOS_REMITO_DRAFT,
+  datosRemitoPayloadParaApi,
+  datosRemitoVisiblesDesdeConfig,
+  type ViajeDatosRemitoDraft,
+} from "@/components/viajes/ViajeDatosRemitoFieldset";
+import {
   emptyClienteRow,
   clientesPayloadParaApi,
   validarClientesRows,
@@ -269,6 +275,9 @@ export function ViajeCreatePage() {
     useState<ViajeMonedaCodigo>("ARS");
 
   const [otrosGastos, setOtrosGastos] = useState<OtroGastoDraft[]>([]);
+  const [datosRemito, setDatosRemito] = useState<ViajeDatosRemitoDraft>(
+    EMPTY_DATOS_REMITO_DRAFT,
+  );
   const [pagosTransportista, setPagosTransportista] = useState<
     PagoTransportistaDraft[]
   >([]);
@@ -617,10 +626,14 @@ export function ViajeCreatePage() {
   }
 
   // ─── NAVEGACIÓN ENTRE PASOS ───────────────────────────────────────────────
+  const mostrarUnidad =
+    canAccessStock(tenantConfig?.modules ?? tenantEfectivo?.modules ?? []) &&
+    isVisible("alta_viaje", "unidadCarga");
   // Alta: todas las tarjetas de cliente completas (ver `validarClientesRows`, modo `completo`).
   const opcionesValidacionClientes = {
     completo: true,
     desglose: desgloseActivo,
+    mostrarUnidad,
   };
   // Después de un intento fallido (Continuar / Agregar cliente / Crear), los campos
   // que faltan se marcan en rojo. Se calcula en vivo: al completar un campo deja de
@@ -1042,9 +1055,13 @@ export function ViajeCreatePage() {
           ...destinosPayloadParaApi(destinosVal.destinos),
           fechaCarga: fechaHoraToIso(fechaCarga, horaCarga),
           fechaDescarga: fechaHoraToIso(fechaDescarga, horaDescarga),
-          productoItems: productoItemsParaApi(principal.productoItems),
+          productoItems: productoItemsParaApi(principal.productoItems, mostrarUnidad),
           detalleCarga: detalleCarga.trim() || undefined,
           observaciones: observaciones.trim() || undefined,
+          ...datosRemitoPayloadParaApi(
+            datosRemito,
+            datosRemitoVisiblesDesdeConfig(isVisible, "alta_viaje"),
+          ),
           numeroIdentificacionPersonalizado:
             numeroIdentificacionPersonalizado.trim() || undefined,
           idPropio2: idPropio2.trim() || undefined,
@@ -1073,7 +1090,7 @@ export function ViajeCreatePage() {
           ...gananciaBrutaManualPayload,
           otrosGastos: otrosGastos.map(otroGastoDraftToApi).filter(Boolean),
           pagosTransportista: externo ? pagosTransportistaApi : [],
-          clientes: clientesPayloadParaApi(clientesRows.slice(1)),
+          clientes: clientesPayloadParaApi(clientesRows.slice(1), mostrarUnidad),
         }),
       });
 
@@ -1305,7 +1322,7 @@ export function ViajeCreatePage() {
                 clientes={clientes}
                 desgloseActivo={desgloseActivo}
                 mostrarProductos={isVisible("alta_viaje", "productoItems")}
-                mostrarUnidad={canAccessStock(tenantConfig?.modules ?? tenantEfectivo?.modules ?? []) && isVisible("alta_viaje", "unidadCarga")}
+                mostrarUnidad={mostrarUnidad}
                 mostrarPeso={isVisible("alta_viaje", "pesoCarga")}
                 tenantId={tenantId}
                 paises={paisesConSesion}
@@ -1484,6 +1501,12 @@ export function ViajeCreatePage() {
                 mostrarObservaciones={isVisible("alta_viaje", "observaciones")}
                 observaciones={observaciones}
                 onObservacionesChange={setObservaciones}
+                datosRemito={datosRemito}
+                onDatosRemitoChange={setDatosRemito}
+                datosRemitoVisibles={datosRemitoVisiblesDesdeConfig(
+                  isVisible,
+                  "alta_viaje",
+                )}
                 mostrarOtrosGastos={isVisible("alta_viaje", "otrosGastos")}
                 otrosGastos={otrosGastos}
                 onOtrosGastosChange={setOtrosGastos}

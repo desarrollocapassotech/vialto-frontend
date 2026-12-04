@@ -19,7 +19,14 @@ import { useTipoFlotaVisible } from "@/hooks/useTipoFlotaVisible";
 import { useTenantPaisFijo } from "@/hooks/useTenantPaisFijo";
 import { ProductoLabelsProvider } from "@/hooks/useProductoLabels";
 import { productoLabels } from "@/lib/productoLabel";
-import { nombresProductosViaje } from "@/lib/productosViaje";
+import {
+  nombresProductosViaje,
+  terminosCargaViaje,
+} from "@/lib/productosViaje";
+import {
+  etiquetaEscaneado,
+  etiquetaRemitoFisico,
+} from "@/components/viajes/ViajeDatosRemitoFieldset";
 import {
   Fragment,
   useCallback,
@@ -134,7 +141,6 @@ import {
   listadoTablaThClass,
 } from "@/lib/listadoTabla";
 import {
-  TituloOrdenable,
   ViajesListadoHeaderFiltro,
   type OrdenColumna,
 } from "@/components/viajes/ViajesListadoHeaderFiltro";
@@ -143,6 +149,7 @@ import {
   canAccessEmisionLiquidoProductoArca,
   canAccessFacturacion,
   canAccessLiquidaciones,
+  canAccessStock,
 } from "@/lib/tenantModules";
 import {
   MSG_ARCA_NO_FACTURA_USD,
@@ -178,6 +185,7 @@ import {
   guardarListadoViajes,
   leerListadoViajes,
   VIAJES_FILTROS_VACIOS,
+  type ViajesFiltrosAplicados,
 } from "@/lib/viajesListadoPersistido";
 import { ViajesOrdenamientoMenu } from "@/components/viajes/ViajesOrdenamientoMenu";
 import { Columns3, CornerDownRight } from "lucide-react";
@@ -207,6 +215,52 @@ function normalizarTextoBusqueda(s: string): string {
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .trim();
+}
+
+type FiltroRemitoCargaKey =
+  | "producto"
+  | "numeroContenedor"
+  | "despacho"
+  | "numeroRemito"
+  | "remitoFisico"
+  | "escaneado";
+
+type FiltrosRemitoCargaState = Record<FiltroRemitoCargaKey, string>;
+
+const FILTROS_REMITO_CARGA_VACIOS: FiltrosRemitoCargaState = {
+  producto: "",
+  numeroContenedor: "",
+  despacho: "",
+  numeroRemito: "",
+  remitoFisico: "",
+  escaneado: "",
+};
+
+const OPCIONES_FILTRO_REMITO_FISICO: { value: string; label: string }[] = [
+  { value: "", label: "Todos" },
+  { value: "si", label: "Sí" },
+  { value: "no", label: "No" },
+  { value: "foto", label: "Foto" },
+  { value: "sin_especificar", label: "Sin especificar" },
+];
+
+const OPCIONES_FILTRO_ESCANEADO: { value: string; label: string }[] = [
+  { value: "", label: "Todos" },
+  { value: "si", label: "Sí" },
+  { value: "no", label: "No" },
+  { value: "sin_especificar", label: "Sin especificar" },
+];
+
+function appendFiltrosRemitoYCarga(
+  params: URLSearchParams,
+  f: Partial<Pick<ViajesFiltrosAplicados, FiltroRemitoCargaKey>>,
+) {
+  if (f.producto?.trim()) params.set("producto", f.producto.trim());
+  if (f.numeroContenedor?.trim()) params.set("numeroContenedor", f.numeroContenedor.trim());
+  if (f.despacho?.trim()) params.set("despacho", f.despacho.trim());
+  if (f.numeroRemito?.trim()) params.set("numeroRemito", f.numeroRemito.trim());
+  if (f.remitoFisico?.trim()) params.set("remitoFisico", f.remitoFisico.trim());
+  if (f.escaneado?.trim()) params.set("escaneado", f.escaneado.trim());
 }
 
 // ─── COMPONENTE DE BUSCADOR CON COMBOBOX (AUTOCOMPLETE) ────────────────────
@@ -616,6 +670,15 @@ export function ViajesTenantPage({
   const [observacionesFiltroActivo, setObservacionesFiltroActivo] = useState(
     filtrosIniciales.observaciones,
   );
+  const [filtrosRemitoCarga, setFiltrosRemitoCarga] =
+    useState<FiltrosRemitoCargaState>({
+      producto: filtrosIniciales.producto,
+      numeroContenedor: filtrosIniciales.numeroContenedor,
+      despacho: filtrosIniciales.despacho,
+      numeroRemito: filtrosIniciales.numeroRemito,
+      remitoFisico: filtrosIniciales.remitoFisico,
+      escaneado: filtrosIniciales.escaneado,
+    });
   const [clienteIdFiltroActivo, setClienteIdFiltroActivo] = useState(
     filtrosIniciales.clienteId,
   );
@@ -818,6 +881,69 @@ export function ViajesTenantPage({
     [platform, tid],
   );
 
+  const buscarSugerenciasCampoViaje = useCallback(
+    async (
+      q: string,
+      paramFiltro: "producto" | "numeroContenedor" | "despacho" | "numeroRemito",
+      extraer: (v: Viaje) => string[],
+    ) => {
+      const qTrim = q.trim();
+      const qNorm = normalizarTextoBusqueda(qTrim);
+      if (!qNorm) return [];
+
+      const params = new URLSearchParams();
+      if (platform && tid) params.set("tenantId", tid);
+      params.set("page", "1");
+      params.set("pageSize", "50");
+      params.set(paramFiltro, qTrim);
+
+      const url = platform
+        ? `/api/platform/viajes/paginated?${params.toString()}`
+        : `/api/viajes/paginated?${params.toString()}`;
+
+      try {
+        const res = await apiJson<ViajesPaginatedResponse>(url, () =>
+          getTokenRef.current(),
+        );
+        const matches = res.items
+          .flatMap(extraer)
+          .map((s) => s.trim())
+          .filter((x) => Boolean(x) && normalizarTextoBusqueda(x).includes(qNorm));
+        return Array.from(new Set(matches)).slice(0, 10);
+      } catch {
+        return [];
+      }
+    },
+    [platform, tid],
+  );
+
+  const searchProducto = useCallback(
+    (q: string) =>
+      buscarSugerenciasCampoViaje(q, "producto", (v) => terminosCargaViaje(v)),
+    [buscarSugerenciasCampoViaje],
+  );
+  const searchNumeroContenedor = useCallback(
+    (q: string) =>
+      buscarSugerenciasCampoViaje(q, "numeroContenedor", (v) =>
+        v.numeroContenedor ? [v.numeroContenedor] : [],
+      ),
+    [buscarSugerenciasCampoViaje],
+  );
+  const searchDespacho = useCallback(
+    (q: string) =>
+      buscarSugerenciasCampoViaje(q, "despacho", (v) =>
+        v.despacho ? [v.despacho] : [],
+      ),
+    [buscarSugerenciasCampoViaje],
+  );
+  const searchNumeroRemito = useCallback(
+    (q: string) =>
+      buscarSugerenciasCampoViaje(q, "numeroRemito", (v) =>
+        v.numeroRemito ? [v.numeroRemito] : [],
+      ),
+    [buscarSugerenciasCampoViaje],
+  );
+
   async function fetchProductosCatalogoParaEditor(): Promise<Producto[]> {
     const url = platform
       ? `/api/platform/stock/productos/paginated?tenantId=${encodeURIComponent(tid)}&page=1&pageSize=100&filtroActivo=activos`
@@ -861,6 +987,7 @@ export function ViajesTenantPage({
     vehiculos,
     hasFacturasArca: hasFacturasArca,
     validarCiudades: tenantEfectivo?.recomendacionCiudadesHabilitada !== false,
+    tenantModules: tenantEfectivo?.modules,
     refreshMaestroListas: fetchMaestroListasFresh,
     onEntityCreated: (key, item) => {
       if (!platform) return;
@@ -1038,6 +1165,7 @@ export function ViajesTenantPage({
     if (f.periodo === "desde_hoy" || f.periodo === "anteriores") {
       p.set("periodo", f.periodo);
     }
+    appendFiltrosRemitoYCarga(p, f);
 
     if (platform && tid) p.set("tenantId", tid);
     const qs = p.toString();
@@ -1162,6 +1290,7 @@ export function ViajesTenantPage({
         if (per === "desde_hoy" || per === "anteriores") {
           filtros.set("periodo", per);
         }
+        appendFiltrosRemitoYCarga(filtros, filtrosAplicadosRef.current);
 
         appendViajeSortQuery(
           filtros,
@@ -1380,6 +1509,18 @@ export function ViajesTenantPage({
     };
     setListadoRefetching(true);
     setObservacionesFiltroActivo(obs);
+    setPage(1);
+    setListadoQueryVersion((v) => v + 1);
+  }
+
+  function aplicarFiltroRemitoCarga(campo: FiltroRemitoCargaKey, val: string) {
+    const limpio = val.trim();
+    filtrosAplicadosRef.current = {
+      ...filtrosAplicadosRef.current,
+      [campo]: limpio,
+    };
+    setListadoRefetching(true);
+    setFiltrosRemitoCarga((prev) => ({ ...prev, [campo]: limpio }));
     setPage(1);
     setListadoQueryVersion((v) => v + 1);
   }
@@ -1652,6 +1793,7 @@ export function ViajesTenantPage({
     setCtgFiltroActivo("");
     setIdPropio2FiltroActivo("");
     setObservacionesFiltroActivo("");
+    setFiltrosRemitoCarga(FILTROS_REMITO_CARGA_VACIOS);
     setClienteIdFiltroActivo("");
     setTransportistaIdFiltroActivo("");
     setChoferIdFiltroActivo("");
@@ -1670,11 +1812,16 @@ export function ViajesTenantPage({
     setListadoQueryVersion((v) => v + 1);
   }
 
+  const cantidadFiltrosRemitoCarga = Object.values(filtrosRemitoCarga).filter(
+    (v) => v.trim(),
+  ).length;
+
   const hayFiltrosColumnasActivos =
     !!numeroFiltroActivo.trim() ||
     !!ctgFiltroActivo.trim() ||
     !!idPropio2FiltroActivo.trim() ||
     (mostrarColumnaObservaciones && !!observacionesFiltroActivo.trim()) ||
+    cantidadFiltrosRemitoCarga > 0 ||
     !!clienteIdFiltroActivo.trim() ||
     !!transportistaIdFiltroActivo.trim() ||
     !!choferIdFiltroActivo.trim() ||
@@ -1688,7 +1835,7 @@ export function ViajesTenantPage({
     periodoFiltro !== "todos";
 
   const cantidadFiltrosColumnasActivos = useMemo(() => {
-    let n = 0;
+    let n = cantidadFiltrosRemitoCarga;
     if (numeroFiltroActivo.trim()) n += 1;
     if (ctgFiltroActivo.trim()) n += 1;
     if (idPropio2FiltroActivo.trim()) n += 1;
@@ -1710,6 +1857,7 @@ export function ViajesTenantPage({
     idPropio2FiltroActivo,
     observacionesFiltroActivo,
     mostrarColumnaObservaciones,
+    cantidadFiltrosRemitoCarga,
     clienteIdFiltroActivo,
     transportistaIdFiltroActivo,
     choferIdFiltroActivo,
@@ -1986,6 +2134,7 @@ export function ViajesTenantPage({
       if (per === "desde_hoy" || per === "anteriores") {
         filtros.set("periodo", per);
       }
+      appendFiltrosRemitoYCarga(filtros, filtrosAplicadosRef.current);
 
       appendViajeSortQuery(
         filtros,
@@ -2082,6 +2231,7 @@ export function ViajesTenantPage({
         transportistas,
         choferes,
         "Viajes_Exportados",
+        opcionesCargaGrilla,
       );
 
       showToast("Excel exportado exitosamente", "success");
@@ -2526,6 +2676,34 @@ export function ViajesTenantPage({
   const mostrarColumnaProductos =
     Boolean(tenantEfectivo?.viajesColumnaProductosHabilitada) &&
     isViajeFieldVisible("edicion_viaje", "productoItems");
+  const mostrarColumnaNumeroContenedor = isViajeFieldVisible(
+    "detalle_viaje",
+    "numeroContenedor",
+  );
+  const mostrarColumnaDespacho = isViajeFieldVisible(
+    "detalle_viaje",
+    "despacho",
+  );
+  const mostrarColumnaNumeroRemito = isViajeFieldVisible(
+    "detalle_viaje",
+    "numeroRemito",
+  );
+  const mostrarColumnaRemitoFisico = isViajeFieldVisible(
+    "detalle_viaje",
+    "remitoFisico",
+  );
+  const mostrarColumnaEscaneado = isViajeFieldVisible(
+    "detalle_viaje",
+    "escaneado",
+  );
+  const tieneStockTenant = canAccessStock(
+    tenantEfectivo?.modules ?? currentTenant?.modules ?? [],
+  );
+  const opcionesCargaGrilla = {
+    mostrarUnidad:
+      tieneStockTenant && isViajeFieldVisible("detalle_viaje", "unidadCarga"),
+    mostrarPeso: isViajeFieldVisible("detalle_viaje", "pesoCarga"),
+  };
   const productoLabelsTenant = productoLabels(tenantEfectivo);
   // Mismo criterio que la columna/badge de la grilla: si el tenant tiene el
   // campo oculto, tampoco se ofrece como columna en la exportación a Excel.
@@ -2537,14 +2715,30 @@ export function ViajesTenantPage({
     if (c.id === "idPropio2") return mostrarColumnaIdPropio2;
     if (c.id === "numero") return mostrarColumnaIdSistema;
     if (c.id === "id") return mostrarColumnaIdPropio1;
+    if (c.id === "productos")
+      return isViajeFieldVisible("edicion_viaje", "productoItems");
+    if (c.id === "numeroContenedor") return mostrarColumnaNumeroContenedor;
+    if (c.id === "despacho") return mostrarColumnaDespacho;
+    if (c.id === "numeroRemito") return mostrarColumnaNumeroRemito;
+    if (c.id === "remitoFisico") return mostrarColumnaRemitoFisico;
+    if (c.id === "escaneado") return mostrarColumnaEscaneado;
     return true;
-  });
+  }).map((c) =>
+    c.id === "productos" ? { ...c, label: productoLabelsTenant.plural } : c,
+  );
+  const cantidadColumnasRemito =
+    (mostrarColumnaNumeroContenedor ? 1 : 0) +
+    (mostrarColumnaDespacho ? 1 : 0) +
+    (mostrarColumnaNumeroRemito ? 1 : 0) +
+    (mostrarColumnaRemitoFisico ? 1 : 0) +
+    (mostrarColumnaEscaneado ? 1 : 0);
   const tableColSpanBase =
     (mostrarColumnaChofer ? 7 : 6) +
     cantidadColumnasEstado +
     (mostrarColumnaTransporte ? 0 : -1) +
     (mostrarColumnaIdPropio2 ? 1 : 0) +
     (mostrarColumnaProductos ? 1 : 0) +
+    cantidadColumnasRemito +
     (mostrarColumnaObservaciones ? 1 : 0) +
     (mostrarColumnaIdSistema ? 0 : -1) +
     (mostrarColumnaIdPropio1 ? 0 : -1);
@@ -2580,6 +2774,34 @@ export function ViajesTenantPage({
       aplicarFiltroColumnaObservaciones("");
     }
   }, [mostrarColumnaObservaciones]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const visibles: Record<FiltroRemitoCargaKey, boolean> = {
+      producto: mostrarColumnaProductos,
+      numeroContenedor: mostrarColumnaNumeroContenedor,
+      despacho: mostrarColumnaDespacho,
+      numeroRemito: mostrarColumnaNumeroRemito,
+      remitoFisico: mostrarColumnaRemitoFisico,
+      escaneado: mostrarColumnaEscaneado,
+    };
+    const aLimpiar = (Object.keys(visibles) as FiltroRemitoCargaKey[]).filter(
+      (k) => !visibles[k] && filtrosRemitoCarga[k].trim(),
+    );
+    if (aLimpiar.length === 0) return;
+    const patch: Partial<FiltrosRemitoCargaState> = {};
+    for (const k of aLimpiar) patch[k] = "";
+    filtrosAplicadosRef.current = { ...filtrosAplicadosRef.current, ...patch };
+    setFiltrosRemitoCarga((prev) => ({ ...prev, ...patch }));
+    setListadoRefetching(true);
+    setPage(1);
+    setListadoQueryVersion((v) => v + 1);
+  }, [
+    mostrarColumnaProductos,
+    mostrarColumnaNumeroContenedor,
+    mostrarColumnaDespacho,
+    mostrarColumnaNumeroRemito,
+    mostrarColumnaRemitoFisico,
+    mostrarColumnaEscaneado,
+  ]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (
       modulosTenantCargados &&
@@ -2710,6 +2932,28 @@ export function ViajesTenantPage({
     id_propio_2: idPropio2Label(currentTenant),
     productos: productoLabelsTenant.plural,
   };
+
+  const renderSelectFiltroRemito = (
+    campo: "remitoFisico" | "escaneado",
+    opciones: { value: string; label: string }[],
+    ariaLabel: string,
+  ) => (
+    <select
+      value={filtrosRemitoCarga[campo]}
+      onChange={(e) => aplicarFiltroRemitoCarga(campo, e.target.value)}
+      disabled={listadoRefetching}
+      className={`h-9 w-full border border-black/15 bg-white px-2 text-sm ${
+        filtrosRemitoCarga[campo] ? "text-vialto-fire" : "text-vialto-charcoal"
+      }`}
+      aria-label={ariaLabel}
+    >
+      {opciones.map((o) => (
+        <option key={o.value} value={o.value}>
+          {o.label}
+        </option>
+      ))}
+    </select>
+  );
 
   const viajesHeaderColumnas: Record<ViajeColumnaId, ReactNode> = {
     idSistema: mostrarColumnaIdSistema && (
@@ -3094,10 +3338,133 @@ export function ViajesTenantPage({
     ),
     productos: mostrarColumnaProductos && (
       <th scope="col" className={`${listadoTablaThClass} align-top`}>
-        <TituloOrdenable
-          title={productoLabelsTenant.plural}
+        <ViajesListadoHeaderFiltro
           orden={ordenColumna("productos")}
-        />
+          title={productoLabelsTenant.plural}
+          filterActive={!!filtrosRemitoCarga.producto.trim()}
+          filterSignature={filtrosRemitoCarga.producto}
+          onClear={() => aplicarFiltroRemitoCarga("producto", "")}
+          minWidthClass="min-w-0"
+        >
+          <AutocompleteInput
+            value={filtrosRemitoCarga.producto}
+            onChange={(val) => aplicarFiltroRemitoCarga("producto", val)}
+            onSearch={searchProducto}
+            disabled={listadoRefetching}
+            placeholder="Buscar carga o unidad..."
+          />
+        </ViajesListadoHeaderFiltro>
+      </th>
+    ),
+    numeroContenedor: mostrarColumnaNumeroContenedor && (
+      <th scope="col" className={`${listadoTablaThClass} align-top`}>
+        <ViajesListadoHeaderFiltro
+          orden={ordenColumna("numero_contenedor")}
+          title="Contenedor"
+          filterActive={!!filtrosRemitoCarga.numeroContenedor.trim()}
+          filterSignature={filtrosRemitoCarga.numeroContenedor}
+          onClear={() => aplicarFiltroRemitoCarga("numeroContenedor", "")}
+          minWidthClass="min-w-0"
+          titleNoWrap
+        >
+          <AutocompleteInput
+            value={filtrosRemitoCarga.numeroContenedor}
+            onChange={(val) => aplicarFiltroRemitoCarga("numeroContenedor", val)}
+            onSearch={searchNumeroContenedor}
+            disabled={listadoRefetching}
+            placeholder="Buscar contenedor..."
+          />
+        </ViajesListadoHeaderFiltro>
+      </th>
+    ),
+    despacho: mostrarColumnaDespacho && (
+      <th scope="col" className={`${listadoTablaThClass} align-top`}>
+        <ViajesListadoHeaderFiltro
+          orden={ordenColumna("despacho")}
+          title="Despacho"
+          filterActive={!!filtrosRemitoCarga.despacho.trim()}
+          filterSignature={filtrosRemitoCarga.despacho}
+          onClear={() => aplicarFiltroRemitoCarga("despacho", "")}
+          minWidthClass="min-w-0"
+          titleNoWrap
+        >
+          <AutocompleteInput
+            value={filtrosRemitoCarga.despacho}
+            onChange={(val) => aplicarFiltroRemitoCarga("despacho", val)}
+            onSearch={searchDespacho}
+            disabled={listadoRefetching}
+            placeholder="Buscar despacho..."
+          />
+        </ViajesListadoHeaderFiltro>
+      </th>
+    ),
+    numeroRemito: mostrarColumnaNumeroRemito && (
+      <th scope="col" className={`${listadoTablaThClass} align-top`}>
+        <ViajesListadoHeaderFiltro
+          orden={ordenColumna("numero_remito")}
+          title="N° de remito"
+          filterActive={!!filtrosRemitoCarga.numeroRemito.trim()}
+          filterSignature={filtrosRemitoCarga.numeroRemito}
+          onClear={() => aplicarFiltroRemitoCarga("numeroRemito", "")}
+          minWidthClass="min-w-0"
+          titleNoWrap
+        >
+          <AutocompleteInput
+            value={filtrosRemitoCarga.numeroRemito}
+            onChange={(val) => aplicarFiltroRemitoCarga("numeroRemito", val)}
+            onSearch={searchNumeroRemito}
+            disabled={listadoRefetching}
+            placeholder="Buscar remito..."
+          />
+        </ViajesListadoHeaderFiltro>
+      </th>
+    ),
+    remitoFisico: mostrarColumnaRemitoFisico && (
+      <th scope="col" className={`${listadoTablaThClass} align-top`}>
+        <ViajesListadoHeaderFiltro
+          orden={ordenColumna("remito_fisico")}
+          title="Remito físico"
+          filterActive={!!filtrosRemitoCarga.remitoFisico.trim()}
+          filterSignature={filtrosRemitoCarga.remitoFisico}
+          valor={
+            OPCIONES_FILTRO_REMITO_FISICO.find(
+              (o) => o.value === filtrosRemitoCarga.remitoFisico,
+            )?.label ?? null
+          }
+          onClear={() => aplicarFiltroRemitoCarga("remitoFisico", "")}
+          minWidthClass="min-w-0"
+          titleNoWrap
+        >
+          {renderSelectFiltroRemito(
+            "remitoFisico",
+            OPCIONES_FILTRO_REMITO_FISICO,
+            "Filtrar por remito físico",
+          )}
+        </ViajesListadoHeaderFiltro>
+      </th>
+    ),
+    escaneado: mostrarColumnaEscaneado && (
+      <th scope="col" className={`${listadoTablaThClass} align-top`}>
+        <ViajesListadoHeaderFiltro
+          orden={ordenColumna("escaneado")}
+          title="Escaneado"
+          filterActive={!!filtrosRemitoCarga.escaneado.trim()}
+          filterSignature={filtrosRemitoCarga.escaneado}
+          valor={
+            OPCIONES_FILTRO_ESCANEADO.find(
+              (o) => o.value === filtrosRemitoCarga.escaneado,
+            )?.label ?? null
+          }
+          onClear={() => aplicarFiltroRemitoCarga("escaneado", "")}
+          minWidthClass="min-w-0"
+          titleNoWrap
+        >
+          {renderSelectFiltroRemito(
+            "escaneado",
+            OPCIONES_FILTRO_ESCANEADO,
+            "Filtrar por escaneado",
+          )}
+        </ViajesListadoHeaderFiltro>
       </th>
     ),
     observaciones: mostrarColumnaObservaciones && (
@@ -3183,6 +3550,86 @@ export function ViajesTenantPage({
             disabled={listadoRefetching}
             placeholder="Buscar valor..."
           />
+        </ListadoFiltroCampo>
+      )}
+      {mostrarColumnaProductos && (
+        <ListadoFiltroCampo
+          label={productoLabelsTenant.plural}
+          active={!!filtrosRemitoCarga.producto.trim()}
+        >
+          <AutocompleteInput
+            value={filtrosRemitoCarga.producto}
+            onChange={(val) => aplicarFiltroRemitoCarga("producto", val)}
+            onSearch={searchProducto}
+            disabled={listadoRefetching}
+            placeholder="Buscar carga o unidad..."
+          />
+        </ListadoFiltroCampo>
+      )}
+      {mostrarColumnaNumeroContenedor && (
+        <ListadoFiltroCampo
+          label="Contenedor"
+          active={!!filtrosRemitoCarga.numeroContenedor.trim()}
+        >
+          <AutocompleteInput
+            value={filtrosRemitoCarga.numeroContenedor}
+            onChange={(val) => aplicarFiltroRemitoCarga("numeroContenedor", val)}
+            onSearch={searchNumeroContenedor}
+            disabled={listadoRefetching}
+            placeholder="Buscar contenedor..."
+          />
+        </ListadoFiltroCampo>
+      )}
+      {mostrarColumnaDespacho && (
+        <ListadoFiltroCampo
+          label="Despacho"
+          active={!!filtrosRemitoCarga.despacho.trim()}
+        >
+          <AutocompleteInput
+            value={filtrosRemitoCarga.despacho}
+            onChange={(val) => aplicarFiltroRemitoCarga("despacho", val)}
+            onSearch={searchDespacho}
+            disabled={listadoRefetching}
+            placeholder="Buscar despacho..."
+          />
+        </ListadoFiltroCampo>
+      )}
+      {mostrarColumnaNumeroRemito && (
+        <ListadoFiltroCampo
+          label="N° de remito"
+          active={!!filtrosRemitoCarga.numeroRemito.trim()}
+        >
+          <AutocompleteInput
+            value={filtrosRemitoCarga.numeroRemito}
+            onChange={(val) => aplicarFiltroRemitoCarga("numeroRemito", val)}
+            onSearch={searchNumeroRemito}
+            disabled={listadoRefetching}
+            placeholder="Buscar remito..."
+          />
+        </ListadoFiltroCampo>
+      )}
+      {mostrarColumnaRemitoFisico && (
+        <ListadoFiltroCampo
+          label="Remito físico"
+          active={!!filtrosRemitoCarga.remitoFisico.trim()}
+        >
+          {renderSelectFiltroRemito(
+            "remitoFisico",
+            OPCIONES_FILTRO_REMITO_FISICO,
+            "Filtrar por remito físico",
+          )}
+        </ListadoFiltroCampo>
+      )}
+      {mostrarColumnaEscaneado && (
+        <ListadoFiltroCampo
+          label="Escaneado"
+          active={!!filtrosRemitoCarga.escaneado.trim()}
+        >
+          {renderSelectFiltroRemito(
+            "escaneado",
+            OPCIONES_FILTRO_ESCANEADO,
+            "Filtrar por escaneado",
+          )}
         </ListadoFiltroCampo>
       )}
       {mostrarColumnaObservaciones && (
@@ -3612,6 +4059,9 @@ export function ViajesTenantPage({
             transportistas,
           );
           const nombreChofer = nombreChoferListadoViaje(v, choferes);
+          const cargaTexto = mostrarColumnaProductos
+            ? nombresProductosViaje(v, opcionesCargaGrilla).join(", ")
+            : "";
           const celdas: Record<ViajeColumnaId, ReactNode> = {
             idSistema: mostrarColumnaIdSistema && (
               <td className="h-8 px-3 py-1 text-vialto-steel tabular-nums">
@@ -3808,11 +4258,51 @@ export function ViajesTenantPage({
             productos: mostrarColumnaProductos && (
               <td className="h-8 px-3 py-1 text-vialto-steel">
                 <span
-                  className="block max-w-[12rem] truncate"
-                  title={nombresProductosViaje(v).join(", ") || undefined}
+                  className="block max-w-[14rem] truncate"
+                  title={cargaTexto || undefined}
                 >
-                  {nombresProductosViaje(v).join(", ") || "—"}
+                  {cargaTexto || "—"}
                 </span>
+              </td>
+            ),
+            numeroContenedor: mostrarColumnaNumeroContenedor && (
+              <td className="h-8 px-3 py-1 text-vialto-steel tabular-nums">
+                <span
+                  className="block max-w-[11rem] truncate"
+                  title={v.numeroContenedor?.trim() || undefined}
+                >
+                  {v.numeroContenedor?.trim() || "—"}
+                </span>
+              </td>
+            ),
+            despacho: mostrarColumnaDespacho && (
+              <td className="h-8 px-3 py-1 text-vialto-steel tabular-nums">
+                <span
+                  className="block max-w-[11rem] truncate"
+                  title={v.despacho?.trim() || undefined}
+                >
+                  {v.despacho?.trim() || "—"}
+                </span>
+              </td>
+            ),
+            numeroRemito: mostrarColumnaNumeroRemito && (
+              <td className="h-8 px-3 py-1 text-vialto-steel tabular-nums">
+                <span
+                  className="block max-w-[12rem] truncate"
+                  title={v.numeroRemito?.trim() || undefined}
+                >
+                  {v.numeroRemito?.trim() || "—"}
+                </span>
+              </td>
+            ),
+            remitoFisico: mostrarColumnaRemitoFisico && (
+              <td className="h-8 px-3 py-1 text-vialto-steel whitespace-nowrap">
+                {etiquetaRemitoFisico(v.remitoFisico) ?? "—"}
+              </td>
+            ),
+            escaneado: mostrarColumnaEscaneado && (
+              <td className="h-8 px-3 py-1 text-vialto-steel whitespace-nowrap">
+                {etiquetaEscaneado(v.escaneado) ?? "—"}
               </td>
             ),
             observaciones: mostrarColumnaObservaciones && (
@@ -4094,10 +4584,48 @@ export function ViajesTenantPage({
               ? [
                   {
                     label: productoLabelsTenant.plural,
-                    value: nombresProductosViaje(v).join(", ") || "—",
+                    value:
+                      nombresProductosViaje(v, opcionesCargaGrilla).join(
+                        ", ",
+                      ) || "—",
                   },
                 ]
               : [],
+            numeroContenedor:
+              mostrarColumnaNumeroContenedor && v.numeroContenedor?.trim()
+                ? [
+                    {
+                      label: "Contenedor",
+                      value: v.numeroContenedor.trim(),
+                    },
+                  ]
+                : [],
+            despacho:
+              mostrarColumnaDespacho && v.despacho?.trim()
+                ? [{ label: "Despacho", value: v.despacho.trim() }]
+                : [],
+            numeroRemito:
+              mostrarColumnaNumeroRemito && v.numeroRemito?.trim()
+                ? [{ label: "N° de remito", value: v.numeroRemito.trim() }]
+                : [],
+            remitoFisico:
+              mostrarColumnaRemitoFisico && etiquetaRemitoFisico(v.remitoFisico)
+                ? [
+                    {
+                      label: "Remito físico",
+                      value: etiquetaRemitoFisico(v.remitoFisico),
+                    },
+                  ]
+                : [],
+            escaneado:
+              mostrarColumnaEscaneado && etiquetaEscaneado(v.escaneado)
+                ? [
+                    {
+                      label: "Escaneado",
+                      value: etiquetaEscaneado(v.escaneado),
+                    },
+                  ]
+                : [],
             observaciones:
               mostrarColumnaObservaciones && v.observaciones?.trim()
                 ? [

@@ -12,6 +12,11 @@ import {
   type OtroGastoDraft,
   type OtroGastoAutor,
 } from "@/components/viajes/OtrosGastosFieldset";
+import {
+  ViajeDatosRemitoFieldset,
+  type DatosRemitoVisibles,
+  type ViajeDatosRemitoDraft,
+} from "@/components/viajes/ViajeDatosRemitoFieldset";
 const fieldLabelClass =
   "text-sm font-[family-name:var(--font-ui)] uppercase tracking-[0.08em] text-vialto-steel";
 const inputClass = "h-9 w-full border border-black/15 bg-white px-2 text-sm";
@@ -58,6 +63,10 @@ interface Props {
   mostrarObservaciones: boolean;
   observaciones: string;
   onObservacionesChange: (v: string) => void;
+
+  datosRemito: ViajeDatosRemitoDraft;
+  onDatosRemitoChange: (next: ViajeDatosRemitoDraft) => void;
+  datosRemitoVisibles: DatosRemitoVisibles;
 
   mostrarOtrosGastos: boolean;
   otrosGastos: OtroGastoDraft[];
@@ -106,6 +115,9 @@ export function ViajeCreateStep3Cierre({
   mostrarObservaciones,
   observaciones,
   onObservacionesChange,
+  datosRemito,
+  onDatosRemitoChange,
+  datosRemitoVisibles,
   mostrarOtrosGastos,
   otrosGastos,
   onOtrosGastosChange,
@@ -202,6 +214,15 @@ export function ViajeCreateStep3Cierre({
           )}
         </div>
       )}
+
+      <ViajeDatosRemitoFieldset
+        value={datosRemito}
+        onChange={onDatosRemitoChange}
+        visibles={datosRemitoVisibles}
+        labelClassName={fieldLabelClass}
+        inputClassName={inputClass}
+        disabled={loading}
+      />
 
       {(mostrarDetalleCarga || mostrarObservaciones) && (
       <div

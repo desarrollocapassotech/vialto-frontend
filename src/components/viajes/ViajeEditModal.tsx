@@ -99,6 +99,11 @@ import { ViajeProductosLista } from "@/components/viajes/ViajeProductosLista";
 import { ViajeDestinosLista } from "@/components/viajes/ViajeDestinosLista";
 import { ViajeGananciaBrutaManualFieldset } from "@/components/viajes/ViajeGananciaBrutaManualFieldset";
 import {
+  ViajeDatosRemitoFieldset,
+  datosRemitoVisiblesDesdeConfig,
+  type ViajeDatosRemitoDraft,
+} from "@/components/viajes/ViajeDatosRemitoFieldset";
+import {
   textoRutaViaje,
   destinosConPaisFijo,
   type ViajeDestinoRowDraft,
@@ -157,6 +162,7 @@ export type ViajeInlineDraft = {
   productoItems: import("@/lib/productosViaje").ViajeProductoItem[];
   detalleCarga: string;
   observaciones: string;
+  datosRemito: ViajeDatosRemitoDraft;
   monto: string;
   monedaMonto: ViajeMonedaCodigo;
   cantidadFactura: string;
@@ -364,7 +370,12 @@ export function ViajeEditModal({
     setAvisoFaltantesEstado(null);
     requestAnimationFrame(() => setAvisoFaltantesEstado(msg));
   }
-  const opcionesFaltantes = { completo: true, desglose: desgloseActivo, principales: 0 };
+  const opcionesFaltantes = {
+    completo: true,
+    desglose: desgloseActivo,
+    principales: 0,
+    mostrarUnidad,
+  };
   // Cliente principal: mismas reglas que la 1ª tarjeta del alta (cliente, origen,
   // destino y cobro), sobre los campos del draft del viaje.
   const faltaPrincipal = draft
@@ -979,6 +990,7 @@ export function ViajeEditModal({
                           disabled={saving}
                           getToken={getToken}
                           onProductoCreado={onProductoCreado}
+                          error={marcaP("carga")}
                           mostrarUnidad={mostrarUnidad}
                           mostrarPeso={mostrarPeso}
                           tenantId={tenantId}
@@ -1801,6 +1813,21 @@ export function ViajeEditModal({
                   )}
                 </div>
               )}
+
+              <ViajeDatosRemitoFieldset
+                className="md:col-span-2 lg:col-span-3"
+                value={draft.datosRemito}
+                onChange={(datosRemito) =>
+                  setDraft((p) => (p ? { ...p, datosRemito } : p))
+                }
+                visibles={datosRemitoVisiblesDesdeConfig(
+                  isVisible,
+                  "edicion_viaje",
+                )}
+                labelClassName={labelClass}
+                inputClassName={inputClass}
+                disabled={saving}
+              />
 
               {isVisible("edicion_viaje", "detalleCarga") && (
                 <div className="flex flex-col gap-1 md:col-span-2 lg:col-span-3">

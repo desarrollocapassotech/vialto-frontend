@@ -67,14 +67,14 @@ export interface ViajeCliente {
   /** Productos que le corresponden a este cliente (orden operativo). */
   productosCliente?: Array<{
     id: string;
-    productoId: string;
+    productoId: string | null;
     orden: number;
     cantidad: number | null;
     pesoKg: number | null;
     pesoTn?: number | null;
     presentacionId?: string | null;
     presentacion?: { id: string; nombre: string; activo?: boolean } | null;
-    producto: { id: string; nombre: string; activo: boolean };
+    producto: { id: string; nombre: string; activo: boolean } | null;
   }>;
   /** Igual que Viaje.cantidadFactura/precioUnitarioFactura: si ambos vienen, `monto` = cantidad × precioUnitario. */
   monto: number | null;
@@ -85,6 +85,8 @@ export interface ViajeCliente {
   facturacionEstado: string;
   factura?: { ivaPct: number | null; arcaEstado?: string | null } | null;
 }
+
+export type RemitoFisicoEstado = "si" | "no" | "foto";
 
 export interface Viaje {
   id: string;
@@ -143,7 +145,7 @@ export interface Viaje {
   /** Productos vinculados al viaje (orden operativo). */
   productosViaje?: Array<{
     id: string;
-    productoId: string;
+    productoId: string | null;
     orden: number;
     cantidad: number | null;
     pesoKg: number | null;
@@ -154,7 +156,7 @@ export interface Viaje {
       id: string;
       nombre: string;
       activo: boolean;
-    };
+    } | null;
   }>;
   detalleCarga: string | null;
   kmRecorridos: number | null;
@@ -177,6 +179,11 @@ export interface Viaje {
   gananciaBrutaManual?: number | null;
   monedaGananciaBrutaManual?: string | null;
   observaciones: string | null;
+  numeroContenedor?: string | null;
+  despacho?: string | null;
+  numeroRemito?: string | null;
+  remitoFisico?: RemitoFisicoEstado | null;
+  escaneado?: boolean | null;
   otrosGastos?: OtroGasto[];
   pagosTransportista?: PagoTransportista[];
   adjuntos?: ViajeAdjunto[];
