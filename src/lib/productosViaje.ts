@@ -83,18 +83,51 @@ export function resolverCantidadConPesos(
   return actualCantidadStr;
 }
 
-/** Filtra filas sin producto y limpia campos de solo UI antes de enviar a la API. */
-export function productoItemsParaApi(items: readonly ViajeProductoItem[]): Array<{
-  productoId: string;
+/** Indica si una fila de carga cumple los requisitos mínimos según si la empresa usa unidad. */
+export function esCargaItemValida(
+  item: Pick<ViajeProductoItem, 'productoId' | 'presentacionId'>,
+  mostrarUnidad: boolean,
+): boolean {
+  if (item.productoId.trim()) return true;
+  return mostrarUnidad && Boolean(item.presentacionId?.trim());
+}
+
+/** Índices de filas repetidas (mismo producto y misma unidad, o misma unidad sin producto). */
+export function indicesCargaDuplicada(
+  items: readonly Pick<ViajeProductoItem, 'productoId' | 'presentacionId'>[],
+  mostrarUnidad: boolean,
+): Set<number> {
+  const seen = new Set<string>();
+  const dup = new Set<number>();
+  items.forEach((item, i) => {
+    if (!esCargaItemValida(item, mostrarUnidad)) return;
+    const prod = item.productoId.trim();
+    const pres = mostrarUnidad ? (item.presentacionId?.trim() ?? '') : '';
+    const key = `${prod}::${pres}`;
+    if (seen.has(key)) {
+      dup.add(i);
+    } else {
+      seen.add(key);
+    }
+  });
+  return dup;
+}
+
+/** Filtra filas incompletas y limpia campos de solo UI antes de enviar a la API. */
+export function productoItemsParaApi(
+  items: readonly ViajeProductoItem[],
+  mostrarUnidad = false,
+): Array<{
+  productoId: string | null;
   cantidad?: number;
   pesoKg?: number;
   pesoTn?: number;
   presentacionId?: string | null;
 }> {
   return items
-    .filter((x) => x.productoId.trim())
+    .filter((x) => esCargaItemValida(x, mostrarUnidad))
     .map((x) => ({
-      productoId: x.productoId.trim(),
+      productoId: x.productoId.trim() || null,
       ...(x.cantidad != null ? { cantidad: x.cantidad } : {}),
       ...(x.pesoKg != null ? { pesoKg: x.pesoKg } : {}),
       ...(x.pesoTn != null ? { pesoTn: x.pesoTn } : {}),
@@ -127,22 +160,35 @@ export function opcionDesdeProducto(
   };
 }
 
-type ProductoNombrado = { producto?: { nombre?: string | null } | null };
+export type CargaNombrada = {
+  producto?: { nombre?: string | null } | null;
+  presentacion?: { nombre?: string | null } | null;
+  cantidad?: number | null;
+};
+
+/** Etiqueta visible de una línea de carga en grilla/Excel: nombre del producto o "cantidad unidad". */
+export function etiquetaCargaGrilla(p: CargaNombrada): string | null {
+  const prod = p.producto?.nombre?.trim();
+  if (prod) return prod;
+  const pres = p.presentacion?.nombre?.trim();
+  if (!pres) return null;
+  return p.cantidad != null ? `${p.cantidad} ${pres}` : pres;
+}
 
 /**
- * Nombres de los productos del viaje, sin repetir: los del viaje y los de cada
+ * Etiquetas de las cargas del viaje, sin repetir: las del viaje y las de cada
  * cliente adicional (multi-cliente), en ese orden.
  */
 export function nombresProductosViaje(v: {
-  productosViaje?: ProductoNombrado[];
-  clientesViaje?: { productosCliente?: ProductoNombrado[] }[];
+  productosViaje?: CargaNombrada[];
+  clientesViaje?: { productosCliente?: CargaNombrada[] }[];
 }): string[] {
   const filas = [
     ...(v.productosViaje ?? []),
     ...(v.clientesViaje ?? []).flatMap((c) => c.productosCliente ?? []),
   ];
   const nombres = filas
-    .map((p) => p.producto?.nombre?.trim())
+    .map(etiquetaCargaGrilla)
     .filter((n): n is string => Boolean(n));
   return [...new Set(nombres)];
 }
@@ -154,7 +200,7 @@ export function productoItemsDesdeViaje(v: Viaje): ViajeProductoItem[] {
   return [...rows]
     .sort((a, b) => a.orden - b.orden)
     .map((x) => ({
-      productoId: x.productoId,
+      productoId: x.productoId ?? '',
       cantidad: x.cantidad,
       pesoKg: x.pesoKg,
       pesoTn: x.pesoTn ?? null,

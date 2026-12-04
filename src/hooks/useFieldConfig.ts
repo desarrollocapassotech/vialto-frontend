@@ -6,6 +6,16 @@ type FieldConfigModulo = Record<string, Record<string, boolean>>;
 
 const globalCache: Record<string, FieldConfigModulo> = {};
 const globalPromises: Record<string, Promise<FieldConfigModulo>> = {};
+const OPT_IN_FIELDS = new Set([
+  "valorizacion",
+  "unidadCarga",
+  "pesoCarga",
+  "numeroContenedor",
+  "despacho",
+  "numeroRemito",
+  "remitoFisico",
+  "escaneado",
+]);
 
 export function useFieldConfig(modulo: string) {
   const { getToken, isLoaded, isSignedIn, orgId } = useAuth();
@@ -55,11 +65,7 @@ export function useFieldConfig(modulo: string) {
 
   /** true = visible (default si todavía no cargó o el campo no está en la config) */
   function isVisible(formulario: string, campo: string): boolean {
-    const defaultVisible = !(
-      campo === "valorizacion" ||
-      campo === "unidadCarga" ||
-      campo === "pesoCarga"
-    );
+    const defaultVisible = !OPT_IN_FIELDS.has(campo);
     if (modulo === "viajes") {
       return (
         config?.alta_viaje?.[campo] ??

@@ -861,6 +861,7 @@ export function ViajesTenantPage({
     vehiculos,
     hasFacturasArca: hasFacturasArca,
     validarCiudades: tenantEfectivo?.recomendacionCiudadesHabilitada !== false,
+    tenantModules: tenantEfectivo?.modules,
     refreshMaestroListas: fetchMaestroListasFresh,
     onEntityCreated: (key, item) => {
       if (!platform) return;
@@ -2537,8 +2538,12 @@ export function ViajesTenantPage({
     if (c.id === "idPropio2") return mostrarColumnaIdPropio2;
     if (c.id === "numero") return mostrarColumnaIdSistema;
     if (c.id === "id") return mostrarColumnaIdPropio1;
+    if (c.id === "productos")
+      return isViajeFieldVisible("edicion_viaje", "productoItems");
     return true;
-  });
+  }).map((c) =>
+    c.id === "productos" ? { ...c, label: productoLabelsTenant.plural } : c,
+  );
   const tableColSpanBase =
     (mostrarColumnaChofer ? 7 : 6) +
     cantidadColumnasEstado +
