@@ -1,7 +1,14 @@
 import * as XLSX from "xlsx";
 import { formatIsoFechaHoraListadoEsAr } from "@/lib/viajeFechaHora";
 import { etapaViajeLabel } from "@/lib/viajesIndicadores";
-import { nombresProductosViaje } from "@/lib/productosViaje";
+import {
+  nombresProductosViaje,
+  type OpcionesCargaGrilla,
+} from "@/lib/productosViaje";
+import {
+  etiquetaEscaneado,
+  etiquetaRemitoFisico,
+} from "@/components/viajes/ViajeDatosRemitoFieldset";
 import {
   clientesRutaListadoViaje,
   nombreTransportistaExternoListadoViaje,
@@ -30,6 +37,11 @@ export const VIAJES_EXPORT_COLUMNS: ExcelExportColOption[] = [
   { id: "origen", label: "Origen" },
   { id: "destino", label: "Destino" },
   { id: "productos", label: "Productos" },
+  { id: "numeroContenedor", label: "Contenedor" },
+  { id: "despacho", label: "Despacho" },
+  { id: "numeroRemito", label: "N° de remito" },
+  { id: "remitoFisico", label: "Remito físico" },
+  { id: "escaneado", label: "Escaneado" },
   { id: "fechaCarga", label: "Fecha de Carga" },
   { id: "fechaDescarga", label: "Fecha de Descarga" },
   { id: "estadoFacturacion", label: "Estado Facturación" },
@@ -44,6 +56,7 @@ export async function generarViajesExcel(
   transportistas: Transportista[],
   choferes: Chofer[],
   filename: string = "viajes_export",
+  opcionesCarga?: OpcionesCargaGrilla,
 ) {
   const data = viajes.map((v) => {
     const row: Record<string, string | number> = {};
@@ -88,7 +101,22 @@ export async function generarViajesExcel(
               : (v.destino as any)?.nombre || "";
           break;
         case "productos":
-          row[col.label] = nombresProductosViaje(v).join(", ");
+          row[col.label] = nombresProductosViaje(v, opcionesCarga).join(", ");
+          break;
+        case "numeroContenedor":
+          row[col.label] = v.numeroContenedor?.trim() || "";
+          break;
+        case "despacho":
+          row[col.label] = v.despacho?.trim() || "";
+          break;
+        case "numeroRemito":
+          row[col.label] = v.numeroRemito?.trim() || "";
+          break;
+        case "remitoFisico":
+          row[col.label] = etiquetaRemitoFisico(v.remitoFisico) ?? "";
+          break;
+        case "escaneado":
+          row[col.label] = etiquetaEscaneado(v.escaneado) ?? "";
           break;
         case "fechaCarga":
           row[col.label] = formatIsoFechaHoraListadoEsAr(v.fechaCarga) || "";

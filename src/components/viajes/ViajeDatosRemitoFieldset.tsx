@@ -24,6 +24,19 @@ export const REMITO_FISICO_LABELS: Record<RemitoFisicoEstado, string> = {
   foto: "Foto",
 };
 
+export function etiquetaRemitoFisico(
+  val: RemitoFisicoEstado | string | null | undefined,
+): string | null {
+  if (!val) return null;
+  return REMITO_FISICO_LABELS[val as RemitoFisicoEstado] ?? val;
+}
+
+export function etiquetaEscaneado(val: boolean | null | undefined): string | null {
+  if (val === true) return "Sí";
+  if (val === false) return "No";
+  return null;
+}
+
 export function datosRemitoVisiblesDesdeConfig(
   isVisible: (formulario: string, campo: string) => boolean,
   formulario: "alta_viaje" | "edicion_viaje" | "detalle_viaje",
@@ -119,14 +132,12 @@ export function datosRemitoColumnasDetalle(
     {
       key: "remitoFisico",
       label: "Remito físico",
-      value: v.remitoFisico
-        ? (REMITO_FISICO_LABELS[v.remitoFisico] ?? v.remitoFisico)
-        : "",
+      value: etiquetaRemitoFisico(v.remitoFisico) ?? "",
     },
     {
       key: "escaneado",
       label: "Escaneado",
-      value: v.escaneado === true ? "Sí" : v.escaneado === false ? "No" : "",
+      value: etiquetaEscaneado(v.escaneado) ?? "",
     },
   ];
   return candidatos.filter((c) => c.value !== "" && isFieldVisible(c.key));

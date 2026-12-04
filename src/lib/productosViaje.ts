@@ -164,22 +164,70 @@ export type CargaNombrada = {
   producto?: { nombre?: string | null } | null;
   presentacion?: { nombre?: string | null } | null;
   cantidad?: number | null;
+  pesoTn?: number | null;
 };
 
-/** Etiqueta visible de una línea de carga en grilla/Excel: nombre del producto o "cantidad unidad". */
-export function etiquetaCargaGrilla(p: CargaNombrada): string | null {
-  const prod = p.producto?.nombre?.trim();
-  if (prod) return prod;
-  const pres = p.presentacion?.nombre?.trim();
-  if (!pres) return null;
-  return p.cantidad != null ? `${p.cantidad} ${pres}` : pres;
+export type OpcionesCargaGrilla = {
+  mostrarUnidad?: boolean;
+  mostrarPeso?: boolean;
+};
+
+/**
+ * Etiqueta visible de una línea de carga en grilla/Excel.
+ * Sin producto: "1 × 40 HC · 26 tn". Con producto: nombre (y unidad/peso si están habilitados).
+ */
+export function etiquetaCargaGrilla(
+  p: CargaNombrada,
+  opts?: OpcionesCargaGrilla,
+): string | null {
+  const prod = p.producto?.nombre?.trim() || null;
+  const pres = p.presentacion?.nombre?.trim() || null;
+  const incluirPeso = opts?.mostrarPeso ?? !prod;
+  const peso = incluirPeso ? formatPesoTnTexto(p.pesoTn) : null;
+
+  if (prod) {
+    if (!opts?.mostrarUnidad && !opts?.mostrarPeso) return prod;
+    let base = prod;
+    if (opts?.mostrarUnidad && pres) {
+      base =
+        p.cantidad != null
+          ? `${prod} · ${p.cantidad} × ${pres}`
+          : `${prod} · ${pres}`;
+    }
+    return peso ? `${base} · ${peso}` : base;
+  }
+
+  if (pres) {
+    const base = p.cantidad != null ? `${p.cantidad} × ${pres}` : pres;
+    return peso ? `${base} · ${peso}` : base;
+  }
+
+  return peso;
 }
 
 /**
  * Etiquetas de las cargas del viaje, sin repetir: las del viaje y las de cada
  * cliente adicional (multi-cliente), en ese orden.
  */
-export function nombresProductosViaje(v: {
+export function nombresProductosViaje(
+  v: {
+    productosViaje?: CargaNombrada[];
+    clientesViaje?: { productosCliente?: CargaNombrada[] }[];
+  },
+  opts?: OpcionesCargaGrilla,
+): string[] {
+  const filas = [
+    ...(v.productosViaje ?? []),
+    ...(v.clientesViaje ?? []).flatMap((c) => c.productosCliente ?? []),
+  ];
+  const nombres = filas
+    .map((f) => etiquetaCargaGrilla(f, opts))
+    .filter((n): n is string => Boolean(n));
+  return [...new Set(nombres)];
+}
+
+/** Nombres buscables de producto/unidad de un viaje (para autocompletar el filtro de carga). */
+export function terminosCargaViaje(v: {
   productosViaje?: CargaNombrada[];
   clientesViaje?: { productosCliente?: CargaNombrada[] }[];
 }): string[] {
@@ -187,10 +235,14 @@ export function nombresProductosViaje(v: {
     ...(v.productosViaje ?? []),
     ...(v.clientesViaje ?? []).flatMap((c) => c.productosCliente ?? []),
   ];
-  const nombres = filas
-    .map(etiquetaCargaGrilla)
-    .filter((n): n is string => Boolean(n));
-  return [...new Set(nombres)];
+  const res: string[] = [];
+  for (const f of filas) {
+    const prod = f.producto?.nombre?.trim();
+    if (prod) res.push(prod);
+    const pres = f.presentacion?.nombre?.trim();
+    if (pres) res.push(pres);
+  }
+  return res;
 }
 
 /** Items de producto del viaje en orden guardado. */
