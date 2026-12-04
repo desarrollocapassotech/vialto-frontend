@@ -23,6 +23,12 @@ import {
   type PagoTransportistaDraft,
 } from "@/components/viajes/PagosTransportistaFieldset";
 import {
+  EMPTY_DATOS_REMITO_DRAFT,
+  datosRemitoPayloadParaApi,
+  datosRemitoVisiblesDesdeConfig,
+  type ViajeDatosRemitoDraft,
+} from "@/components/viajes/ViajeDatosRemitoFieldset";
+import {
   emptyClienteRow,
   clientesPayloadParaApi,
   validarClientesRows,
@@ -269,6 +275,9 @@ export function ViajeCreatePage() {
     useState<ViajeMonedaCodigo>("ARS");
 
   const [otrosGastos, setOtrosGastos] = useState<OtroGastoDraft[]>([]);
+  const [datosRemito, setDatosRemito] = useState<ViajeDatosRemitoDraft>(
+    EMPTY_DATOS_REMITO_DRAFT,
+  );
   const [pagosTransportista, setPagosTransportista] = useState<
     PagoTransportistaDraft[]
   >([]);
@@ -1049,6 +1058,10 @@ export function ViajeCreatePage() {
           productoItems: productoItemsParaApi(principal.productoItems, mostrarUnidad),
           detalleCarga: detalleCarga.trim() || undefined,
           observaciones: observaciones.trim() || undefined,
+          ...datosRemitoPayloadParaApi(
+            datosRemito,
+            datosRemitoVisiblesDesdeConfig(isVisible, "alta_viaje"),
+          ),
           numeroIdentificacionPersonalizado:
             numeroIdentificacionPersonalizado.trim() || undefined,
           idPropio2: idPropio2.trim() || undefined,
@@ -1488,6 +1501,12 @@ export function ViajeCreatePage() {
                 mostrarObservaciones={isVisible("alta_viaje", "observaciones")}
                 observaciones={observaciones}
                 onObservacionesChange={setObservaciones}
+                datosRemito={datosRemito}
+                onDatosRemitoChange={setDatosRemito}
+                datosRemitoVisibles={datosRemitoVisiblesDesdeConfig(
+                  isVisible,
+                  "alta_viaje",
+                )}
                 mostrarOtrosGastos={isVisible("alta_viaje", "otrosGastos")}
                 otrosGastos={otrosGastos}
                 onOtrosGastosChange={setOtrosGastos}
