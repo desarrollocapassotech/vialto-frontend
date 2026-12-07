@@ -35,17 +35,24 @@ import {
   pagosTransportistaDraftsToApi,
 } from "@/components/viajes/PagosTransportistaFieldset";
 import {
+  datosRemitoDraftDesdeViaje,
+  datosRemitoPayloadParaApi,
+  datosRemitoVisiblesDesdeConfig,
+} from "@/components/viajes/ViajeDatosRemitoFieldset";
+import {
   esEtiquetaCiudadValida,
   inferirPaisDesdeUbicacion,
 } from "@/lib/ciudades";
-import { evaluarValorizacionViaje } from "@/lib/viajesValorizacion";
 import { fechaHoraToIso, isoToFechaHora } from "@/lib/viajeFechaHora";
 import {
   esCantidadManualInicial,
+  esCargaItemValida,
+  indicesCargaDuplicada,
   mergeOpcionesProducto,
   productoItemsDesdeViaje,
   productoItemsParaApi,
 } from "@/lib/productosViaje";
+import { canAccessStock } from "@/lib/tenantModules";
 import {
   destinosPayloadParaApi,
   destinosRowsDesdeViaje,
@@ -102,6 +109,8 @@ export type UseViajeEditorConfig = {
   hasFacturasArca?: boolean;
   /** `Tenant.recomendacionCiudadesHabilitada` (default true): false = origen/destinos en texto libre, sin validar contra el catálogo. */
   validarCiudades?: boolean;
+  /** Módulos habilitados de la empresa editada (para resolver `unidadCarga`). */
+  tenantModules?: string[];
 };
 
 function mensajeErrorTransportistaEfectivoExternoLocal(
@@ -281,6 +290,7 @@ export function useViajeEditor(config: UseViajeEditorConfig) {
       productoItems: productoItemsIniciales,
       detalleCarga: v.detalleCarga ?? "",
       observaciones: v.observaciones ?? "",
+      datosRemito: datosRemitoDraftDesdeViaje(v),
       monto: formatNumberForMoneda(v.monto, normalizeViajeMoneda(v.monedaMonto)),
       monedaMonto: normalizeViajeMoneda(v.monedaMonto),
       cantidadFactura: cantidadFacturaInicial,
@@ -551,7 +561,24 @@ export function useViajeEditor(config: UseViajeEditorConfig) {
       return;
     }
     setDestinosError(null);
-    const clientesValidacion = await validarClientesRows(draft.clientesRows, validarCiudades);
+    const mostrarUnidad =
+      canAccessStock(configRef.current.tenantModules ?? []) &&
+      isVisible("edicion_viaje", "unidadCarga");
+    if (
+      draft.productoItems.some((item) => !esCargaItemValida(item, mostrarUnidad))
+    ) {
+      setError("Completá los campos de carga marcados en rojo.");
+      return;
+    }
+    if (indicesCargaDuplicada(draft.productoItems, mostrarUnidad).size > 0) {
+      setError("No se puede repetir la misma carga con la misma unidad.");
+      return;
+    }
+    const clientesValidacion = await validarClientesRows(
+      draft.clientesRows,
+      validarCiudades,
+      { mostrarUnidad },
+    );
     if (!clientesValidacion.ok) {
       setClientesRowErrors(clientesValidacion.rowErrors);
       setError(clientesValidacion.message);
@@ -590,57 +617,6 @@ export function useViajeEditor(config: UseViajeEditorConfig) {
           : null);
     const precioTranspValido =
       precioTransportistaNum != null && precioTransportistaNum >= 0.01;
-
-    const valorizacion = evaluarValorizacionViaje({
-      monto: calcMonto ?? null,
-      cantidadFactura: draft.cantidadFactura.trim() ? Number(draft.cantidadFactura.replace(",", ".")) : null,
-      precioUnitarioFactura: draft.precioUnitarioFactura.trim() ? (parseCurrencyForMoneda(draft.precioUnitarioFactura, draft.monedaMonto) ?? null) : null,
-      transportistaId: externo ? draft.transportistaId : null,
-      precioTransportistaExterno: precioTransportistaNum ?? null,
-      cantidadTransportista: externo && draft.cantidadTransportista.trim() ? Number(draft.cantidadTransportista.replace(",", ".")) : null,
-      precioUnitarioTransportista: externo && draft.precioUnitarioTransportista.trim() ? (parseCurrencyForMoneda(draft.precioUnitarioTransportista, draft.monedaPrecioTransportistaExterno) ?? null) : null,
-      clientesViaje: draft.clientesRows.map((r) => ({
-        clienteId: r.clienteId,
-        monto: r.montoStr.trim() ? (parseCurrencyForMoneda(r.montoStr, r.moneda) ?? null) : null,
-        cantidad: r.cantidadStr.trim() ? Number(r.cantidadStr.replace(",", ".")) : null,
-        precioUnitario: r.precioUnitarioStr.trim() ? (parseCurrencyForMoneda(r.precioUnitarioStr, r.moneda) ?? null) : null,
-      })),
-    });
-
-    const pasandoAFinalizado =
-      viajeSnapshot?.etapa !== "finalizado" && draft.estado === "finalizado";
-    if (pasandoAFinalizado) {
-      if (!valorizacion.valorizado) {
-        if (valorizacion.faltaCliente && valorizacion.faltaTransportista) {
-          setError(
-            "No se puede pasar a Finalizado: faltan cargar los montos del cliente y del transportista.",
-          );
-          return;
-        }
-        if (valorizacion.faltaCliente) {
-          setError("No se puede pasar a Finalizado: falta cargar el monto del cliente.");
-          return;
-        }
-        if (valorizacion.faltaTransportista) {
-          setError("No se puede pasar a Finalizado: falta cargar el monto del transportista.");
-          return;
-        }
-      }
-    }
-
-    let etapaAGuardar = draft.estado;
-    const hoyIso = new Date().toISOString().slice(0, 10);
-    if (etapaAGuardar === "pendiente" && draft.fechaCarga.trim() && draft.fechaCarga <= hoyIso) {
-      etapaAGuardar = "en_curso";
-    }
-
-    if (
-      viajeSnapshot?.etapa !== "finalizado" &&
-      etapaAGuardar === "en_curso" &&
-      valorizacion.valorizado
-    ) {
-      etapaAGuardar = "finalizado";
-    }
 
     if (montoValido && precioTranspValido && draftRequiereGananciaBrutaManual(draft)) {
       const manualPayload = gananciaBrutaManualPayloadFromDraft(draft);
@@ -728,7 +704,7 @@ export function useViajeEditor(config: UseViajeEditorConfig) {
             numeroIdentificacionPersonalizado:
               draft.numeroIdentificacionPersonalizado.trim() || undefined,
             idPropio2: draft.idPropio2.trim() || undefined,
-            etapa: etapaAGuardar,
+            etapa: draft.estado,
             clienteId: clienteBloqueado ? undefined : draft.clienteId || undefined,
             ...(externo
               ? {
@@ -758,9 +734,13 @@ export function useViajeEditor(config: UseViajeEditorConfig) {
             fechaDescarga: draft.fechaDescarga.trim()
               ? fechaHoraToIso(draft.fechaDescarga, draft.horaDescarga)
               : null,
-            productoItems: productoItemsParaApi(draft.productoItems),
+            productoItems: productoItemsParaApi(draft.productoItems, mostrarUnidad),
             detalleCarga: draft.detalleCarga.trim() || undefined,
             observaciones: draft.observaciones.trim() || undefined,
+            ...datosRemitoPayloadParaApi(
+              draft.datosRemito,
+              datosRemitoVisiblesDesdeConfig(isVisible, "edicion_viaje"),
+            ),
             monto: clienteBloqueado ? undefined : (calcMonto ?? (draft.monto.trim() ? parseCurrencyForMoneda(draft.monto, draft.monedaMonto) : null)),
             monedaMonto: clienteBloqueado ? undefined : draft.monedaMonto,
             cantidadFactura: clienteBloqueado ? undefined : (draft.cantidadFactura.trim() ? Number(draft.cantidadFactura.replace(",", ".")) : null),
@@ -782,7 +762,7 @@ export function useViajeEditor(config: UseViajeEditorConfig) {
             pagosTransportista: transporteBloqueado ? undefined : (externo ? pagosTransportistaApi : []),
             clientes: clientesBloqueados
               ? undefined
-              : clientesPayloadParaApi(draft.clientesRows),
+              : clientesPayloadParaApi(draft.clientesRows, mostrarUnidad),
           }),
         },
       );

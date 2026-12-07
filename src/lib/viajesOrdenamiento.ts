@@ -1,4 +1,9 @@
 import type { Viaje } from "@/types/api";
+import { etiquetaCargaGrilla } from "@/lib/productosViaje";
+import {
+  etiquetaEscaneado,
+  etiquetaRemitoFisico,
+} from "@/components/viajes/ViajeDatosRemitoFieldset";
 import {
   etiquetaDirOrden,
   ordenarPorClaves,
@@ -77,8 +82,18 @@ function clavesOrdenColumna(
       const primero = [...(v.productosViaje ?? [])].sort(
         (x, y) => x.orden - y.orden,
       )[0];
-      return [primero?.producto?.nombre];
+      return [primero ? etiquetaCargaGrilla(primero) : null];
     }
+    case "numero_contenedor":
+      return [v.numeroContenedor];
+    case "despacho":
+      return [v.despacho];
+    case "numero_remito":
+      return [v.numeroRemito];
+    case "remito_fisico":
+      return [etiquetaRemitoFisico(v.remitoFisico)];
+    case "escaneado":
+      return [etiquetaEscaneado(v.escaneado)];
     case "etapa": {
       const e = v.etapa?.trim().toLowerCase();
       return [e ? (ETAPA_ORDEN[e] ?? `9${e}`) : null];
@@ -145,6 +160,11 @@ export const VIAJE_SORT_FIELDS_COLUMNA = [
   "chofer",
   "origen_destino",
   "productos",
+  "numero_contenedor",
+  "despacho",
+  "numero_remito",
+  "remito_fisico",
+  "escaneado",
   "etapa",
   "observaciones",
 ] as const;
@@ -183,6 +203,11 @@ export const VIAJE_SORT_LABELS: Record<ViajeSortField, string> = {
   chofer: "Chofer",
   origen_destino: "Origen — Destino",
   productos: "Productos",
+  numero_contenedor: "Contenedor",
+  despacho: "Despacho",
+  numero_remito: "N° de remito",
+  remito_fisico: "Remito físico",
+  escaneado: "Escaneado",
   etapa: "Etapa",
   observaciones: "Observaciones",
 };

@@ -228,18 +228,22 @@ export function CuentaContraparteView({
   const { getToken, isLoaded, isSignedIn } = useAuth();
   const { abrirAdjunto, visorAdjunto } = useAbrirAdjunto();
   const { tenant } = useCurrentTenant();
-  // Venta/compra manual solo si la empresa no tiene el módulo que la genera (con
-  // Facturación las ventas salen de las facturas; con Liquidaciones, las compras a
-  // transportistas salen de las liquidaciones — a un taller u otro proveedor sí se cargan).
-  // Hasta saber los módulos no se ofrece, para no mostrarla de más.
+  // Venta manual solo si la empresa no tiene Facturación (las ventas salen de las facturas).
+  // Compra manual siempre: con Liquidaciones el flete al transportista sale de la
+  // liquidación, pero la compra cubre sus facturas extra de un viaje ya liquidado (ej. un
+  // cambio de destino, pedido LSF dic 2026). Hasta saber los módulos no se ofrece.
   const modulos = modulosEmpresa ?? tenant?.modules ?? [];
   const permiteCargoManual =
     !soloLectura &&
     tenant != null &&
-    (tipoContraparte === 'cliente'
-      ? !ventasNacenDeFacturas(modulos)
-      : !comprasNacenDeLiquidaciones(modulos) ||
-        (proveedorTipo != null && proveedorTipo !== 'transportista'));
+    (tipoContraparte === 'cliente' ? !ventasNacenDeFacturas(modulos) : true);
+  // Transportista con Liquidaciones: la compra no reemplaza a la liquidación del flete.
+  const avisoCompra =
+    tipoContraparte === 'proveedor' &&
+    (proveedorTipo ?? 'transportista') === 'transportista' &&
+    comprasNacenDeLiquidaciones(modulos)
+      ? 'El flete del viaje se carga con su liquidación. Usá la compra para facturas extra del transportista (ej. un cambio de destino).'
+      : null;
   // "Ver factura/liquidación" solo si la empresa tiene el módulo (si no, no puede abrirla).
   // En solo lectura del superadmin no: se abren por rutas de la empresa propia.
   const puedeVerFacturas = !otraEmpresa && ventasNacenDeFacturas(modulos);
@@ -1129,6 +1133,7 @@ export function CuentaContraparteView({
           contraparteNombre={contraparteNombre}
           tipoInicial={modal.tipoInicial}
           permiteCargo={permiteCargoManual}
+          avisoCompra={avisoCompra}
           cargosPendientes={(movimientos ?? []).filter(
             (m) =>
               m.tipo === 'cargo' &&

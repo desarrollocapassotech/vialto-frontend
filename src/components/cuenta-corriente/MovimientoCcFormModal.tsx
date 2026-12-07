@@ -59,6 +59,8 @@ type Props = {
    * que la genera (Facturación / Liquidaciones): el modal queda solo para cobros/pagos.
    */
   permiteCargo?: boolean;
+  /** Aviso sutil arriba de los viajes de una compra (ej. el flete va por liquidación). */
+  avisoCompra?: string | null;
   /** Facturas/liquidaciones con saldo pendiente de la cuenta: opciones para imputar el cobro/pago. */
   cargosPendientes?: MovimientoCc[];
   onClose: () => void;
@@ -91,6 +93,7 @@ export function MovimientoCcFormModal({
   contraparteNombre,
   tipoInicial = 'cargo',
   permiteCargo = true,
+  avisoCompra = null,
   cargosPendientes = [],
   onClose,
   onCreated,
@@ -597,6 +600,8 @@ export function MovimientoCcFormModal({
             mostrarSubtotal
           />
         )}
+
+        {esCompra && avisoCompra && <p className="text-xs text-amber-800/90">{avisoCompra}</p>}
 
         {esCompra && (
           <ViajesCompraField
