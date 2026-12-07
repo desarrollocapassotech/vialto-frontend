@@ -8,7 +8,9 @@ import {
 } from '@/lib/viajesDestinos';
 import {
   esCantidadManualInicial,
+  esCargaItemValida,
   formatPesoTnInput,
+  indicesCargaDuplicada,
   productoItemsParaApi,
   type ViajeProductoItem,
 } from '@/lib/productosViaje';
@@ -44,7 +46,7 @@ export interface ViajeClienteApiItem {
   clienteId: string;
   origen?: string;
   destinos: ViajeDestinoApiItem[];
-  productos: ViajeProductoItem[];
+  productos: ReturnType<typeof productoItemsParaApi>;
   monto?: number;
   monedaMonto?: string;
   cantidad?: number;
@@ -114,7 +116,7 @@ export function clientesRowsDesdeViaje(
       const productoItems: ViajeProductoItem[] = [...(c.productosCliente ?? [])]
         .sort((a, b) => a.orden - b.orden)
         .map((p) => ({
-          productoId: p.productoId,
+          productoId: p.productoId ?? '',
           cantidad: p.cantidad ?? undefined,
           pesoKg: p.pesoKg ?? undefined,
           pesoTn: p.pesoTn ?? undefined,
@@ -145,7 +147,10 @@ export function clientesRowsDesdeViaje(
  * (`calcMonto`): si la fila tiene cantidad/precio unitario cargados, manda esos; si no,
  * manda el monto directo — sin selector manual de "forma de cobro" por cliente.
  */
-export function clientesPayloadParaApi(rows: ViajeClienteDraft[]): ViajeClienteApiItem[] {
+export function clientesPayloadParaApi(
+  rows: ViajeClienteDraft[],
+  mostrarUnidad = false,
+): ViajeClienteApiItem[] {
   const out: ViajeClienteApiItem[] = [];
   for (const row of rows) {
     const clienteId = row.clienteId.trim();
@@ -154,7 +159,7 @@ export function clientesPayloadParaApi(rows: ViajeClienteDraft[]): ViajeClienteA
       clienteId,
       origen: row.origen.trim() || undefined,
       destinos: destinosApiDesdeRows(row.destinosRows),
-      productos: productoItemsParaApi(row.productoItems),
+      productos: productoItemsParaApi(row.productoItems, mostrarUnidad),
       monedaMonto: row.moneda,
     };
     if (row.cantidadStr.trim() || row.precioUnitarioStr.trim()) {
@@ -189,6 +194,8 @@ export type OpcionesValidacionClientes = {
   desglose?: boolean;
   /** Con `completo`: cuántas tarjetas del principio son el cliente principal (default 1). */
   principales?: number;
+  /** true = la empresa tiene unidad de carga habilitada (permite carga con unidad sin producto). */
+  mostrarUnidad?: boolean;
 };
 
 /** Campo obligatorio de una tarjeta de cliente que puede faltar (se marca en rojo). */
@@ -221,6 +228,13 @@ export function faltantesClienteRow(
 ): CampoClienteFaltante[] {
   const falta: CampoClienteFaltante[] = [];
   if (!row.clienteId.trim()) falta.push('cliente');
+  const mostrarUnidad = Boolean(o.mostrarUnidad);
+  const cargaIncompleta = row.productoItems.some(
+    (item) => !esCargaItemValida(item, mostrarUnidad),
+  );
+  const cargaDuplicada =
+    indicesCargaDuplicada(row.productoItems, mostrarUnidad).size > 0;
+  if (cargaIncompleta || cargaDuplicada) falta.push('carga');
   const cantidadOk = (() => {
     if (row.cantidadStr.trim() === '') return true;
     const n = Number(row.cantidadStr.replace(',', '.'));
@@ -297,6 +311,7 @@ export async function validarClientesRows(
       !clienteId &&
       !row.origen.trim() &&
       !row.destinosRows.some((d) => d.etiqueta.trim()) &&
+      !row.productoItems.length &&
       !row.montoStr.trim() &&
       !row.cantidadStr.trim() &&
       !row.precioUnitarioStr.trim();
@@ -310,6 +325,16 @@ export async function validarClientesRows(
       continue;
     }
     seen.add(clienteId);
+
+    const mostrarUnidad = Boolean(opciones.mostrarUnidad);
+    if (row.productoItems.some((item) => !esCargaItemValida(item, mostrarUnidad))) {
+      rowErrors[i] = 'Completá la carga marcada en rojo.';
+      continue;
+    }
+    if (indicesCargaDuplicada(row.productoItems, mostrarUnidad).size > 0) {
+      rowErrors[i] = 'Hay cargas duplicadas para este cliente.';
+      continue;
+    }
 
     const origen = row.origen.trim();
     if (origen && validarCiudades) {

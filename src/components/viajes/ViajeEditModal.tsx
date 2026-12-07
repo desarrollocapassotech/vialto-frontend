@@ -364,7 +364,12 @@ export function ViajeEditModal({
     setAvisoFaltantesEstado(null);
     requestAnimationFrame(() => setAvisoFaltantesEstado(msg));
   }
-  const opcionesFaltantes = { completo: true, desglose: desgloseActivo, principales: 0 };
+  const opcionesFaltantes = {
+    completo: true,
+    desglose: desgloseActivo,
+    principales: 0,
+    mostrarUnidad,
+  };
   // Cliente principal: mismas reglas que la 1ª tarjeta del alta (cliente, origen,
   // destino y cobro), sobre los campos del draft del viaje.
   const faltaPrincipal = draft
@@ -979,6 +984,7 @@ export function ViajeEditModal({
                           disabled={saving}
                           getToken={getToken}
                           onProductoCreado={onProductoCreado}
+                          error={marcaP("carga")}
                           mostrarUnidad={mostrarUnidad}
                           mostrarPeso={mostrarPeso}
                           tenantId={tenantId}

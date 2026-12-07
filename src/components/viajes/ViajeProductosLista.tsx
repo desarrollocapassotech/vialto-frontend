@@ -5,7 +5,9 @@ import { PresentacionSearchableSelect } from '@/components/viajes/PresentacionSe
 import { PresentacionFormModal } from '@/components/stock/PresentacionFormModal';
 import { usePresentaciones } from '@/hooks/usePresentaciones';
 import {
+  esCargaItemValida,
   formatPesoTnInput,
+  indicesCargaDuplicada,
   opcionDesdeProducto,
   parseDecimalViaje,
   type OpcionProducto,
@@ -74,6 +76,11 @@ export function ViajeProductosLista({
     return [...map.values()];
   }, [presentaciones, value]);
 
+  const duplicados = useMemo(
+    () => indicesCargaDuplicada(value, mostrarUnidad),
+    [value, mostrarUnidad],
+  );
+
   function patchRow(i: number, patch: Partial<ViajeProductoItem>) {
     const next = [...value];
     next[i] = { ...next[i], ...patch };
@@ -90,73 +97,27 @@ export function ViajeProductosLista({
 
   return (
     <div className="flex flex-col gap-2">
-      {value.map((item, i) => (
-        <div key={`${groupId}-prod-${i}`} className="flex flex-wrap items-center gap-2">
-          <div className="min-w-0 flex-1 basis-[14rem]">
-            <ProductoSearchableSelect
-              id={`${groupId}-prod-${i}`}
-              value={item.productoId}
-              onChange={(id) => patchRow(i, { productoId: id })}
-              opciones={todasLasOpciones}
-              triggerClassName={conBordeError(triggerClassName, error && !item.productoId.trim())}
-              disabled={disabled}
-              onNuevoProducto={getToken ? () => { setNuevoParaIndex(i); setShowNuevo(true); } : undefined}
-            />
-          </div>
-          <label className="flex shrink-0 items-center gap-1.5">
-            <span className="text-xs uppercase tracking-[0.08em] text-vialto-steel">
-              Cantidad
-            </span>
-            <input
-              type="text"
-              inputMode="decimal"
-              autoComplete="off"
-              disabled={disabled}
-              placeholder="0"
-              value={item.cantidad != null ? String(item.cantidad) : ''}
-              onChange={(e) => {
-                const raw = e.target.value.trim();
-                if (!raw) {
-                  patchRow(i, { cantidad: null });
-                  return;
-                }
-                const n = Number(raw.replace(',', '.'));
-                patchRow(i, { cantidad: Number.isFinite(n) ? n : null });
-              }}
-              className={`${triggerClassName} w-24 text-right tabular-nums`}
-              aria-label={`Cantidad de ${labelEnFrase(labels.singular)} ${i + 1}`}
-            />
-          </label>
-          {mostrarUnidad && (
-            <div className="shrink-0 w-44">
-              <PresentacionSearchableSelect
-                id={`${groupId}-pres-${i}`}
-                value={item.presentacionId ?? ''}
-                onChange={(presId) => {
-                  const pres = todasLasPresentaciones.find((p) => p.id === presId);
-                  patchRow(i, {
-                    presentacionId: presId || null,
-                    presentacion: pres ? { id: pres.id, nombre: pres.nombre } : null,
-                  });
-                }}
-                opciones={todasLasPresentaciones}
-                triggerClassName={triggerClassName}
+      {value.map((item, i) => {
+        const incompleta = error && !esCargaItemValida(item, mostrarUnidad);
+        const duplicada = duplicados.has(i);
+        const marcarFila = incompleta || duplicada;
+        return (
+        <div key={`${groupId}-prod-${i}`} className="flex flex-col gap-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="min-w-0 flex-1 basis-[14rem]">
+              <ProductoSearchableSelect
+                id={`${groupId}-prod-${i}`}
+                value={item.productoId}
+                onChange={(id) => patchRow(i, { productoId: id })}
+                opciones={todasLasOpciones}
+                triggerClassName={conBordeError(triggerClassName, marcarFila)}
                 disabled={disabled}
-                onNuevaPresentacion={
-                  getToken
-                    ? () => {
-                        setNuevaPresParaIndex(i);
-                        setShowNuevaPres(true);
-                      }
-                    : undefined
-                }
+                onNuevoProducto={getToken ? () => { setNuevoParaIndex(i); setShowNuevo(true); } : undefined}
               />
             </div>
-          )}
-          {mostrarPeso && (
             <label className="flex shrink-0 items-center gap-1.5">
               <span className="text-xs uppercase tracking-[0.08em] text-vialto-steel">
-                Peso (tn)
+                Cantidad
               </span>
               <input
                 type="text"
@@ -164,53 +125,116 @@ export function ViajeProductosLista({
                 autoComplete="off"
                 disabled={disabled}
                 placeholder="0"
-                value={
-                  item.pesoTnStr !== undefined
-                    ? item.pesoTnStr
-                    : item.pesoTn != null
-                      ? formatPesoTnInput(item.pesoTn)
-                      : ''
-                }
+                value={item.cantidad != null ? String(item.cantidad) : ''}
                 onChange={(e) => {
-                  const raw = e.target.value;
-                  const trimmed = raw.trim();
-                  if (!trimmed) {
-                    patchRow(i, { pesoTnStr: '', pesoTn: null });
+                  const raw = e.target.value.trim();
+                  if (!raw) {
+                    patchRow(i, { cantidad: null });
                     return;
                   }
-                  if (!/^\d*([.,]\d*)?$/.test(trimmed)) return;
-                  patchRow(i, {
-                    pesoTnStr: raw,
-                    pesoTn: parseDecimalViaje(trimmed),
-                  });
+                  const n = Number(raw.replace(',', '.'));
+                  patchRow(i, { cantidad: Number.isFinite(n) ? n : null });
                 }}
                 className={`${triggerClassName} w-24 text-right tabular-nums`}
-                aria-label={`Peso en toneladas de ${labelEnFrase(labels.singular)} ${i + 1}`}
+                aria-label={`Cantidad de ${labelEnFrase(labels.singular)} ${i + 1}`}
               />
             </label>
-          )}
-          <button
-            type="button"
-            disabled={disabled}
-            onClick={() => removeRow(i)}
-            className="h-9 shrink-0 px-2 text-xs uppercase tracking-wider text-vialto-steel border border-black/15 bg-white hover:bg-vialto-mist disabled:opacity-50"
-          >
-            Quitar
-          </button>
+            {mostrarUnidad && (
+              <div className="shrink-0 w-44">
+                <PresentacionSearchableSelect
+                  id={`${groupId}-pres-${i}`}
+                  value={item.presentacionId ?? ''}
+                  onChange={(presId) => {
+                    const pres = todasLasPresentaciones.find((p) => p.id === presId);
+                    patchRow(i, {
+                      presentacionId: presId || null,
+                      presentacion: pres ? { id: pres.id, nombre: pres.nombre } : null,
+                    });
+                  }}
+                  opciones={todasLasPresentaciones}
+                  triggerClassName={conBordeError(triggerClassName, marcarFila)}
+                  disabled={disabled}
+                  onNuevaPresentacion={
+                    getToken
+                      ? () => {
+                          setNuevaPresParaIndex(i);
+                          setShowNuevaPres(true);
+                        }
+                      : undefined
+                  }
+                />
+              </div>
+            )}
+            {mostrarPeso && (
+              <label className="flex shrink-0 items-center gap-1.5">
+                <span className="text-xs uppercase tracking-[0.08em] text-vialto-steel">
+                  Peso (tn)
+                </span>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  autoComplete="off"
+                  disabled={disabled}
+                  placeholder="0"
+                  value={
+                    item.pesoTnStr !== undefined
+                      ? item.pesoTnStr
+                      : item.pesoTn != null
+                        ? formatPesoTnInput(item.pesoTn)
+                        : ''
+                  }
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    const trimmed = raw.trim();
+                    if (!trimmed) {
+                      patchRow(i, { pesoTnStr: '', pesoTn: null });
+                      return;
+                    }
+                    if (!/^\d*([.,]\d*)?$/.test(trimmed)) return;
+                    patchRow(i, {
+                      pesoTnStr: raw,
+                      pesoTn: parseDecimalViaje(trimmed),
+                    });
+                  }}
+                  className={`${triggerClassName} w-24 text-right tabular-nums`}
+                  aria-label={`Peso en toneladas de ${labelEnFrase(labels.singular)} ${i + 1}`}
+                />
+              </label>
+            )}
+            <button
+              type="button"
+              disabled={disabled}
+              onClick={() => removeRow(i)}
+              className="h-9 shrink-0 px-2 text-xs uppercase tracking-wider text-vialto-steel border border-black/15 bg-white hover:bg-vialto-mist disabled:opacity-50"
+            >
+              Quitar
+            </button>
+          </div>
+          <FaltaCampo show={incompleta} />
+          <FaltaCampo
+            show={!incompleta && duplicada}
+            texto={
+              item.productoId.trim()
+                ? mostrarUnidad
+                  ? `Ya cargaste este ${labelEnFrase(labels.singular)} con la misma unidad.`
+                  : `Este ${labelEnFrase(labels.singular)} ya está cargado.`
+                : 'Ya cargaste esta unidad.'
+            }
+          />
         </div>
-      ))}
+        );
+      })}
       <button
         type="button"
-        disabled={disabled || value.some((item) => !item.productoId.trim())}
+        disabled={
+          disabled ||
+          value.some((item) => !esCargaItemValida(item, mostrarUnidad))
+        }
         onClick={addRow}
-        className={conBordeError(
-          "h-9 w-fit px-3 text-xs uppercase tracking-wider border border-black/20 bg-white hover:bg-vialto-mist disabled:opacity-50",
-          error && value.length === 0,
-        )}
+        className="h-9 w-fit px-3 text-xs uppercase tracking-wider border border-black/20 bg-white hover:bg-vialto-mist disabled:opacity-50"
       >
         + Agregar {labelEnFrase(labels.singular)}
       </button>
-      <FaltaCampo show={error && !value.some((item) => item.productoId.trim())} />
       {showNuevo && getToken && (
         <ProductoModal
           labels={labels}
