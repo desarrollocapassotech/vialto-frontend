@@ -38,7 +38,6 @@ import {
   esEtiquetaCiudadValida,
   inferirPaisDesdeUbicacion,
 } from "@/lib/ciudades";
-import { evaluarValorizacionViaje } from "@/lib/viajesValorizacion";
 import { fechaHoraToIso, isoToFechaHora } from "@/lib/viajeFechaHora";
 import {
   esCantidadManualInicial,
@@ -591,57 +590,6 @@ export function useViajeEditor(config: UseViajeEditorConfig) {
     const precioTranspValido =
       precioTransportistaNum != null && precioTransportistaNum >= 0.01;
 
-    const valorizacion = evaluarValorizacionViaje({
-      monto: calcMonto ?? null,
-      cantidadFactura: draft.cantidadFactura.trim() ? Number(draft.cantidadFactura.replace(",", ".")) : null,
-      precioUnitarioFactura: draft.precioUnitarioFactura.trim() ? (parseCurrencyForMoneda(draft.precioUnitarioFactura, draft.monedaMonto) ?? null) : null,
-      transportistaId: externo ? draft.transportistaId : null,
-      precioTransportistaExterno: precioTransportistaNum ?? null,
-      cantidadTransportista: externo && draft.cantidadTransportista.trim() ? Number(draft.cantidadTransportista.replace(",", ".")) : null,
-      precioUnitarioTransportista: externo && draft.precioUnitarioTransportista.trim() ? (parseCurrencyForMoneda(draft.precioUnitarioTransportista, draft.monedaPrecioTransportistaExterno) ?? null) : null,
-      clientesViaje: draft.clientesRows.map((r) => ({
-        clienteId: r.clienteId,
-        monto: r.montoStr.trim() ? (parseCurrencyForMoneda(r.montoStr, r.moneda) ?? null) : null,
-        cantidad: r.cantidadStr.trim() ? Number(r.cantidadStr.replace(",", ".")) : null,
-        precioUnitario: r.precioUnitarioStr.trim() ? (parseCurrencyForMoneda(r.precioUnitarioStr, r.moneda) ?? null) : null,
-      })),
-    });
-
-    const pasandoAFinalizado =
-      viajeSnapshot?.etapa !== "finalizado" && draft.estado === "finalizado";
-    if (pasandoAFinalizado) {
-      if (!valorizacion.valorizado) {
-        if (valorizacion.faltaCliente && valorizacion.faltaTransportista) {
-          setError(
-            "No se puede pasar a Finalizado: faltan cargar los montos del cliente y del transportista.",
-          );
-          return;
-        }
-        if (valorizacion.faltaCliente) {
-          setError("No se puede pasar a Finalizado: falta cargar el monto del cliente.");
-          return;
-        }
-        if (valorizacion.faltaTransportista) {
-          setError("No se puede pasar a Finalizado: falta cargar el monto del transportista.");
-          return;
-        }
-      }
-    }
-
-    let etapaAGuardar = draft.estado;
-    const hoyIso = new Date().toISOString().slice(0, 10);
-    if (etapaAGuardar === "pendiente" && draft.fechaCarga.trim() && draft.fechaCarga <= hoyIso) {
-      etapaAGuardar = "en_curso";
-    }
-
-    if (
-      viajeSnapshot?.etapa !== "finalizado" &&
-      etapaAGuardar === "en_curso" &&
-      valorizacion.valorizado
-    ) {
-      etapaAGuardar = "finalizado";
-    }
-
     if (montoValido && precioTranspValido && draftRequiereGananciaBrutaManual(draft)) {
       const manualPayload = gananciaBrutaManualPayloadFromDraft(draft);
       if (manualPayload.gananciaBrutaManual == null) {
@@ -728,7 +676,7 @@ export function useViajeEditor(config: UseViajeEditorConfig) {
             numeroIdentificacionPersonalizado:
               draft.numeroIdentificacionPersonalizado.trim() || undefined,
             idPropio2: draft.idPropio2.trim() || undefined,
-            etapa: etapaAGuardar,
+            etapa: draft.estado,
             clienteId: clienteBloqueado ? undefined : draft.clienteId || undefined,
             ...(externo
               ? {
