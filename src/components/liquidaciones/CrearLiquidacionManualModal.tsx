@@ -108,6 +108,7 @@ import {
   viajePermiteElegirTransportistaLiquidacion,
   viajeTieneLiquidacionActivaParaTransportista,
   viajeTieneLiquidacionTransportista,
+  viajeTieneMontoTransportista,
 } from "@/lib/viajesComprobantes";
 import { useFieldConfig } from "@/hooks/useFieldConfig";
 import {
@@ -746,14 +747,17 @@ export function CrearLiquidacionManualModal({
               puedeCambiarViajes
                 ? propios.has(v.id) ||
                   (v.etapa !== "cancelado" &&
+                    viajeTieneMontoTransportista(v) &&
                     !viajeTieneLiquidacionActivaParaTransportista(v, transportistaId))
                 : propios.has(v.id),
             );
           } else {
-            // Un viaje cancelado no se liquida: el select de transportistas ya no lo cuenta
-            // como pendiente (`transportistasParaNuevaLiquidacion`), y el backend no filtra
-            // por etapa en `sinLiquidacionActiva`.
-            items = items.filter((v) => v.etapa !== "cancelado");
+            // Un viaje cancelado o sin monto de transportista no se liquida: el select de
+            // transportistas ya los excluye (`transportistasParaNuevaLiquidacion`), y el
+            // backend no filtra por etapa ni monto en `sinLiquidacionActiva`.
+            items = items.filter(
+              (v) => v.etapa !== "cancelado" && viajeTieneMontoTransportista(v),
+            );
           }
           setViajes(items);
           if (preseleccion && transportistaId === transportistaIdPreseleccion) {

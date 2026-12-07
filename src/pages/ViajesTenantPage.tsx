@@ -2222,6 +2222,10 @@ export function ViajesTenantPage({
   }
 
   function liquidarViaje(v: Viaje) {
+    if (v.etapa?.toLowerCase() === "cancelado") {
+      showToast("No se puede liquidar porque el viaje está cancelado.", "error");
+      return;
+    }
     const tienePrecio =
       (typeof v.precioTransportistaExterno === "number" && v.precioTransportistaExterno > 0) ||
       (typeof v.cantidadTransportista === "number" &&
@@ -2240,9 +2244,9 @@ export function ViajesTenantPage({
   }
 
   function facturarViaje(v: Viaje, targetClienteId?: string) {
-    if (v.etapa?.toLowerCase() !== "finalizado") {
+    if (v.etapa?.toLowerCase() === "cancelado") {
       showToast(
-        "No se puede facturar el viaje: debe estar en etapa Finalizado.",
+        "No se puede facturar porque el viaje está cancelado.",
         "error",
       );
       return;
