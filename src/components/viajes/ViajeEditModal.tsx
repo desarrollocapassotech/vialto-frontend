@@ -99,6 +99,11 @@ import { ViajeProductosLista } from "@/components/viajes/ViajeProductosLista";
 import { ViajeDestinosLista } from "@/components/viajes/ViajeDestinosLista";
 import { ViajeGananciaBrutaManualFieldset } from "@/components/viajes/ViajeGananciaBrutaManualFieldset";
 import {
+  ViajeDatosRemitoFieldset,
+  datosRemitoVisiblesDesdeConfig,
+  type ViajeDatosRemitoDraft,
+} from "@/components/viajes/ViajeDatosRemitoFieldset";
+import {
   textoRutaViaje,
   destinosConPaisFijo,
   type ViajeDestinoRowDraft,
@@ -157,6 +162,7 @@ export type ViajeInlineDraft = {
   productoItems: import("@/lib/productosViaje").ViajeProductoItem[];
   detalleCarga: string;
   observaciones: string;
+  datosRemito: ViajeDatosRemitoDraft;
   monto: string;
   monedaMonto: ViajeMonedaCodigo;
   cantidadFactura: string;
@@ -1807,6 +1813,21 @@ export function ViajeEditModal({
                   )}
                 </div>
               )}
+
+              <ViajeDatosRemitoFieldset
+                className="md:col-span-2 lg:col-span-3"
+                value={draft.datosRemito}
+                onChange={(datosRemito) =>
+                  setDraft((p) => (p ? { ...p, datosRemito } : p))
+                }
+                visibles={datosRemitoVisiblesDesdeConfig(
+                  isVisible,
+                  "edicion_viaje",
+                )}
+                labelClassName={labelClass}
+                inputClassName={inputClass}
+                disabled={saving}
+              />
 
               {isVisible("edicion_viaje", "detalleCarga") && (
                 <div className="flex flex-col gap-1 md:col-span-2 lg:col-span-3">

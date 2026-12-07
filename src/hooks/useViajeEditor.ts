@@ -35,6 +35,11 @@ import {
   pagosTransportistaDraftsToApi,
 } from "@/components/viajes/PagosTransportistaFieldset";
 import {
+  datosRemitoDraftDesdeViaje,
+  datosRemitoPayloadParaApi,
+  datosRemitoVisiblesDesdeConfig,
+} from "@/components/viajes/ViajeDatosRemitoFieldset";
+import {
   esEtiquetaCiudadValida,
   inferirPaisDesdeUbicacion,
 } from "@/lib/ciudades";
@@ -285,6 +290,7 @@ export function useViajeEditor(config: UseViajeEditorConfig) {
       productoItems: productoItemsIniciales,
       detalleCarga: v.detalleCarga ?? "",
       observaciones: v.observaciones ?? "",
+      datosRemito: datosRemitoDraftDesdeViaje(v),
       monto: formatNumberForMoneda(v.monto, normalizeViajeMoneda(v.monedaMonto)),
       monedaMonto: normalizeViajeMoneda(v.monedaMonto),
       cantidadFactura: cantidadFacturaInicial,
@@ -731,6 +737,10 @@ export function useViajeEditor(config: UseViajeEditorConfig) {
             productoItems: productoItemsParaApi(draft.productoItems, mostrarUnidad),
             detalleCarga: draft.detalleCarga.trim() || undefined,
             observaciones: draft.observaciones.trim() || undefined,
+            ...datosRemitoPayloadParaApi(
+              draft.datosRemito,
+              datosRemitoVisiblesDesdeConfig(isVisible, "edicion_viaje"),
+            ),
             monto: clienteBloqueado ? undefined : (calcMonto ?? (draft.monto.trim() ? parseCurrencyForMoneda(draft.monto, draft.monedaMonto) : null)),
             monedaMonto: clienteBloqueado ? undefined : draft.monedaMonto,
             cantidadFactura: clienteBloqueado ? undefined : (draft.cantidadFactura.trim() ? Number(draft.cantidadFactura.replace(",", ".")) : null),
