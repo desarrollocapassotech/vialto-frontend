@@ -70,7 +70,7 @@ export function FacturarSelectorMultiClienteModal({
   function formatProductos(productos?: any[]) {
     if (!productos || productos.length === 0) return null;
     const etiquetas = productos
-      .map(etiquetaCargaGrilla)
+      .map((p) => etiquetaCargaGrilla(p))
       .filter((t): t is string => Boolean(t));
     return etiquetas.length ? etiquetas.join(", ") : null;
   }

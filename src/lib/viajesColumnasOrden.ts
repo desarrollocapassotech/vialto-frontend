@@ -25,6 +25,11 @@ export const VIAJES_COLUMNAS = [
   // Opcional (Tenant.viajesColumnaProductosHabilitada); el label real es el
   // plural de "Producto" de la empresa (`useProductoLabels`).
   { id: "productos", label: "Productos" },
+  { id: "numeroContenedor", label: "Contenedor" },
+  { id: "despacho", label: "Despacho" },
+  { id: "numeroRemito", label: "N° de remito" },
+  { id: "remitoFisico", label: "Remito físico" },
+  { id: "escaneado", label: "Escaneado" },
   { id: "etapa", label: "Etapa" },
   // Opcional (Tenant.viajesObservaciones); inmediatamente a la izquierda de Acciones por defecto.
   { id: "observaciones", label: "Observaciones" },
@@ -100,6 +105,11 @@ export function columnasViajesHabilitadas(
     // columna quedaría siempre vacía).
     productos:
       Boolean(tenant?.viajesColumnaProductosHabilitada) && campoVisible("productoItems"),
+    numeroContenedor: campoVisible("numeroContenedor"),
+    despacho: campoVisible("despacho"),
+    numeroRemito: campoVisible("numeroRemito"),
+    remitoFisico: campoVisible("remitoFisico"),
+    escaneado: campoVisible("escaneado"),
     // Switch propio de superadmin (Tenant.viajesObservaciones).
     observaciones: Boolean(tenant?.viajesObservaciones),
   };

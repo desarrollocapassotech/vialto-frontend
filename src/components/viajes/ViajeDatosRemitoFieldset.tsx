@@ -24,6 +24,19 @@ export const REMITO_FISICO_LABELS: Record<RemitoFisicoEstado, string> = {
   foto: "Foto",
 };
 
+export function etiquetaRemitoFisico(
+  val: RemitoFisicoEstado | string | null | undefined,
+): string | null {
+  if (!val) return null;
+  return REMITO_FISICO_LABELS[val as RemitoFisicoEstado] ?? val;
+}
+
+export function etiquetaEscaneado(val: boolean | null | undefined): string | null {
+  if (val === true) return "Sí";
+  if (val === false) return "No";
+  return null;
+}
+
 export function datosRemitoVisiblesDesdeConfig(
   isVisible: (formulario: string, campo: string) => boolean,
   formulario: "alta_viaje" | "edicion_viaje" | "detalle_viaje",
@@ -102,6 +115,21 @@ export function datosRemitoColumnasDetalle(
     value: string;
   }> = [
     {
+      key: "numeroRemito",
+      label: "N° de remito",
+      value: v.numeroRemito?.trim() || "",
+    },
+    {
+      key: "remitoFisico",
+      label: "Remito físico",
+      value: etiquetaRemitoFisico(v.remitoFisico) ?? "",
+    },
+    {
+      key: "escaneado",
+      label: "Escaneado",
+      value: etiquetaEscaneado(v.escaneado) ?? "",
+    },
+    {
       key: "numeroContenedor",
       label: "N° de contenedor",
       value: v.numeroContenedor?.trim() || "",
@@ -110,23 +138,6 @@ export function datosRemitoColumnasDetalle(
       key: "despacho",
       label: "Despacho",
       value: v.despacho?.trim() || "",
-    },
-    {
-      key: "numeroRemito",
-      label: "N° de remito",
-      value: v.numeroRemito?.trim() || "",
-    },
-    {
-      key: "remitoFisico",
-      label: "Remito físico",
-      value: v.remitoFisico
-        ? (REMITO_FISICO_LABELS[v.remitoFisico] ?? v.remitoFisico)
-        : "",
-    },
-    {
-      key: "escaneado",
-      label: "Escaneado",
-      value: v.escaneado === true ? "Sí" : v.escaneado === false ? "No" : "",
     },
   ];
   return candidatos.filter((c) => c.value !== "" && isFieldVisible(c.key));
@@ -162,32 +173,6 @@ export function ViajeDatosRemitoFieldset({
     <div className={`flex flex-col gap-1.5${className ? ` ${className}` : ""}`}>
       <span className={labelClassName}>Datos del remito</span>
       <div className="grid grid-cols-1 gap-3 border border-black/10 bg-white p-3 sm:grid-cols-2 sm:p-4 lg:grid-cols-3">
-        {visibles.numeroContenedor && (
-          <div className="flex min-w-0 flex-col gap-1">
-            <span className={labelClassName}>N° de contenedor</span>
-            <input
-              type="text"
-              value={value.numeroContenedor}
-              onChange={(e) => patch({ numeroContenedor: e.target.value })}
-              placeholder="Ej: OOCU 478298 0"
-              disabled={disabled}
-              className={inputClassName}
-            />
-          </div>
-        )}
-        {visibles.despacho && (
-          <div className="flex min-w-0 flex-col gap-1">
-            <span className={labelClassName}>Despacho</span>
-            <input
-              type="text"
-              value={value.despacho}
-              onChange={(e) => patch({ despacho: e.target.value })}
-              placeholder="Ej: IC05 030782P"
-              disabled={disabled}
-              className={inputClassName}
-            />
-          </div>
-        )}
         {visibles.numeroRemito && (
           <div className="flex min-w-0 flex-col gap-1">
             <span className={labelClassName}>N° de remito</span>
@@ -234,6 +219,32 @@ export function ViajeDatosRemitoFieldset({
               <option value="si">Sí</option>
               <option value="no">No</option>
             </select>
+          </div>
+        )}
+        {visibles.numeroContenedor && (
+          <div className="flex min-w-0 flex-col gap-1">
+            <span className={labelClassName}>N° de contenedor</span>
+            <input
+              type="text"
+              value={value.numeroContenedor}
+              onChange={(e) => patch({ numeroContenedor: e.target.value })}
+              placeholder="Ej: OOCU 478298 0"
+              disabled={disabled}
+              className={inputClassName}
+            />
+          </div>
+        )}
+        {visibles.despacho && (
+          <div className="flex min-w-0 flex-col gap-1">
+            <span className={labelClassName}>Despacho</span>
+            <input
+              type="text"
+              value={value.despacho}
+              onChange={(e) => patch({ despacho: e.target.value })}
+              placeholder="Ej: IC05 030782P"
+              disabled={disabled}
+              className={inputClassName}
+            />
           </div>
         )}
       </div>

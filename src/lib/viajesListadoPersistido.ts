@@ -12,6 +12,12 @@ export type ViajesFiltrosAplicados = {
   ctg: string;
   idPropio2: string;
   observaciones: string;
+  producto: string;
+  numeroContenedor: string;
+  despacho: string;
+  numeroRemito: string;
+  remitoFisico: string;
+  escaneado: string;
   clienteId: string;
   transportistaId: string;
   choferId: string;
@@ -32,6 +38,12 @@ export const VIAJES_FILTROS_VACIOS: ViajesFiltrosAplicados = {
   ctg: "",
   idPropio2: "",
   observaciones: "",
+  producto: "",
+  numeroContenedor: "",
+  despacho: "",
+  numeroRemito: "",
+  remitoFisico: "",
+  escaneado: "",
   clienteId: "",
   transportistaId: "",
   choferId: "",
