@@ -1,4 +1,4 @@
-﻿import { CargandoVialto } from "@/components/shared/CargandoVialto";
+import { CargandoVialto } from "@/components/shared/CargandoVialto";
 import { useEffect, useMemo, useState } from "react";
 import { ErrorPieModal } from "@/components/shared/ErrorPieModal";
 import { FechaPicker } from "@/components/mantenimiento/FechaPicker";
@@ -122,6 +122,8 @@ export function AsignarVehiculosModal({
       }
       return next;
     });
+    const n = seleccionados.length;
+    showToast(`Último service aplicado a ${n} ${n === 1 ? "vehículo tildado" : "vehículos tildados"}`, "success");
   }
 
   async function guardar() {
@@ -129,10 +131,12 @@ export function AsignarVehiculosModal({
       setFieldErrors({ seleccion: "Tildá al menos un vehículo." });
       return;
     }
+    const fechaDe = (id: string) => filas[id]?.fecha || fechaTodos;
+    const kmDe = (id: string) => filas[id]?.km || kmTodos;
     const hoy = hoyArgentinaIso();
     const errs: Record<string, string> = {};
     for (const v of seleccionados) {
-      if (filas[v.id].fecha > hoy) errs[`fecha-${v.id}`] = `${v.patente}: la fecha del último service no puede ser futura.`;
+      if (fechaDe(v.id) > hoy) errs[`fecha-${v.id}`] = `${v.patente}: la fecha del último service no puede ser futura.`;
     }
     setFieldErrors(errs);
     if (Object.keys(errs).length > 0) return;
@@ -147,11 +151,15 @@ export function AsignarVehiculosModal({
         {
           method: "POST",
           body: JSON.stringify({
-            vehiculos: seleccionados.map((v) => ({
-              vehiculoId: v.id,
-              ...(filas[v.id].fecha ? { baseFecha: filas[v.id].fecha } : {}),
-              ...(filas[v.id].km ? { baseKm: Number(filas[v.id].km) } : {}),
-            })),
+            vehiculos: seleccionados.map((v) => {
+              const fecha = fechaDe(v.id);
+              const km = kmDe(v.id);
+              return {
+                vehiculoId: v.id,
+                ...(fecha ? { baseFecha: fecha } : {}),
+                ...(km ? { baseKm: Number(km) } : {}),
+              };
+            }),
           }),
         },
       );
@@ -218,7 +226,7 @@ export function AsignarVehiculosModal({
             onClick={aplicarATodos}
             className="h-10 border border-black/20 bg-white px-3 text-xs uppercase tracking-wider hover:bg-vialto-mist disabled:opacity-50"
           >
-            Aplicar
+            Aplicar a tildados
           </button>
         </div>
 
