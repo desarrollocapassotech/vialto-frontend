@@ -4,7 +4,7 @@ import { useAuth, useUser } from "@clerk/clerk-react";
 import { puedeGestionarComoAdminEmpresa } from "@/lib/roleLabels";
 import { abrirAdjuntoEnPestana } from "@/lib/abrirAdjunto";
 import { useAbrirAdjunto } from "@/hooks/useAbrirAdjunto";
-import { verPdfLiquidacion } from "@/lib/liquidacionContratoPdf";
+import { descargarPdfLiquidacion } from "@/lib/liquidacionContratoPdf";
 import { verPdfFacturaArca } from "@/lib/facturaPdfArca";
 import { ComprobanteAdjuntoClip } from "@/components/shared/ComprobanteAdjuntoClip";
 import { Banknote, Copy, Receipt } from "lucide-react";
@@ -763,7 +763,7 @@ export function ViajeViewModal({
     // Sin ARCA el comprobante es el adjunto: el PDF que arma Vialto va aparte.
     const verPdfLiq =
       !tieneLiqArca && l.cbteNro == null
-        ? () => void verPdfLiquidacion(l.id, () => getToken(), tenantId || undefined)
+        ? () => void descargarPdfLiquidacion(l.id, () => getToken(), tenantId || undefined)
         : undefined;
     return {
       liquidacion: {

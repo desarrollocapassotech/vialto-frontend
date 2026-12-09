@@ -1,4 +1,4 @@
-﻿import { fechaDiaYmd, fmtDateUtc } from "@/lib/fmtDateUtc";
+import { fechaDiaYmd, fmtDateUtc } from "@/lib/fmtDateUtc";
 import { useAuth } from '@clerk/clerk-react';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -76,7 +76,7 @@ import { ComprobanteAdjuntoClip } from '@/components/shared/ComprobanteAdjuntoCl
 import { abrirAdjuntoEnPestana } from '@/lib/abrirAdjunto';
 import { useAbrirAdjunto } from '@/hooks/useAbrirAdjunto';
 import { verPdfFacturaArca } from '@/lib/facturaPdfArca';
-import { verPdfLiquidacion } from '@/lib/liquidacionContratoPdf';
+import { descargarPdfLiquidacion } from '@/lib/liquidacionContratoPdf';
 
 type ModalState =
   | { kind: 'nuevo'; tipoInicial: TipoMovimientoCc }
@@ -523,9 +523,9 @@ export function CuentaContraparteView({
         clips.push(
           <ComprobanteAdjuntoClip
             key="pdf"
-            onClick={() => void verPdfLiquidacion(liqId, tk)}
+            onClick={() => void descargarPdfLiquidacion(liqId, tk)}
             tono="pdf"
-            titulo="PDF de liquidación"
+            titulo="Descargar PDF de liquidación"
           />,
         );
       }

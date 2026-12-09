@@ -19,7 +19,7 @@ import {
 import { useAbrirAdjunto } from "@/hooks/useAbrirAdjunto";
 import { apiFetch, apiJson } from "@/lib/api";
 import { friendlyError } from "@/lib/friendlyError";
-import { verPdfLiquidacion } from "@/lib/liquidacionContratoPdf";
+import { descargarPdfLiquidacion } from "@/lib/liquidacionContratoPdf";
 import { useToast } from "@/lib/toast";
 import type { Viaje } from "@/types/api";
 
@@ -209,8 +209,8 @@ export function ViajeLiquidacionIndicador({
                 ? () => verAdjunto(liquidacionCompleta.comprobanteUrl)
                 : undefined
           }
-          onVerPdfLiquidacion={() =>
-            void verPdfLiquidacion(liquidacionCompleta.id, () => getToken(), tenantId)
+          onDescargarPdfLiquidacion={() =>
+            descargarPdfLiquidacion(liquidacionCompleta.id, () => getToken(), tenantId)
           }
           onVerAnulacion={
             liquidacionCompleta.estado === "anulado" &&
