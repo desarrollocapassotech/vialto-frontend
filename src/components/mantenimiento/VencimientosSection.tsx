@@ -128,9 +128,18 @@ export function VencimientosSection({
   }, [filas, estado, vehiculoId, categoria, ordenFecha, busqueda]);
 
   const vehiculosConPlanes = useMemo(() => {
-    const ids = new Set((filas ?? []).map((f) => f.vehiculo.id));
+    const ids = new Set(
+      (filas ?? [])
+        .filter(
+          (f) =>
+            (!estado || f.estado === estado) &&
+            (!categoria || f.plan.categoria === categoria) &&
+            coincideBusqueda(busqueda, [f.vehiculo.patente, f.plan.nombre]),
+        )
+        .map((f) => f.vehiculo.id),
+    );
     return maestro.vehiculos.filter((v) => ids.has(v.id));
-  }, [filas, maestro.vehiculos]);
+  }, [filas, estado, categoria, busqueda, maestro.vehiculos]);
 
   /** Única lista de acciones: la usan el botón de la fila y el clic en la fila (mismo criterio que Cuenta corriente). */
   function accionesDe(f: FilaVencimiento): AccionOpcion[] {
