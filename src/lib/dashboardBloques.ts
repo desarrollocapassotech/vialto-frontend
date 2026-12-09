@@ -25,6 +25,7 @@ import {
 import {
   canAccessCombustible,
   canAccessCuentaCorriente,
+  seguimientoCobroFacturas,
   canAccessEmisionLiquidoProductoArca,
   canAccessFacturacion,
   canAccessMantenimiento,
@@ -54,7 +55,11 @@ export type DashboardFuente =
 
 type TenantDashboard = Pick<
   Tenant,
-  "modules" | "dashboardBloques" | "mantenimientoPlanesHabilitados" | "tipoFlota"
+  | "modules"
+  | "dashboardBloques"
+  | "mantenimientoPlanesHabilitados"
+  | "tipoFlota"
+  | "marcarCobradaHabilitada"
 >;
 
 type Requisito = (t: TenantDashboard) => boolean;
@@ -65,6 +70,8 @@ const facturacion: Requisito = (t) =>
 const conTransportistas: Requisito = (t) =>
   canAccessViajes(t.modules) && t.tipoFlota !== "propia";
 const cuentaCorriente: Requisito = (t) => canAccessCuentaCorriente(t.modules);
+/** Facturas vencidas: solo si la empresa puede registrar el cobro (`seguimientoCobroFacturas`). */
+const facturasConCobro: Requisito = (t) => facturacion(t) && seguimientoCobroFacturas(t);
 const combustible: Requisito = (t) => canAccessCombustible(t.modules);
 const stock: Requisito = (t) => canAccessStock(t.modules);
 const mantenimiento: Requisito = (t) =>
@@ -267,8 +274,8 @@ export const DASHBOARD_BLOQUES: readonly DashboardBloqueDef[] = [
     tipo: "pendientes",
     fuente: "resumen",
     modulo: "Facturación",
-    disponible: facturacion,
-    recomendado: facturacion,
+    disponible: facturasConCobro,
+    recomendado: facturasConCobro,
   },
   {
     id: "pendientes-viajes-sin-facturar",

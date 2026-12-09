@@ -11,7 +11,7 @@ import { ViewModalShell } from '@/components/ui/ViewModalShell';
 import { Loader2 } from 'lucide-react';
 import { apiFetch, apiJson } from '@/lib/api';
 import { friendlyError } from '@/lib/friendlyError';
-import { verPdfLiquidacion } from '@/lib/liquidacionContratoPdf';
+import { descargarPdfLiquidacion } from '@/lib/liquidacionContratoPdf';
 import { useToast } from '@/lib/toast';
 import type { Factura } from '@/types/api';
 
@@ -142,7 +142,7 @@ export function ComprobanteOrigenCcModal({
               ? () => verAdjunto(liquidacion.comprobanteUrl)
               : undefined
         }
-        onVerPdfLiquidacion={() => void verPdfLiquidacion(liquidacion.id, () => getToken())}
+        onDescargarPdfLiquidacion={() => descargarPdfLiquidacion(liquidacion.id, () => getToken())}
         onVerAnulacion={
           liquidacion.estado === 'anulado' && liquidacion.anulacionMetodo !== 'manual'
             ? () => void verPdf('pdf-anulacion', 'Error al generar el PDF de la anulación')

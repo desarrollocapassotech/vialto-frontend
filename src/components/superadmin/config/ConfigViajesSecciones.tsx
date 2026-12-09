@@ -200,8 +200,8 @@ export function ConfigViajesSecciones({ orgId, config }: Props) {
         </ConfigFila>
         <ConfigFila
           label={`Columna de ${productosPlural.toLowerCase()}`}
-          ayuda="Requiere que el campo esté visible en los formularios de Viajes."
-          palabrasClave="productos"
+          ayuda="Muestra la carga de cada viaje en la grilla (producto, unidad, cantidad y peso, según los campos visibles). Requiere que el campo Productos esté visible en los formularios de Viajes."
+          palabrasClave="productos carga unidad peso toneladas"
         >
           <Switch
             config={config}

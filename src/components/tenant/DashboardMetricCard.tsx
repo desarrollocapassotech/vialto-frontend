@@ -101,7 +101,10 @@ export function MetricCard({
           ) : cambio ? (
             <span
               className={`inline-flex items-center gap-0.5 font-medium ${
-                cambio.sentiment === "positive"
+                // Un cambio que redondea a 0% no es ni bueno ni malo: gris, nunca rojo.
+                Math.abs(cambio.changePct!) < 0.5
+                  ? "text-vialto-steel"
+                  : cambio.sentiment === "positive"
                   ? "text-emerald-600"
                   : cambio.sentiment === "negative"
                     ? "text-rose-600"

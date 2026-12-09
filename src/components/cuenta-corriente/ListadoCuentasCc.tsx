@@ -1,5 +1,8 @@
 ﻿import { useAuth } from '@clerk/clerk-react';
 import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { BuscadorListado } from '@/components/listado/BuscadorListado';
+import { coincideBusqueda } from '@/lib/busquedaTexto';
 import { Wallet } from 'lucide-react';
 import { ListadoDatos } from '@/components/listado/ListadoDatos';
 import { ListadoFiltroCampo } from '@/components/listado/ListadoFiltroCampo';
@@ -22,7 +25,8 @@ type Cuenta = { id: string; nombre: string };
 type DatosCuenta = { saldos: SaldoPorMoneda[]; proximoVencimiento: string | null };
 type Fila = Cuenta & DatosCuenta;
 
-const TITULO_VENCIMIENTO = 'Próximo vencimiento sin imputar';
+// "sin imputar" se sacó del título (dic 2026, lenguaje simple): el dato es el mismo.
+const TITULO_VENCIMIENTO = 'Próximo vencimiento';
 
 /** Sin saldo en esa moneda = 0: se muestra y se ordena como cualquier otro saldo. */
 const saldoEn = (f: Fila, moneda: string) => f.saldos.find((s) => s.moneda === moneda)?.saldo ?? 0;
@@ -35,16 +39,19 @@ type Props = {
   onAbrir: (id: string) => void;
   /** Junto al título de la página: ahí va "Limpiar filtros" (regla global). */
   limpiarFiltrosSlot?: HTMLElement | null;
+  /** Junto al título: buscador general por nombre. */
+  buscadorSlot?: HTMLElement | null;
 };
 
 /** Cuentas de un lado con su saldo por moneda: click en la fila abre la cuenta. */
-export function ListadoCuentasCc({ tipoContraparte, cuentas, cargandoCuentas, onAbrir, limpiarFiltrosSlot }: Props) {
+export function ListadoCuentasCc({ tipoContraparte, cuentas, cargandoCuentas, onAbrir, limpiarFiltrosSlot, buscadorSlot }: Props) {
   const { getToken, isLoaded, isSignedIn } = useAuth();
   const esCliente = tipoContraparte === 'cliente';
   const titulo = esCliente ? 'Cliente' : 'Proveedor';
   const [datos, setDatos] = useState<Map<string, DatosCuenta> | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [cuentaFiltroId, setCuentaFiltroId] = useState('');
+  const [busqueda, setBusqueda] = useState('');
   const { orden, ordenColumna } = useOrdenColumna<string>(undefined, { nombre: 'texto', vencimiento: 'fecha' });
 
   useEffect(() => {
@@ -82,7 +89,9 @@ export function ListadoCuentasCc({ tipoContraparte, cuentas, cargandoCuentas, on
   const columnasSaldo = monedas.length > 0 ? monedas : ['ARS'];
 
   const visibles = useMemo(() => {
-    const filtradas = cuentaFiltroId ? filas.filter((f) => f.id === cuentaFiltroId) : filas;
+    const filtradas = filas.filter(
+      (f) => (!cuentaFiltroId || f.id === cuentaFiltroId) && coincideBusqueda(busqueda, [f.nombre]),
+    );
     const porNombre = (a: Fila, b: Fila) => compararValorOrden(a.nombre, b.nombre, 'asc');
     // Las monedas se comparan por separado, en orden: sin convertir entre ellas.
     const porSaldos = (a: Fila, b: Fila, lista: string[], dir: OrdenDir): number => {
@@ -107,10 +116,12 @@ export function ListadoCuentasCc({ tipoContraparte, cuentas, cargandoCuentas, on
       return porSaldos(a, b, [orden.by, ...columnasSaldo.filter((m) => m !== orden.by)], orden.dir);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filas, cuentaFiltroId, orden, columnasSaldo.join('|')]);
+  }, [filas, cuentaFiltroId, busqueda, orden, columnasSaldo.join('|')]);
 
   const opcionesCuenta = useMemo(() => cuentas.map((c) => ({ value: c.id, label: c.nombre })), [cuentas]);
   const filtroActivo = !!cuentaFiltroId;
+  // El buscador cuenta para "Limpiar filtros" y el mensaje de vacío, pero no enciende el embudo.
+  const algunFiltro = filtroActivo || !!busqueda.trim();
   const selectFiltro = (
     <SearchableSelect
       value={cuentaFiltroId}
@@ -125,10 +136,23 @@ export function ListadoCuentasCc({ tipoContraparte, cuentas, cargandoCuentas, on
 
   return (
     <div>
+      {buscadorSlot &&
+        createPortal(
+          <BuscadorListado
+            valor={busqueda}
+            onBuscar={setBusqueda}
+            placeholder={`Buscar ${titulo.toLowerCase()}…`}
+            className="w-full"
+          />,
+          buscadorSlot,
+        )}
       <LimpiarFiltrosPortal
         slot={limpiarFiltrosSlot}
-        visible={filtroActivo}
-        onClick={() => setCuentaFiltroId('')}
+        visible={algunFiltro}
+        onClick={() => {
+          setCuentaFiltroId('');
+          setBusqueda('');
+        }}
         soloDesktop
       />
       {error && (
@@ -175,11 +199,11 @@ export function ListadoCuentasCc({ tipoContraparte, cuentas, cargandoCuentas, on
         emptyMessage={
           error
             ? 'No se pudieron cargar los saldos.'
-            : filtroActivo
+            : algunFiltro
               ? `Ningún ${titulo.toLowerCase()} coincide con el filtro.`
               : `Todavía no hay ${esCliente ? 'clientes' : 'proveedores'}.`
         }
-        activeFilterCount={filtroActivo ? 1 : 0}
+        activeFilterCount={algunFiltro ? 1 : 0}
         onClearFilters={() => setCuentaFiltroId('')}
         filters={
           <ListadoFiltroCampo label={titulo} active={filtroActivo}>

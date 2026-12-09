@@ -26,9 +26,6 @@ export function ItemsCostoFieldset({
 
   return (
     <div className="grid gap-2">
-      {lineas.length === 0 && (
-        <p className="text-sm text-vialto-steel">Sin costos cargados (la orden queda con total $ 0).</p>
-      )}
       {lineas.map((l) => (
         <div key={l.key} className="grid grid-cols-[1fr_9rem_auto] items-start gap-2">
           <div className="grid gap-1">

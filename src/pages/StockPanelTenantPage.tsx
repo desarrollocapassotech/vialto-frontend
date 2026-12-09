@@ -1,4 +1,5 @@
-﻿import { CargandoVialto } from "@/components/shared/CargandoVialto";
+import { pageTitleClass } from "@/lib/listadoTabla";
+import { CargandoVialto } from "@/components/shared/CargandoVialto";
 import { useAuth, useUser } from "@clerk/clerk-react";
 import {
   ChevronDown,
@@ -731,7 +732,7 @@ export function StockPanelTenantPage({
       {/* Título a la izquierda; acciones a la derecha, en la misma línea. */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold text-vialto-charcoal">
+          <h1 className={pageTitleClass}>
             Inventario
           </h1>
         </div>

@@ -7,6 +7,7 @@ import { ViajeFechaHoraFields } from '@/components/viajes/ViajeFechaHoraFields';
 import { CrudFieldError } from '@/components/crud/CrudFieldError';
 import { CrudFormErrorAlert } from '@/components/crud/CrudFormErrorAlert';
 import { Spinner } from '@/components/ui/Spinner';
+import { AyudaIcono } from '@/components/ui/AyudaIcono';
 import type { StockDocumentoExternoModo } from '@/lib/stockDocumentoExterno';
 import {
   STOCK_FORM_INPUT as INPUT,
@@ -107,10 +108,6 @@ export function EgresoWizardStep2({
       </div>
 
       <div className="bg-white rounded-lg border border-black/10 p-6 space-y-5">
-        <p className="text-sm text-vialto-steel">
-          Completá la fecha y los datos de entrega.
-        </p>
-
         <ViajeFechaHoraFields
           mode="cargaOnly"
           fechaCarga={fechaMov}
@@ -126,7 +123,7 @@ export function EgresoWizardStep2({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
           {isVisible("alta_egreso", "choferId") && (
             <div className="space-y-1">
-              <label className={LABEL}>Conductor</label>
+              <label className={LABEL}>Chofer</label>
               <ChoferSearchSelect
                 choferes={choferes}
                 value={choferId}
@@ -134,7 +131,7 @@ export function EgresoWizardStep2({
                 loading={choferesLoading}
                 allowEmptyValue
                 emptyListChoiceLabel="Sin conductor"
-                placeholderCerrado="Sin conductor"
+                placeholderCerrado="Sin chofer"
                 inputClassName={INPUT}
                 aria-label="Conductor del egreso"
                 onNuevo={onNuevoChofer}
@@ -161,11 +158,9 @@ export function EgresoWizardStep2({
           )}
 
           <div className="space-y-1 sm:col-span-2">
-            <p className={LABEL}>
-              Nº documento externo <span className="text-red-500">*</span>
-            </p>
-            <p className="text-xs text-vialto-steel">
-              Pedido del cliente, nota de despacho u otro comprobante que acompaña la entrega.
+            <p className={`${LABEL} flex items-center gap-1`}>
+              Nº de pedido o nota de despacho <span className="text-red-500">*</span>
+              <AyudaIcono texto="Pedido del cliente, nota de despacho u otro comprobante que acompaña la entrega." />
             </p>
             <div className="flex flex-wrap gap-4 pt-1">
               <label className="inline-flex items-center gap-2 text-sm text-vialto-charcoal cursor-pointer">

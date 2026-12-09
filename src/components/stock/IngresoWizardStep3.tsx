@@ -6,6 +6,7 @@ import { AsignarPresentacionProductoModal } from "@/components/stock/AsignarPres
 import { LoteDatalistInput } from "@/components/stock/LoteDatalistInput";
 import { ProductoModal } from "@/components/stock/ProductoModal";
 import { Spinner } from "@/components/ui/Spinner";
+import { AyudaIcono } from "@/components/ui/AyudaIcono";
 import type { Producto, ProductoPresentacion } from "@/types/api";
 import { StockActual } from "@/components/stock/StockActual";
 import {
@@ -179,15 +180,10 @@ export function IngresoWizardStep3({
                 ({rows.length})
               </span>
             </h2>
-            <p className="text-xs text-vialto-steel mt-0.5">
-              Completá los datos de cada producto. Podés agregar más al terminar
-              cada uno.
-            </p>
           </div>
 
           {rows.map((row, idx) => {
             const pps = getPresentaciones(productos, row.productoId);
-            const selectedPP = pps.find((pp) => pp.id === row.presentacionId);
 
             return (
               <div
@@ -282,7 +278,7 @@ export function IngresoWizardStep3({
                         });
                       }}
                       getPrimaryLabel={(pp) =>
-                        `${pp.presentacion?.nombre ?? pp.presentacionId} — ${pp.unidadesPorBulto} uds/bulto`
+                        `${pp.presentacion?.nombre ?? pp.presentacionId} (${pp.unidadesPorBulto} ${pp.unidadesPorBulto === 1 ? "unidad" : "unidades"} por bulto)`
                       }
                       placeholderCerrado={
                         !row.productoId
@@ -313,11 +309,6 @@ export function IngresoWizardStep3({
                         </div>
                       }
                     />
-                    {selectedPP && (
-                      <p className="text-xs text-vialto-steel">
-                        {selectedPP.unidadesPorBulto} unidades por bulto
-                      </p>
-                    )}
                     <CrudFieldError
                       message={fieldErrors[`row_${idx}_presentacionId`]}
                     />
@@ -395,6 +386,7 @@ export function IngresoWizardStep3({
                           className="h-3.5 w-3.5"
                         />
                         Sin lote
+                        <AyudaIcono texto="Si no trae lote de fábrica, el sistema le pone uno interno (ej. INT-A1B2C) para seguir su vencimiento." />
                       </label>
                     </div>
 
@@ -404,13 +396,9 @@ export function IngresoWizardStep3({
                           type="text"
                           value=""
                           disabled
-                          placeholder="Se asignará un lote interno al guardar"
+                          placeholder="Lo pone el sistema al guardar"
                           className="h-9 w-full border border-black/15 bg-white px-2 text-sm disabled:opacity-50"
                         />
-                        <p className="text-xs text-vialto-steel">
-                          Cada ingreso sin lote de fábrica recibe un ID único (ej. INT-A1B2C) para
-                          conservar su vencimiento y trazabilidad.
-                        </p>
                       </>
                     ) : (
                       <>
@@ -472,7 +460,7 @@ export function IngresoWizardStep3({
                 }
                 className={`w-full py-3 rounded text-sm font-medium transition-colors ${
                   canAdd
-                    ? "bg-vialto-charcoal text-white hover:bg-vialto-charcoal/90"
+                    ? "border border-black/30 bg-white text-vialto-charcoal hover:bg-vialto-mist/60"
                     : "border border-dashed border-black/20 text-vialto-steel/50 cursor-not-allowed"
                 }`}
               >

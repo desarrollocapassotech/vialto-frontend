@@ -346,11 +346,11 @@ export function AppShell() {
     if (ve("combustible")) {
       groups.push({
         title: "Combustible",
-        // En el menú agrupado del superadmin no se ve el título del grupo: "Cargas" sola no se entiende.
+        // "Combustible" en todos lados (dic 2026): "Cargas" se confundía con la carga de un viaje.
         items: [
           {
             to: "/combustible",
-            label: superadmin ? "Combustible" : "Cargas",
+            label: "Combustible",
             icon: Fuel,
           },
         ],
@@ -411,12 +411,13 @@ export function AppShell() {
     }
 
     if (ve("baseDeDatos")) groups.push({
-      title: "Base de datos",
+      title: "Agenda",
       subtle: true,
       items: [
         {
           to: "/base-de-datos",
-          label: "Base de datos",
+          // "Agenda" (dic 2026, QA para usuarios no digitales): "Base de datos" sonaba técnico.
+          label: "Agenda",
           icon: Database,
           extraActivePaths: [
             "/clientes",
