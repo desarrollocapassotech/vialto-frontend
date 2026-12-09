@@ -125,15 +125,26 @@ export function ViajeProductosLista({
                 autoComplete="off"
                 disabled={disabled}
                 placeholder="0"
-                value={item.cantidad != null ? String(item.cantidad) : ''}
+                value={
+                  item.cantidadStr !== undefined
+                    ? item.cantidadStr
+                    : item.cantidad != null
+                      ? String(item.cantidad).replace('.', ',')
+                      : ''
+                }
                 onChange={(e) => {
-                  const raw = e.target.value.trim();
-                  if (!raw) {
-                    patchRow(i, { cantidad: null });
+                  const raw = e.target.value;
+                  const trimmed = raw.trim();
+                  if (!trimmed) {
+                    patchRow(i, { cantidadStr: '', cantidad: null });
                     return;
                   }
-                  const n = Number(raw.replace(',', '.'));
-                  patchRow(i, { cantidad: Number.isFinite(n) ? n : null });
+                  if (!/^\d*([.,]\d*)?$/.test(trimmed)) return;
+                  // Se guarda el texto tal cual para poder escribir "1," antes del decimal.
+                  patchRow(i, {
+                    cantidadStr: raw.replace('.', ','),
+                    cantidad: parseDecimalViaje(trimmed),
+                  });
                 }}
                 className={`${triggerClassName} w-24 text-right tabular-nums`}
                 aria-label={`Cantidad de ${labelEnFrase(labels.singular)} ${i + 1}`}
