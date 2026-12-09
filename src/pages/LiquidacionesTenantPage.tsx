@@ -38,6 +38,7 @@ import { ListadoDatos } from "@/components/listado/ListadoDatos";
 import { ListadoPagination } from "@/components/listado/ListadoPagination";
 import { AmbienteTestBadge } from "@/components/liquidaciones/AmbienteTestBadge";
 import { LimpiarFiltrosButton } from "@/components/listado/LimpiarFiltrosButton";
+import { BuscadorListado } from "@/components/listado/BuscadorListado";
 import { FiltrosRapidos } from "@/components/listado/FiltrosRapidos";
 import { ArcaEmisionIndicadores } from "@/components/liquidaciones/ArcaEmisionIndicadores";
 import { CrearLiquidacionManualModal } from "@/components/liquidaciones/CrearLiquidacionManualModal";
@@ -470,6 +471,8 @@ export function LiquidacionesTenantPage() {
   const [transportistaFilter, setTransportistaFilter] = useState("");
   /** N° de comprobante: texto libre, matchea "0003-00000062", "3-62", "62" o el N° del proveedor. */
   const [numeroFilter, setNumeroFilter] = useState("");
+  /** Buscador general de arriba de la grilla: cada palabra en el comprobante o el transportista. */
+  const [busqueda, setBusqueda] = useState("");
   const [periodoDesdeFilter, setPeriodoDesdeFilter] = useState("");
   const [periodoHastaFilter, setPeriodoHastaFilter] = useState("");
   /** Fecha de emisión (YYYY-MM-DD), como el filtro Emisión de Facturas (pedido NyM). */
@@ -500,6 +503,7 @@ export function LiquidacionesTenantPage() {
     setEstadoFilter("todos");
     setTransportistaFilter("");
     setNumeroFilter("");
+    setBusqueda("");
     setPeriodoDesdeFilter("");
     setPeriodoHastaFilter("");
     setEmisionDesdeFilter("");
@@ -510,6 +514,7 @@ export function LiquidacionesTenantPage() {
   const anyFiltroActivo =
     (hasArca && estadoFilter !== "todos") ||
     !!numeroFilter.trim() ||
+    !!busqueda.trim() ||
     !!transportistaFilter ||
     !!emisionDesdeFilter ||
     !!emisionHastaFilter ||
@@ -1170,6 +1175,15 @@ export function LiquidacionesTenantPage() {
           return false;
         if (numeroFilter.trim() && !coincideNumeroLiquidacion(r, numeroFilter))
           return false;
+        if (busqueda.trim()) {
+          const nombre = (r.transportista?.nombre ?? "").toLowerCase();
+          const ok = busqueda
+            .trim()
+            .toLowerCase()
+            .split(/\s+/)
+            .every((p) => nombre.includes(p) || coincideNumeroLiquidacion(r, p));
+          if (!ok) return false;
+        }
         if (
           periodoDesdeFilter &&
           r.periodoHasta.slice(0, 10) < periodoDesdeFilter
@@ -1275,6 +1289,17 @@ export function LiquidacionesTenantPage() {
             onChange={(v) => aplicarFiltroEstado(v || "todos")}
             ariaLabel="Filtros rápidos de liquidaciones"
             cargando={rows === null && !error}
+          />
+        )}
+        {activeTenantId && (
+          <BuscadorListado
+            valor={busqueda}
+            onBuscar={(t) => {
+              setBusqueda(t);
+              setPage(1);
+            }}
+            placeholder={`Buscar n° de comprobante o ${tFrase}…`}
+            className="w-full sm:w-72"
           />
         )}
         {activeTenantId && anyFiltroActivo && (

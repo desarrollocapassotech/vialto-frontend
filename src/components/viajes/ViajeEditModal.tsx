@@ -1500,9 +1500,7 @@ export function ViajeEditModal({
                                 {pagoBrutoTransportista != null ? (
                                   fmtReadonlyMoney(pagoBrutoTransportista)
                                 ) : (
-                                  <span className="text-xs font-normal text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
-                                    Pendiente
-                                  </span>
+                                  <span className="text-vialto-steel/50">$ 0,00</span>
                                 )}
                               </span>
                             </div>
@@ -1517,9 +1515,7 @@ export function ViajeEditModal({
                                   {pagoNetoTransportista != null ? (
                                     fmtReadonlyMoney(pagoNetoTransportista)
                                   ) : (
-                                    <span className="text-xs font-normal text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
-                                      Pendiente
-                                    </span>
+                                    <span className="text-vialto-steel/50">$ 0,00</span>
                                   )}
                                 </span>
                               </div>
@@ -1531,9 +1527,7 @@ export function ViajeEditModal({
                                   {montoIvaTransportista != null ? (
                                     fmtReadonlyMoney(montoIvaTransportista)
                                   ) : (
-                                    <span className="text-xs font-normal text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
-                                      Pendiente
-                                    </span>
+                                    <span className="text-vialto-steel/50">$ 0,00</span>
                                   )}
                                 </span>
                               </div>
@@ -1636,9 +1630,7 @@ export function ViajeEditModal({
                                   {pagoBrutoTransportista != null ? (
                                     fmtReadonlyMoney(pagoBrutoTransportista)
                                   ) : (
-                                    <span className="text-xs font-normal text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
-                                      Pendiente
-                                    </span>
+                                    <span className="text-vialto-steel/50">$ 0,00</span>
                                   )}
                                 </span>
                               </div>
@@ -1650,9 +1642,7 @@ export function ViajeEditModal({
                                   {pagoNetoTransportista != null ? (
                                     fmtReadonlyMoney(pagoNetoTransportista)
                                   ) : (
-                                    <span className="text-xs font-normal text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
-                                      Pendiente
-                                    </span>
+                                    <span className="text-vialto-steel/50">$ 0,00</span>
                                   )}
                                 </span>
                               </div>
@@ -1664,9 +1654,7 @@ export function ViajeEditModal({
                                   {montoIvaTransportista != null ? (
                                     fmtReadonlyMoney(montoIvaTransportista)
                                   ) : (
-                                    <span className="text-xs font-normal text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
-                                      Pendiente
-                                    </span>
+                                    <span className="text-vialto-steel/50">$ 0,00</span>
                                   )}
                                 </span>
                               </div>

@@ -98,6 +98,7 @@ import {
 } from "@/components/viajes/ViajesResumenFiltros";
 import { ImportarExportarMenu } from "@/components/listado/ImportarExportarMenu";
 import { LimpiarFiltrosButton } from "@/components/listado/LimpiarFiltrosButton";
+import { BuscadorListado } from "@/components/listado/BuscadorListado";
 import { textoCodigo, textoRangoFechas } from "@/components/listado/filtrosActivos";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Spinner } from "@/components/ui/Spinner";
@@ -125,6 +126,7 @@ import { ViajeEtapaSelectorPopover } from "@/components/viajes/ViajeEtapaSelecto
 import { ViajeLiquidacionIndicador } from "@/components/viajes/ViajeLiquidacionIndicador";
 import { ViajeValorizacionIndicador } from "@/components/viajes/ViajeValorizacionIndicador";
 import { ViajePagoTransportistaIndicador } from "@/components/viajes/ViajePagoTransportistaIndicador";
+import { ETAPA_GAP_CLASS, ViajesEtapaNombres } from "@/components/viajes/ViajesEtapaEncabezado";
 import {
   contarViajesPagoTransportistaDesdeApi,
   esFiltroPagoTransportistaValido,
@@ -139,6 +141,8 @@ import {
   listadoTablaBodyRowClass,
   listadoTablaHeadRowClass,
   listadoTablaThClass,
+  listadoTablaFijaDerThClass,
+  listadoTablaFijaDerTdClass,
 } from "@/lib/listadoTabla";
 import {
   ViajesListadoHeaderFiltro,
@@ -217,7 +221,10 @@ function normalizarTextoBusqueda(s: string): string {
     .trim();
 }
 
+// "q" = buscador general de arriba de la grilla: se maneja igual que estos filtros de texto
+// (se manda al servidor, se guarda al recargar y se borra con "Limpiar filtros").
 type FiltroRemitoCargaKey =
+  | "q"
   | "producto"
   | "numeroContenedor"
   | "despacho"
@@ -228,6 +235,7 @@ type FiltroRemitoCargaKey =
 type FiltrosRemitoCargaState = Record<FiltroRemitoCargaKey, string>;
 
 const FILTROS_REMITO_CARGA_VACIOS: FiltrosRemitoCargaState = {
+  q: "",
   producto: "",
   numeroContenedor: "",
   despacho: "",
@@ -255,6 +263,7 @@ function appendFiltrosRemitoYCarga(
   params: URLSearchParams,
   f: Partial<Pick<ViajesFiltrosAplicados, FiltroRemitoCargaKey>>,
 ) {
+  if (f.q?.trim()) params.set("q", f.q.trim());
   if (f.producto?.trim()) params.set("producto", f.producto.trim());
   if (f.numeroContenedor?.trim()) params.set("numeroContenedor", f.numeroContenedor.trim());
   if (f.despacho?.trim()) params.set("despacho", f.despacho.trim());
@@ -672,6 +681,7 @@ export function ViajesTenantPage({
   );
   const [filtrosRemitoCarga, setFiltrosRemitoCarga] =
     useState<FiltrosRemitoCargaState>({
+      q: filtrosIniciales.q,
       producto: filtrosIniciales.producto,
       numeroContenedor: filtrosIniciales.numeroContenedor,
       despacho: filtrosIniciales.despacho,
@@ -2628,6 +2638,13 @@ export function ViajesTenantPage({
     mostrarColumnaLiquidacion ||
     mostrarColumnaValorizacion;
   const cantidadColumnasEstado = mostrarColumnaEstado ? 1 : 0;
+  const etapaColumnasVisibles = {
+    mostrarEtapa: mostrarColumnaEtapa,
+    mostrarValorizacion: mostrarColumnaValorizacion,
+    mostrarFactura: mostrarColumnaFactura,
+    mostrarLiquidacion: mostrarColumnaLiquidacion,
+    liquidacionEsPago: !hasLiquidacionesResuelto,
+  };
 
   // Filtros de la columna Etapa. Los estados de AFIP solo se ofrecen si el tenant
   // emite por ARCA (sin ARCA nunca existen y el filtro siempre vendría vacío).
@@ -2776,6 +2793,7 @@ export function ViajesTenantPage({
   }, [mostrarColumnaObservaciones]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const visibles: Record<FiltroRemitoCargaKey, boolean> = {
+      q: true,
       producto: mostrarColumnaProductos,
       numeroContenedor: mostrarColumnaNumeroContenedor,
       despacho: mostrarColumnaDespacho,
@@ -3108,8 +3126,18 @@ export function ViajesTenantPage({
     etapa: mostrarColumnaEstado && (
       <th scope="col" className={`${listadoTablaThClass} align-top`}>
         <ViajesListadoHeaderFiltro
-          orden={ordenColumna("etapa")}
           title="Etapa"
+          tituloVisible={
+            <ViajesEtapaNombres
+              {...etapaColumnasVisibles}
+              ordenes={{
+                etapa: ordenColumna("etapa"),
+                factura: ordenColumna("facturacion"),
+                liquidacion: ordenColumna("liquidacion"),
+              }}
+            />
+          }
+          sinEmbudo
           filterActive={
             !!estadoFiltro.trim() ||
             !!facturacionFiltro.trim() ||
@@ -3888,15 +3916,6 @@ export function ViajesTenantPage({
         </div>
       )}
 
-      {/* Se dibuja al final de la fila de badges de filtros aplicados, arriba de la grilla. */}
-      {hayFiltrosColumnasActivos && (
-        <LimpiarFiltrosButton
-          onClick={limpiarFiltrosColumnas}
-          disabled={listadoRefetching}
-          cantidad={cantidadFiltrosColumnasActivos}
-          soloDesktop
-        />
-      )}
     </>
   );
 
@@ -3917,6 +3936,21 @@ export function ViajesTenantPage({
         )}
 
         {!filtroRapidoPortalTarget && filtroRapidoContent}
+
+        <BuscadorListado
+          valor={filtrosRemitoCarga.q}
+          onBuscar={(t) => aplicarFiltroRemitoCarga("q", t)}
+          placeholder="Buscar cliente, ciudad, n° de viaje…"
+          className="w-full sm:w-72"
+        />
+        {hayFiltrosColumnasActivos && (
+          <LimpiarFiltrosButton
+            onClick={limpiarFiltrosColumnas}
+            disabled={listadoRefetching}
+            cantidad={cantidadFiltrosColumnasActivos}
+            soloDesktop
+          />
+        )}
 
         <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
           <ImportarExportarMenu
@@ -4028,7 +4062,7 @@ export function ViajesTenantPage({
             {ordenColumnas.map((id) => (
               <Fragment key={id}>{viajesHeaderColumnas[id]}</Fragment>
             ))}
-            <th scope="col" className={`${listadoTablaThClass} text-right`}>
+            <th scope="col" className={`${listadoTablaThClass} ${listadoTablaFijaDerThClass} text-right`}>
               <span className="inline-flex items-center justify-end gap-1.5">
                 {puedeOrdenarColumnas && (
                   <button
@@ -4137,7 +4171,8 @@ export function ViajesTenantPage({
             etapa: mostrarColumnaEstado && (() => {
               return (
                 <td className="h-8 px-3 py-1" onClick={(e) => e.stopPropagation()}>
-                  <div className="flex items-center gap-1.5">
+                  {/* Mismo espacio que los nombres de ViajesEtapaNombres, para que queden alineados. */}
+                  <div className={`flex items-center ${ETAPA_GAP_CLASS}`}>
                     {mostrarColumnaEtapa && (
                       <ViajeEtapaSelectorPopover
                         viaje={v}
@@ -4344,7 +4379,7 @@ export function ViajesTenantPage({
                 <Fragment key={id}>{celdas[id]}</Fragment>
               ))}
               <td
-                className="px-3 py-0 align-middle text-right"
+                className={`px-3 py-0 align-middle text-right ${listadoTablaFijaDerTdClass}`}
                 onClick={(e) => e.stopPropagation()}
               >
                 <ViajeAccionesMenu

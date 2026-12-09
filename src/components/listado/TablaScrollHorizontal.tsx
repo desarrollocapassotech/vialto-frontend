@@ -19,6 +19,9 @@ export function TablaScrollHorizontal({ scrollClassName, className = '', childre
   const scrollRef = useRef<HTMLDivElement>(null);
   const [hayIzquierda, setHayIzquierda] = useState(false);
   const [hayDerecha, setHayDerecha] = useState(false);
+  // Ancho de la columna fija a la derecha (Acciones, `listadoTablaFijaDerThClass`): la flecha
+  // y la sombra de la derecha van a su izquierda, así no la tapan.
+  const [anchoFijoDer, setAnchoFijoDer] = useState(0);
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
@@ -29,6 +32,8 @@ export function TablaScrollHorizontal({ scrollClassName, className = '', childre
       // fraccionario y al llegar al borde puede quedar 1-2px antes del máximo.
       setHayIzquierda(el.scrollLeft > TOLERANCIA_PX);
       setHayDerecha(max - el.scrollLeft > TOLERANCIA_PX);
+      const fija = el.querySelector<HTMLElement>('thead th.sticky.right-0');
+      setAnchoFijoDer(fija ? fija.offsetWidth : 0);
     }
     medir();
     el.addEventListener('scroll', medir, { passive: true });
@@ -53,7 +58,7 @@ export function TablaScrollHorizontal({ scrollClassName, className = '', childre
         {children}
       </div>
       <IndicadorLado lado="izquierda" visible={hayIzquierda} onClick={() => desplazar(-1)} />
-      <IndicadorLado lado="derecha" visible={hayDerecha} onClick={() => desplazar(1)} />
+      <IndicadorLado lado="derecha" visible={hayDerecha} onClick={() => desplazar(1)} desplazamiento={anchoFijoDer} />
     </div>
   );
 }
@@ -62,10 +67,13 @@ function IndicadorLado({
   lado,
   visible,
   onClick,
+  desplazamiento = 0,
 }: {
   lado: 'izquierda' | 'derecha';
   visible: boolean;
   onClick: () => void;
+  /** Px desde el borde (ej. el ancho de una columna fija). */
+  desplazamiento?: number;
 }) {
   // Sin contenido oculto de este lado: ni flecha ni sombra.
   if (!visible) return null;
@@ -76,6 +84,7 @@ function IndicadorLado({
       className={`pointer-events-none absolute inset-y-0 ${izq ? 'left-0' : 'right-0'} z-10 w-10 ${
         izq ? 'bg-gradient-to-r' : 'bg-gradient-to-l'
       } from-black/15 to-transparent`}
+      style={desplazamiento ? { [izq ? 'left' : 'right']: desplazamiento } : undefined}
     >
       <button
         type="button"

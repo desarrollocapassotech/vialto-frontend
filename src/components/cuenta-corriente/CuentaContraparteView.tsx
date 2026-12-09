@@ -69,6 +69,8 @@ import {
 import type { ProveedorTipo } from '@/types/api';
 import { ExportarEstadoCuentaModal } from './ExportarEstadoCuentaModal';
 import { LimpiarFiltrosPortal } from "@/components/listado/LimpiarFiltrosButton";
+import { BuscadorListado } from "@/components/listado/BuscadorListado";
+import { coincideBusqueda } from "@/lib/busquedaTexto";
 import { FiltrosRapidos, type FiltroRapidoOpcion } from '@/components/listado/FiltrosRapidos';
 import { hoyArgentinaIso } from '@/lib/facturaFechaEmision';
 import { TruncarInicio } from '@/components/ui/TruncarInicio';
@@ -195,6 +197,8 @@ type Props = {
   limpiarFiltrosSlot?: HTMLElement | null;
   /** Junto al título: embudo + chips de filtro rápido ("Sin imputar"), como en Viajes. */
   filtrosRapidosSlot?: HTMLElement | null;
+  /** Junto al título: buscador general (tipo, comprobante, viaje, importe). */
+  buscadorSlot?: HTMLElement | null;
   /** Tipo del proveedor (solo lado proveedor): decide si se puede cargar una compra a mano. */
   proveedorTipo?: ProveedorTipo | null;
   /**
@@ -221,6 +225,7 @@ export function CuentaContraparteView({
   accionesSlot,
   limpiarFiltrosSlot,
   filtrosRapidosSlot,
+  buscadorSlot,
   soloLectura = false,
   otraEmpresa = false,
   modulosEmpresa,
@@ -332,6 +337,7 @@ export function CuentaContraparteView({
   const [tipoFiltro, setTipoFiltro] = useState('');
   const [comprobanteFiltro, setComprobanteFiltro] = useState('');
   const [viajeFiltro, setViajeFiltro] = useState('');
+  const [busqueda, setBusqueda] = useState('');
   // Estado de imputación (Sin imputar / Imputado en parte / Imputado). Vacío = todos.
   const [imputacionFiltro, setImputacionFiltro] = useState<EstadoImputacionComprobanteCc | ''>('');
   // Filtro de la columna Moneda.
@@ -358,8 +364,9 @@ export function CuentaContraparteView({
     if (imputacionFiltro) n += 1;
     if (monedaFiltro) n += 1;
     if (filtroRapido) n += 1;
+    if (busqueda.trim()) n += 1;
     return n;
-  }, [desdeFiltro, hastaFiltro, tipoFiltro, comprobanteFiltro, viajeFiltro, imputacionFiltro, monedaFiltro, filtroRapido]);
+  }, [busqueda, desdeFiltro, hastaFiltro, tipoFiltro, comprobanteFiltro, viajeFiltro, imputacionFiltro, monedaFiltro, filtroRapido]);
   const anyFiltroActivo = activeFilterCount > 0;
 
   // Filtro solo de despliegue: se aplica sobre `movimientosConSaldo` (ya calculado con
@@ -390,9 +397,22 @@ export function CuentaContraparteView({
         !m.viajesMostrados.some((v) => v.toLowerCase().includes(viajeFiltro.trim().toLowerCase()))
       )
         return false;
+      if (
+        !coincideBusqueda(busqueda, [
+          m.concepto,
+          m.comprobanteMostrado,
+          ...m.comprobantesImputados,
+          ...m.viajesMostrados,
+          m.referencia,
+          m.importe,
+          m.importe.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+        ])
+      )
+        return false;
       return true;
     });
   }, [
+    busqueda,
     movimientosConSaldo,
     imputacionFiltro,
     monedaFiltro,
@@ -413,6 +433,7 @@ export function CuentaContraparteView({
     setTipoFiltro('');
     setComprobanteFiltro('');
     setViajeFiltro('');
+    setBusqueda('');
   }
 
   /**
@@ -831,6 +852,16 @@ export function CuentaContraparteView({
           />,
           filtrosRapidosSlot,
         )}
+      {buscadorSlot &&
+        createPortal(
+          <BuscadorListado
+            valor={busqueda}
+            onBuscar={setBusqueda}
+            placeholder="Buscar comprobante, viaje o importe…"
+            className="w-full"
+          />,
+          buscadorSlot,
+        )}
       <LimpiarFiltrosPortal
         slot={limpiarFiltrosSlot}
         visible={anyFiltroActivo}
@@ -939,7 +970,9 @@ export function CuentaContraparteView({
           },
           {
             id: 'saldo',
-            header: 'Saldo',
+            // "Pendiente" (dic 2026): lo que falta cobrar/pagar de ese comprobante; "Saldo"
+            // a secas se confundía con "Saldo acumulado".
+            header: 'Pendiente',
             cell: (m: MovimientoConSaldo) =>
               m.pendiente != null && m.pendiente > 0.005
                 ? `${fmtSaldo(m.pendiente)} ${m.moneda}`
@@ -1064,7 +1097,7 @@ export function CuentaContraparteView({
             <th scope="col" rowSpan={filasHead} className={`${listadoTablaThClass} align-top`}>
               {/* El saldo pendiente de cada comprobante es lo que define su estado de imputación. */}
               <ViajesListadoHeaderFiltro
-                title="Saldo"
+                title="Pendiente"
                 filterActive={!!imputacionFiltro}
                 filterSignature={imputacionFiltro}
                 onClear={() => setImputacionFiltro('')}

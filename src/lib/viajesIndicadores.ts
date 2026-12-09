@@ -147,7 +147,8 @@ export const facturacionEstadoBadgeClass: Record<FacturacionEstado, string> = {
   esperando_afip: 'bg-amber-50 text-amber-950 border-amber-200/95',
   facturado_parcial: 'bg-amber-100 text-amber-950 border-amber-400/80',
   facturado: 'bg-emerald-100 text-emerald-950 border-emerald-500/80',
-  cobrado: 'bg-emerald-200 text-emerald-950 border-emerald-600/90',
+  // Verde lleno: terminado del todo (en la columna Etapa se distingue de "Facturado" solo por el color).
+  cobrado: 'bg-emerald-600 text-white border-emerald-700',
   error_afip: 'bg-red-100 text-red-950 border-red-400/80',
   anulado: 'bg-red-50 text-red-900 border-red-300/80',
 };
@@ -281,40 +282,6 @@ export const liquidacionEstadoBadgeClass: Record<LiquidacionEstado, string> = {
   error_afip: 'bg-red-100 text-red-950 border-red-400/80',
   anulado: 'bg-red-50 text-red-900 border-red-300/80',
 };
-
-/** Mini-símbolo del ícono de estado de factura/liquidación en la grilla de Viajes. */
-export type EstadoGlifo =
-  | 'borrador'
-  | 'esperando'
-  | 'ok'
-  | 'cobrado'
-  | 'error'
-  | 'anulado'
-  | 'parcial'
-  | null;
-
-/** Glifo según el estado de facturación o liquidación del viaje (null = sin comprobante). */
-export function glifoEstadoComprobante(estado: string | null | undefined): EstadoGlifo {
-  switch (estado) {
-    case 'borrador':
-      return 'borrador';
-    case 'esperando_afip':
-      return 'esperando';
-    case 'facturado':
-    case 'liquidado':
-      return 'ok';
-    case 'cobrado':
-      return 'cobrado';
-    case 'facturado_parcial':
-      return 'parcial';
-    case 'error_afip':
-      return 'error';
-    case 'anulado':
-      return 'anulado';
-    default:
-      return null;
-  }
-}
 
 export function tooltipLiquidacionEstado(
   viaje: Pick<Viaje, 'liquidacionEstado' | 'liquidacionesViaje'>,

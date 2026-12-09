@@ -4,7 +4,6 @@ import { EstadoIcono } from "@/components/viajes/EstadoIcono";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@clerk/clerk-react";
 import {
-  glifoEstadoComprobante,
   liquidacionEstadoBadgeClass,
   liquidacionEstadoLabel,
   tooltipLiquidacionEstado,
@@ -150,10 +149,8 @@ export function ViajeLiquidacionIndicador({
       ) : variante === "icono" ? (
         <EstadoIcono
           icon={HandCoins}
-          glifo={glifoEstadoComprobante(estado)}
           colorClass={liquidacionEstadoBadgeClass[estado] ?? ""}
           title={`Liquidación: ${tooltipLiquidacionEstado(viaje)}`}
-          tachado={estado === "anulado"}
           onClick={() => void handleClick()}
           disabled={cargando}
         />

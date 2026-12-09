@@ -30,6 +30,7 @@ import {
   ViajeSubtotalTooltip,
 } from "@/components/liquidaciones/ViajeDetallePdfTooltip";
 import { ComprobanteAdjuntoField } from "@/components/shared/ComprobanteAdjuntoField";
+import { AyudaIcono } from "@/components/ui/AyudaIcono";
 import { AmbienteTestBadge } from "@/components/liquidaciones/AmbienteTestBadge";
 import { EmisorArcaResumen } from "@/components/facturacion/EmisorArcaResumen";
 import { ParteFacturaResumen } from "@/components/facturacion/ParteFacturaResumen";
@@ -1720,13 +1721,12 @@ export function CrearLiquidacionManualModal({
                     detalleAbierto ? "lg:border-r lg:border-black/10" : ""
                   }`}
                 >
-                  {/* Una sola fila: sin ARCA, número de comprobante + transportista + comisión + IVA
-                      (mismo orden que Nueva factura); con ARCA, transportista + fecha de emisión +
-                      comisión + IVA. */}
+                  {/* Sin ARCA: dos filas como Nueva factura (ver abajo). Con ARCA, una fila:
+                      transportista + fecha de emisión + comisión + IVA. */}
                   <div
                     className={`grid grid-cols-1 gap-3 ${
                       campoNumeroEnFila
-                        ? "items-start sm:grid-cols-2 lg:grid-cols-[auto_minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]"
+                        ? "items-start sm:grid-cols-2 lg:grid-cols-[auto_minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)]"
                         : comprobanteInternoArca
                           ? "items-start sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto]"
                           : conArca
@@ -1734,67 +1734,7 @@ export function CrearLiquidacionManualModal({
                             : "sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]"
                     }`}
                   >
-                    {/* Sin ARCA: archivo + número de comprobante a la izquierda, como en Nueva factura. */}
-                    {campoNumeroEnFila && renderAdjunto()}
-                    {campoNumeroEnFila &&
-                      (existente ? (
-                        <div>
-                          <label htmlFor="numeroComprobanteProveedor" className={labelClass}>
-                            Número de comprobante
-                          </label>
-                          <input
-                            id="numeroComprobanteProveedor"
-                            type="text"
-                            maxLength={64}
-                            value={numeroComprobanteProveedor}
-                            onChange={(e) => setNumeroComprobanteProveedor(e.target.value)}
-                            placeholder="Ej. 0001-00001234"
-                            className={inputClass}
-                            disabled={submitting}
-                          />
-                        </div>
-                      ) : (
-                        <NumeroComprobanteField
-                          id="numeroComprobanteProveedor"
-                          label="Número de comprobante"
-                          labelClassName={labelClass}
-                          inputClassName={inputClass}
-                          value={numeroComprobanteProveedor}
-                          onChange={setNumeroComprobanteProveedor}
-                          placeholder="Ej. 0001-00001234"
-                          disabled={submitting}
-                          automatico={numeroAutomatico}
-                          onAutomaticoChange={(auto) => {
-                            setNumeroAutomatico(auto);
-                            if (auto && !fechaComprobante && fechaEmision) {
-                              setFechaComprobante(fechaEmision);
-                            } else if (!auto && !fechaEmision && fechaComprobante) {
-                              setFechaEmision(fechaComprobante);
-                            }
-                          }}
-                          urlNumeroInterno={URL_NUMERO_INTERNO.liquidaciones(
-                            plataforma ? tenantId! : undefined,
-                          )}
-                          getToken={getToken}
-                        />
-                      ))}
-                    {campoNumeroEnFila && (
-                      <div className="grid gap-0.5">
-                        <label htmlFor="fechaComprobanteProveedor" className={labelClass}>
-                          Fecha del comprobante <span className="text-red-500">*</span>
-                        </label>
-                        <input
-                          id="fechaComprobanteProveedor"
-                          type="date"
-                          value={fechaComprobante}
-                          onChange={(e) => setFechaComprobante(e.target.value)}
-                          className={conBordeError(inputClass, faltaFechaComprobante)}
-                          disabled={submitting}
-                        />
-                        <FaltaCampo show={faltaFechaComprobante} />
-                      </div>
-                    )}
-                    <div>
+                    <div className={campoNumeroEnFila ? "lg:col-span-2" : undefined}>
                       <label className={labelClass}>
                         {tl.singular} <span className="text-red-500">*</span>
                       </label>
@@ -1840,6 +1780,67 @@ export function CrearLiquidacionManualModal({
                         </label>
                       )}
                     </div>
+                    {campoNumeroEnFila && (
+                      <div className="grid gap-0.5">
+                        <label htmlFor="fechaComprobanteProveedor" className={labelClass}>
+                          Fecha del comprobante <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          id="fechaComprobanteProveedor"
+                          type="date"
+                          value={fechaComprobante}
+                          onChange={(e) => setFechaComprobante(e.target.value)}
+                          className={conBordeError(inputClass, faltaFechaComprobante)}
+                          disabled={submitting}
+                        />
+                        <FaltaCampo show={faltaFechaComprobante} />
+                      </div>
+                    )}
+                    {/* Sin ARCA, armado como Nueva factura (dic 2026): 1ra fila transportista + fecha
+                        (como cliente + fechas), 2da fila archivo + número + comisión + IVA. */}
+                    {campoNumeroEnFila && <div className="lg:col-start-1">{renderAdjunto()}</div>}
+                    {campoNumeroEnFila &&
+                      (existente ? (
+                        <div>
+                          <label htmlFor="numeroComprobanteProveedor" className={labelClass}>
+                            Número de comprobante
+                          </label>
+                          <input
+                            id="numeroComprobanteProveedor"
+                            type="text"
+                            maxLength={64}
+                            value={numeroComprobanteProveedor}
+                            onChange={(e) => setNumeroComprobanteProveedor(e.target.value)}
+                            placeholder="Ej. 0001-00001234"
+                            className={inputClass}
+                            disabled={submitting}
+                          />
+                        </div>
+                      ) : (
+                        <NumeroComprobanteField
+                          id="numeroComprobanteProveedor"
+                          label="Número de comprobante"
+                          labelClassName={labelClass}
+                          inputClassName={inputClass}
+                          value={numeroComprobanteProveedor}
+                          onChange={setNumeroComprobanteProveedor}
+                          placeholder="Ej. 0001-00001234"
+                          disabled={submitting}
+                          automatico={numeroAutomatico}
+                          onAutomaticoChange={(auto) => {
+                            setNumeroAutomatico(auto);
+                            if (auto && !fechaComprobante && fechaEmision) {
+                              setFechaComprobante(fechaEmision);
+                            } else if (!auto && !fechaEmision && fechaComprobante) {
+                              setFechaEmision(fechaComprobante);
+                            }
+                          }}
+                          urlNumeroInterno={URL_NUMERO_INTERNO.liquidaciones(
+                            plataforma ? tenantId! : undefined,
+                          )}
+                          getToken={getToken}
+                        />
+                      ))}
                     {/* Con ARCA + comprobante interno (no monotributista): número interno y fecha al lado del transportista */}
                     {comprobanteInternoArca && (
                       <NumeroComprobanteField
@@ -1954,8 +1955,9 @@ export function CrearLiquidacionManualModal({
                   {/* Proveedor para contrato (opciones dinámicas configuradas por superadmin) */}
                   {opcionesProveedor && opcionesProveedor.length > 0 && (
                     <div>
-                      <label htmlFor="proveedorContrato" className={labelClass}>
+                      <label htmlFor="proveedorContrato" className={`${labelClass.replace("block", "flex")} items-center gap-1.5`}>
                         Proveedor para contrato
+                        <AyudaIcono texto="Nombre de la empresa que figura en el título del contrato PDF." />
                       </label>
                       <select
                         id="proveedorContrato"
@@ -1969,9 +1971,6 @@ export function CrearLiquidacionManualModal({
                           </option>
                         ))}
                       </select>
-                      <p className="mt-1 text-xs text-vialto-steel">
-                        Determina el nombre de la empresa que figurará en el título del contrato PDF.
-                      </p>
                     </div>
                   )}
 

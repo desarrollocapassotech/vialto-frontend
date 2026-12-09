@@ -7,7 +7,6 @@ import { AccionesOpcionesSheet, type AccionOpcion } from '@/components/ui/Accion
 /** Máximo default de acciones que se muestran como ícono directo en la fila. */
 const MAX_ICONOS_DEFAULT = 2;
 const DROPDOWN_WIDTH_PX = 240;
-const ID_ELIMINAR = 'eliminar';
 const ID_VER = 'ver';
 
 type Props = {
@@ -15,8 +14,8 @@ type Props = {
   /**
    * Ids de las acciones a mostrar como ícono, en orden de prioridad. Se muestran las
    * primeras `maxIconos` que estén disponibles en `options` para esa fila.
-   * Si sobra lugar se completa con "Ver" (id `ver`) y después con "Eliminar" (id
-   * `eliminar`); las demás acciones `danger` no se listan acá salvo que la pantalla lo pida.
+   * Si sobra lugar se completa con "Ver" (id `ver`). Las acciones `danger` nunca van como
+   * ícono aunque estén listadas: quedan en el desplegable y en el modal.
    */
   destacadas: string[];
   /** Cuántos íconos se muestran en desktop (default 2; Facturas y Liquidaciones usan 3). */
@@ -49,29 +48,19 @@ export function AccionesFila({
   // "Ver …" (id `ver`) siempre primero: en los íconos, el desplegable y el modal.
   const options = ordenarVerPrimero(optionsProp);
 
+  // Las acciones peligrosas (Eliminar, Anular, Desactivar) nunca van como ícono suelto
+  // (dic 2026, QA para usuarios no digitales): solo en el desplegable y en el modal, al final,
+  // así no se tocan sin querer al lado de "Ver".
   const iconos = destacadas
     .map((id) => options.find((o) => o.id === id))
-    // Una acción `danger` solo va como ícono si la pantalla la lista explícitamente
-    // en `destacadas` (ej. Anular en Liquidaciones).
-    .filter((o): o is AccionOpcion => Boolean(o && o.icon))
+    .filter((o): o is AccionOpcion => Boolean(o && o.icon && !o.danger))
     .slice(0, maxIconos);
-  // "Ver" va como ícono si sobra lugar (ej. la fila tiene una sola acción destacada):
-  // primero, y con prioridad sobre "Eliminar".
+  // "Ver" va como ícono si sobra lugar (ej. la fila tiene una sola acción destacada), primero.
   const ver = options.find((o) => o.id === ID_VER && o.icon);
   if (ver && iconos.length < maxIconos && !iconos.includes(ver)) {
     iconos.unshift(ver);
   }
-  // "Eliminar" solo va como ícono si sobra lugar (igual pide confirmación al tocarlo).
-  const eliminar = options.find((o) => o.id === ID_ELIMINAR && o.icon);
-  if (eliminar && iconos.length < maxIconos && !iconos.includes(eliminar)) {
-    iconos.push(eliminar);
-  }
-  // "Ver" primero; las acciones peligrosas (Anular, Eliminar) nunca van primero: siempre al final.
-  iconos.sort(
-    (a, b) =>
-      Number(b.id === ID_VER) - Number(a.id === ID_VER) ||
-      Number(Boolean(a.danger)) - Number(Boolean(b.danger)),
-  );
+  iconos.sort((a, b) => Number(b.id === ID_VER) - Number(a.id === ID_VER));
 
   return (
     <>

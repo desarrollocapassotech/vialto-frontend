@@ -115,7 +115,7 @@ export function PasoAsignarVehiculos({
           <p className="mt-2 text-sm text-vialto-steel">
             Todavía no tenés vehículos cargados.{" "}
             <Link to="/base-de-datos?tab=vehiculos" className="font-medium text-vialto-fire hover:underline">
-              Cargalos en Base de datos → Vehículos
+              Cargalos en Agenda → Vehículos
             </Link>{" "}
             y después asignales los planes desde la pestaña Planes.
           </p>

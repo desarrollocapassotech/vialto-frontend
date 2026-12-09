@@ -54,6 +54,7 @@ import type {
   Vehiculo,
 } from "@/types/api";
 import { LimpiarFiltrosButton } from "@/components/listado/LimpiarFiltrosButton";
+import { BuscadorListado } from "@/components/listado/BuscadorListado";
 import {
   FiltroCargasSospechosas,
   PERIODOS_SOSPECHOSAS,
@@ -195,6 +196,7 @@ export function CombustibleTenantPage({
   const [choferId, setChoferId] = useState(initialChoferId);
   const [estacion, setEstacion] = useState(initialEstacion);
   const [formaPago, setFormaPago] = useState(initialFormaPago);
+  const [busqueda, setBusqueda] = useState(() => searchParams.get("q") ?? "");
   // Filtro rápido "Cargas sospechosas" por período. Va aparte de los filtros por columna,
   // como los filtros rápidos de Viajes: "Limpiar filtros" no lo toca.
   const [periodoSospechosas, setPeriodoSospechosas] = useState<PeriodoSospechosas | "">(
@@ -233,6 +235,7 @@ export function CombustibleTenantPage({
       setChoferId("");
       setEstacion("");
       setFormaPago("");
+      setBusqueda("");
       setPeriodoSospechosas("");
       setRows(null);
       setError(null);
@@ -261,6 +264,8 @@ export function CombustibleTenantPage({
         else qs.delete("estacion");
         if (formaPago) qs.set("formaPago", formaPago);
         else qs.delete("formaPago");
+        if (busqueda.trim()) qs.set("q", busqueda.trim());
+        else qs.delete("q");
         if (periodoSospechosas) qs.set("sospechosas", periodoSospechosas);
         else qs.delete("sospechosas");
         appendCombustibleSortQuery(qs, sortBy, sortDir);
@@ -275,6 +280,7 @@ export function CombustibleTenantPage({
     choferId,
     estacion,
     formaPago,
+    busqueda,
     periodoSospechosas,
     sortBy,
     sortDir,
@@ -333,12 +339,13 @@ export function CombustibleTenantPage({
     setChoferId("");
     setEstacion("");
     setFormaPago("");
+    setBusqueda("");
     setPage(1);
   }
 
   const rangoFechaPorDefecto = desde === "" && hasta === "";
   const hayFiltros = Boolean(
-    !rangoFechaPorDefecto || vehiculoId || choferId || estacion || formaPago,
+    !rangoFechaPorDefecto || vehiculoId || choferId || estacion || formaPago || busqueda.trim(),
   );
   const cantFiltros = [
     !rangoFechaPorDefecto,
@@ -346,6 +353,7 @@ export function CombustibleTenantPage({
     Boolean(choferId),
     Boolean(estacion),
     Boolean(formaPago),
+    Boolean(busqueda.trim()),
   ].filter(Boolean).length;
 
   function filtroParams(): URLSearchParams {
@@ -357,6 +365,7 @@ export function CombustibleTenantPage({
     if (choferId) qs.set("choferId", choferId);
     if (estacion) qs.set("estacion", estacion);
     if (formaPago) qs.set("formaPago", formaPago);
+    if (busqueda.trim()) qs.set("q", busqueda.trim());
     if (periodoSospechosas) qs.set("sospechoso", periodoSospechosas);
     appendCombustibleSortQuery(qs, sortBy, sortDir);
     return qs;
@@ -452,6 +461,7 @@ export function CombustibleTenantPage({
     choferId,
     estacion,
     formaPago,
+    busqueda,
     periodoSospechosas,
     sortBy,
     sortDir,
@@ -511,6 +521,7 @@ export function CombustibleTenantPage({
     choferId,
     estacion,
     formaPago,
+    busqueda,
     periodoSospechosas,
     getToken,
   ]);
@@ -714,6 +725,17 @@ export function CombustibleTenantPage({
               setPeriodoSospechosas(v);
               resetPage();
             }}
+          />
+        )}
+        {tab === "cargas" && activeTenantId && (
+          <BuscadorListado
+            valor={busqueda}
+            onBuscar={(t) => {
+              setBusqueda(t);
+              resetPage();
+            }}
+            placeholder="Buscar patente, chofer o estación…"
+            className="w-full sm:w-72"
           />
         )}
         {/* La pestaña Asignación de vehículos portalea acá su "Limpiar filtros". */}

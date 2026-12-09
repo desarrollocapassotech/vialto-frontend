@@ -8,6 +8,8 @@ import type { ViajePagoTransportistaFiltro } from "@/lib/viajesFiltroPagoTranspo
  */
 
 export type ViajesFiltrosAplicados = {
+  /** Buscador general de arriba de la grilla (dic 2026). */
+  q: string;
   numero: string;
   ctg: string;
   idPropio2: string;
@@ -34,6 +36,7 @@ export type ViajesFiltrosAplicados = {
 };
 
 export const VIAJES_FILTROS_VACIOS: ViajesFiltrosAplicados = {
+  q: "",
   numero: "",
   ctg: "",
   idPropio2: "",

@@ -115,6 +115,8 @@ export function CuentaCorrienteTenantPage({ tenantId, soloLectura = false, modul
   const [quickCreate, setQuickCreate] = useState<QuickCreate>(null);
   const [accionesSlot, setAccionesSlot] = useState<HTMLDivElement | null>(null);
   const [limpiarSlot, setLimpiarSlot] = useState<HTMLDivElement | null>(null);
+  // Buscador general al lado del título: lo dibuja el listado o la cuenta abierta (portal).
+  const [buscadorSlot, setBuscadorSlot] = useState<HTMLDivElement | null>(null);
   const [filtrosRapidosSlot, setFiltrosRapidosSlot] = useState<HTMLDivElement | null>(null);
 
   async function handleDescargarListado() {
@@ -179,6 +181,7 @@ export function CuentaCorrienteTenantPage({ tenantId, soloLectura = false, modul
           {!tenantId && <h1 className={pageTitleClass}>Cuenta corriente</h1>}
           {/* Filtro rápido ("Sin imputar") al lado del título, como en Viajes. */}
           <div ref={setFiltrosRapidosSlot} className="flex min-w-0 items-center gap-2 empty:hidden" />
+          <div ref={setBuscadorSlot} className="w-full empty:hidden sm:w-72" />
           <div ref={setLimpiarSlot} className="empty:hidden" />
         </div>
         <div className="flex flex-wrap gap-2">
@@ -281,6 +284,7 @@ export function CuentaCorrienteTenantPage({ tenantId, soloLectura = false, modul
             cargandoCuentas={maestroLoading}
             onAbrir={(id) => setSearchParams(urlDe(tipoContraparte, id))}
             limpiarFiltrosSlot={limpiarSlot}
+            buscadorSlot={buscadorSlot}
           />
         ) : contraparteNombre ? (
           <CuentaContraparteView
@@ -295,6 +299,7 @@ export function CuentaCorrienteTenantPage({ tenantId, soloLectura = false, modul
             }
             accionesSlot={accionesSlot}
             limpiarFiltrosSlot={limpiarSlot}
+            buscadorSlot={buscadorSlot}
             filtrosRapidosSlot={filtrosRapidosSlot}
             soloLectura={soloLectura}
             otraEmpresa={Boolean(tenantId)}
