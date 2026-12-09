@@ -1,8 +1,18 @@
 import { apiFetch } from "@/lib/api";
 import { descargarRespuesta } from "@/lib/downloadFilename";
 
-function facturaPdfArcaPath(facturaId: string, kind: "factura" | "nc", tenantId?: string): string {
+function facturaPdfArcaPath(
+  facturaId: string,
+  kind: "factura" | "nc",
+  tenantId?: string,
+  sinArca = false,
+): string {
   const ruta = kind === "nc" ? "pdf-anulacion" : "pdf";
+  if (sinArca && kind === "nc") {
+    return tenantId
+      ? `/api/platform/facturas/${encodeURIComponent(facturaId)}/${ruta}?tenantId=${encodeURIComponent(tenantId)}`
+      : `/api/facturacion/facturas/${encodeURIComponent(facturaId)}/${ruta}`;
+  }
   return tenantId
     ? `/api/platform/arca/facturas/${encodeURIComponent(facturaId)}/${ruta}?tenantId=${encodeURIComponent(tenantId)}`
     : `/api/integracion-arca/facturas/${encodeURIComponent(facturaId)}/${ruta}`;
@@ -33,10 +43,11 @@ export async function verPdfFacturaArca(
   kind: "factura" | "nc",
   getToken: () => Promise<string | null>,
   tenantId?: string,
+  sinArca = false,
 ): Promise<void> {
   const ventana = window.open("", "_blank");
   try {
-    const res = await apiFetch(facturaPdfArcaPath(facturaId, kind, tenantId), getToken);
+    const res = await apiFetch(facturaPdfArcaPath(facturaId, kind, tenantId, sinArca), getToken);
     if (!res.ok) throw errorPdf(kind);
     const blobUrl = URL.createObjectURL(await res.blob());
     if (ventana) ventana.location.href = blobUrl;
@@ -54,8 +65,9 @@ export async function descargarPdfFacturaArca(
   kind: "factura" | "nc",
   getToken: () => Promise<string | null>,
   tenantId?: string,
+  sinArca = false,
 ): Promise<void> {
-  const res = await apiFetch(facturaPdfArcaPath(facturaId, kind, tenantId), getToken);
+  const res = await apiFetch(facturaPdfArcaPath(facturaId, kind, tenantId, sinArca), getToken);
   if (!res.ok) throw errorPdf(kind);
   await descargarRespuesta(res, kind === "nc" ? "Nota de crédito.pdf" : "Factura.pdf");
 }

@@ -20,6 +20,8 @@ interface Props {
   factura: Factura;
   deleting: boolean;
   hasArca?: boolean;
+  /** Empresa sin módulo ARCA: reemplaza "Eliminar" por "Anular" (con NC interna). */
+  allowAnularSinArca?: boolean;
   onVer: () => void;
   onEliminar: () => void;
   onVerComprobante?: () => void;
@@ -42,6 +44,7 @@ export function FacturaAccionesMenu({
   factura,
   deleting,
   hasArca = false,
+  allowAnularSinArca = false,
   onVer,
   onEliminar,
   onVerComprobante,
@@ -94,13 +97,14 @@ export function FacturaAccionesMenu({
       });
     }
     const puedeAnular =
-      hasArca &&
-      factura.tipo === 'cliente' &&
       !anulada &&
-      tieneCaeOriginal &&
-      (factura.arcaEstado === 'autorizado' ||
-        factura.arcaEstado === 'pendiente_cae' ||
-        factura.arcaEstado === 'error');
+      ((hasArca &&
+        factura.tipo === 'cliente' &&
+        tieneCaeOriginal &&
+        (factura.arcaEstado === 'autorizado' ||
+          factura.arcaEstado === 'pendiente_cae' ||
+          factura.arcaEstado === 'error')) ||
+        (allowAnularSinArca && factura.tipo === 'cliente'));
     if (puedeAnular && onAnular) {
       opts.push({
         id: 'anular',
@@ -149,11 +153,11 @@ export function FacturaAccionesMenu({
         onClick: onAdjuntarComprobante,
       });
     }
-    if (
-      anulada &&
-      onVerNotaCredito &&
-      (factura.notaCreditoUrl?.trim() || factura.anulacionCae)
-    ) {
+    const tieneNotaCredito =
+      Boolean(factura.notaCreditoUrl?.trim()) ||
+      Boolean(factura.anulacionCae) ||
+      (allowAnularSinArca && factura.anulacionCbteNro != null);
+    if (anulada && onVerNotaCredito && tieneNotaCredito) {
       opts.push({
         id: 'nota-credito',
         label: 'Ver Nota de Crédito',
@@ -161,7 +165,11 @@ export function FacturaAccionesMenu({
         onClick: onVerNotaCredito,
       });
     }
-    if (anulada && onDescargarNotaCredito && factura.anulacionCae) {
+    if (
+      anulada &&
+      onDescargarNotaCredito &&
+      (factura.anulacionCae || (allowAnularSinArca && factura.anulacionCbteNro != null))
+    ) {
       opts.push({
         id: 'descargar-nota-credito',
         label: 'Descargar Nota de Crédito',
@@ -169,7 +177,7 @@ export function FacturaAccionesMenu({
         onClick: onDescargarNotaCredito,
       });
     }
-    const puedeEliminar = puedeOperar && !autorizada && !anulada;
+    const puedeEliminar = puedeOperar && !allowAnularSinArca && !autorizada && !anulada;
     if (puedeEliminar) {
       opts.push({
         id: 'eliminar',
@@ -184,6 +192,7 @@ export function FacturaAccionesMenu({
   }, [
     factura,
     hasArca,
+    allowAnularSinArca,
     onVer,
     onEmitirArca,
     onAnular,
