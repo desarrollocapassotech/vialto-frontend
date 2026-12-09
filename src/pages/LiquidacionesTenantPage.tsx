@@ -20,7 +20,6 @@ import {
   Ban,
   Download,
   Eye,
-  FileDown,
   FileMinus,
   FileText,
   FlaskConical,
@@ -81,7 +80,7 @@ import { useTenantsList } from "@/hooks/useTenantsList";
 import { useTenantFiltroUrl } from "@/hooks/useTenantFiltroUrl";
 import { useToast } from "@/lib/toast";
 import { apiFetch, apiJson } from "@/lib/api";
-import { verPdfLiquidacion } from "@/lib/liquidacionContratoPdf";
+import { descargarPdfLiquidacion } from "@/lib/liquidacionContratoPdf";
 import { descargarPdfLiquidacionArca } from "@/lib/liquidacionPdfArca";
 import { friendlyError } from "@/lib/friendlyError";
 import { getArcaErrorDetalle } from "@/lib/arcaErrorDetalle";
@@ -210,7 +209,7 @@ function LiquidacionAccionesMenu({
   onEliminar,
   onVerComprobante,
   onAdjuntarComprobante,
-  onVerPdfLiquidacion,
+  onDescargarPdfLiquidacion,
   onDescargarComprobante,
   onDescargarAnulacion,
   open: openProp,
@@ -231,7 +230,7 @@ function LiquidacionAccionesMenu({
   /** Sin ARCA: "Adjuntar comprobante" si la liquidación todavía no tiene archivo. */
   onAdjuntarComprobante?: () => void;
   /** Sin ARCA: "PDF de liquidación" (resumen que genera Vialto), aparte del comprobante adjunto. */
-  onVerPdfLiquidacion?: () => void;
+  onDescargarPdfLiquidacion?: () => void;
   /** Con ARCA: bajan el PDF del CVLP / de su NC-ND con su nombre ("Liquido Producto A 00002-…"). */
   onDescargarComprobante?: () => void;
   onDescargarAnulacion?: () => void;
@@ -307,12 +306,12 @@ function LiquidacionAccionesMenu({
       onClick: onDescargarComprobante,
     });
   }
-  if (onVerPdfLiquidacion && !hasArca) {
+  if (onDescargarPdfLiquidacion && !hasArca) {
     options.push({
-      id: "pdf-liquidacion",
-      label: "PDF de liquidación",
-      icon: FileDown,
-      onClick: onVerPdfLiquidacion,
+      id: "descargar-pdf-liquidacion",
+      label: "Descargar PDF de liquidación",
+      icon: Download,
+      onClick: onDescargarPdfLiquidacion,
     });
   }
   if (operar && onAdjuntarComprobante && !hasArca && !liq.comprobanteUrl?.trim()) {
@@ -1157,14 +1156,20 @@ export function LiquidacionesTenantPage() {
         else verAdjunto(liq.comprobanteUrl);
       },
       onAdjuntarComprobante: !conArca ? () => setAdjuntarLiq(liq) : undefined,
-      onVerPdfLiquidacion: !conArca ? () => verPdfLiquidacionFila(liq) : undefined,
+      onDescargarPdfLiquidacion: !conArca
+        ? () => void descargarPdfLiquidacionFila(liq)
+        : undefined,
       onDescargarComprobante: conArca ? () => descargarPdfArca(liq, "liquidacion") : undefined,
       onDescargarAnulacion: conArca ? () => descargarPdfArca(liq, "anulacion") : undefined,
     };
   }
 
-  function verPdfLiquidacionFila(liq: LiquidacionConTransportista) {
-    void verPdfLiquidacion(liq.id, () => getToken(), isSuperAdmin ? activeTenantId : undefined);
+  function descargarPdfLiquidacionFila(liq: LiquidacionConTransportista) {
+    return descargarPdfLiquidacion(
+      liq.id,
+      () => getToken(),
+      isSuperAdmin ? activeTenantId : undefined,
+    ).catch((e) => showToast(friendlyError(e, "arca"), "error"));
   }
 
   const filteredRows = rows
@@ -1543,9 +1548,9 @@ export function LiquidacionesTenantPage() {
                 )}
                 {!hasArca && (
                   <ComprobanteAdjuntoClip
-                    onClick={() => verPdfLiquidacionFila(liq)}
+                    onClick={() => void descargarPdfLiquidacionFila(liq)}
                     tono="pdf"
-                    titulo="PDF de liquidación"
+                    titulo="Descargar PDF de liquidación"
                   />
                 )}
                 {abrirAnulacionClip(liq) && (
@@ -2048,8 +2053,8 @@ export function LiquidacionesTenantPage() {
                 ? () => verAdjunto(detail.liq.comprobanteUrl)
                 : undefined
           }
-          onVerPdfLiquidacion={
-            !detailConArca ? () => verPdfLiquidacionFila(detail.liq) : undefined
+          onDescargarPdfLiquidacion={
+            !detailConArca ? () => descargarPdfLiquidacionFila(detail.liq) : undefined
           }
           onVerAnulacion={
             detail.liq.estado === "anulado" &&

@@ -62,7 +62,7 @@ import {
   facturaLetraFromCondicionIva,
 } from "@/lib/arcaCbteTipo";
 import { apiJson, apiFetch, ApiError } from "@/lib/api";
-import { verPdfLiquidacion } from "@/lib/liquidacionContratoPdf";
+import { descargarPdfLiquidacion } from "@/lib/liquidacionContratoPdf";
 import { useToast } from "@/lib/toast";
 import { friendlyError } from "@/lib/friendlyError";
 import {
@@ -5381,8 +5381,8 @@ export function ViajesTenantPage({
               navigate(`/liquidaciones?${params.toString()}`);
             }}
             onClose={() => setViewingLiquidacion(null)}
-            onVerPdfLiquidacion={() =>
-              void verPdfLiquidacion(
+            onDescargarPdfLiquidacion={() =>
+              descargarPdfLiquidacion(
                 viewingLiquidacion.id,
                 () => getToken(),
                 platform && tid ? tid : undefined,
