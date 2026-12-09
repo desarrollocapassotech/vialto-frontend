@@ -1,4 +1,4 @@
-﻿import { CargandoVialto } from "@/components/shared/CargandoVialto";
+import { CargandoVialto } from "@/components/shared/CargandoVialto";
 import { useEffect, useMemo, useState } from "react";
 import { ErrorPieModal } from "@/components/shared/ErrorPieModal";
 import { FechaPicker } from "@/components/mantenimiento/FechaPicker";
@@ -114,6 +114,15 @@ export function AsignarVehiculosModal({
   }
 
   function aplicarATodos() {
+    if (fechaTodos && fechaTodos > hoyArgentinaIso()) {
+      setFieldErrors((prev) => ({ ...prev, fechaTodos: "La fecha del último service no puede ser futura." }));
+      return;
+    }
+    setFieldErrors((prev) => {
+      if (!prev.fechaTodos) return prev;
+      const { fechaTodos: _, ...rest } = prev;
+      return rest;
+    });
     marcarModalModificado();
     setFilas((prev) => {
       const next = { ...prev };
@@ -122,6 +131,8 @@ export function AsignarVehiculosModal({
       }
       return next;
     });
+    const n = seleccionados.length;
+    showToast(`Último service aplicado a ${n} ${n === 1 ? "vehículo tildado" : "vehículos tildados"}`, "success");
   }
 
   async function guardar() {
@@ -129,10 +140,15 @@ export function AsignarVehiculosModal({
       setFieldErrors({ seleccion: "Tildá al menos un vehículo." });
       return;
     }
+    const fechaDe = (id: string) => filas[id]?.fecha || fechaTodos;
+    const kmDe = (id: string) => filas[id]?.km || kmTodos;
     const hoy = hoyArgentinaIso();
     const errs: Record<string, string> = {};
+    if (fechaTodos && fechaTodos > hoy && seleccionados.some((v) => !filas[v.id]?.fecha)) {
+      errs.fechaTodos = "La fecha del último service no puede ser futura.";
+    }
     for (const v of seleccionados) {
-      if (filas[v.id].fecha > hoy) errs[`fecha-${v.id}`] = `${v.patente}: la fecha del último service no puede ser futura.`;
+      if (fechaDe(v.id) > hoy) errs[`fecha-${v.id}`] = `${v.patente}: la fecha del último service no puede ser futura.`;
     }
     setFieldErrors(errs);
     if (Object.keys(errs).length > 0) return;
@@ -147,11 +163,15 @@ export function AsignarVehiculosModal({
         {
           method: "POST",
           body: JSON.stringify({
-            vehiculos: seleccionados.map((v) => ({
-              vehiculoId: v.id,
-              ...(filas[v.id].fecha ? { baseFecha: filas[v.id].fecha } : {}),
-              ...(filas[v.id].km ? { baseKm: Number(filas[v.id].km) } : {}),
-            })),
+            vehiculos: seleccionados.map((v) => {
+              const fecha = fechaDe(v.id);
+              const km = kmDe(v.id);
+              return {
+                vehiculoId: v.id,
+                ...(fecha ? { baseFecha: fecha } : {}),
+                ...(km ? { baseKm: Number(km) } : {}),
+              };
+            }),
           }),
         },
       );
@@ -199,7 +219,22 @@ export function AsignarVehiculosModal({
         <div className="grid gap-2 border border-black/10 bg-vialto-mist/40 p-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
           <label className="grid gap-1 text-xs uppercase tracking-[0.08em] text-vialto-steel">
             Fecha para los tildados
-            <FechaPicker value={fechaTodos} onChange={setFechaTodos} allowClear aria-label="Fecha para los tildados" />
+            <FechaPicker
+              value={fechaTodos}
+              onChange={(next) => {
+                setFechaTodos(next);
+                if (fieldErrors.fechaTodos && (!next || next <= hoyArgentinaIso())) {
+                  setFieldErrors((prev) => {
+                    const { fechaTodos: _, ...rest } = prev;
+                    return rest;
+                  });
+                }
+              }}
+              error={fieldErrors.fechaTodos}
+              max={hoyArgentinaIso()}
+              allowClear
+              aria-label="Fecha para los tildados"
+            />
           </label>
           <label className="grid gap-1 text-xs uppercase tracking-[0.08em] text-vialto-steel">
             Km para los tildados
@@ -218,7 +253,7 @@ export function AsignarVehiculosModal({
             onClick={aplicarATodos}
             className="h-10 border border-black/20 bg-white px-3 text-xs uppercase tracking-wider hover:bg-vialto-mist disabled:opacity-50"
           >
-            Aplicar
+            Aplicar a tildados
           </button>
         </div>
 
@@ -289,6 +324,7 @@ export function AsignarVehiculosModal({
                             <FechaPicker
                               value={f.fecha}
                               onChange={(fecha) => actualizar(v.id, { fecha })}
+                              max={hoyArgentinaIso()}
                               allowClear
                               error={fieldErrors[`fecha-${v.id}`]}
                               aria-label={`Fecha del último service de ${v.patente}`}
