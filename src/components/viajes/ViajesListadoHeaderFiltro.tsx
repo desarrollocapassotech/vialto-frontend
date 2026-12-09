@@ -58,6 +58,18 @@ type Props = {
   valor?: string | null;
   /** Si se pasa, el título ordena la grilla al hacer click (el embudo sigue filtrando). */
   orden?: OrdenColumna;
+  /**
+   * Reemplaza el texto visible del título (ej. los nombres de los íconos de "Etapa").
+   * `title` se sigue usando para tooltips, lectores de pantalla y el badge de filtros.
+   */
+  tituloVisible?: ReactNode;
+  /** Algo más en la misma línea, después del título (ej. el "?" de ayuda). */
+  extra?: ReactNode;
+  /**
+   * Sin embudo: la columna solo ordena (ej. "Etapa", dic 2026). Si el filtro llega aplicado
+   * por otro lado (URL, filtros rápidos), igual se ve su badge arriba de la grilla con su ✕.
+   */
+  sinEmbudo?: boolean;
 };
 
 export type OrdenColumna = {
@@ -106,10 +118,13 @@ export function TituloOrdenable({
   title,
   orden,
   className = '',
+  contenido,
 }: {
   title: string;
   orden: OrdenColumna;
   className?: string;
+  /** Reemplaza el texto visible (el `title` queda para el tooltip y lectores de pantalla). */
+  contenido?: ReactNode;
 }) {
   const Flecha = orden.dir === 'desc' ? ArrowDown : orden.dir === 'asc' ? ArrowUp : ArrowUpDown;
   // El tooltip describe lo que hace el próximo click (1ro ascendente, 2do descendente).
@@ -125,7 +140,7 @@ export function TituloOrdenable({
       aria-label={`Ordenar por ${title} (${siguiente})`}
       aria-sort={orden.dir === 'asc' ? 'ascending' : orden.dir === 'desc' ? 'descending' : undefined}
     >
-      <span>{title}</span>
+      <span>{contenido ?? title}</span>
       <Flecha
         className={`h-3.5 w-3.5 shrink-0 ${
           orden.dir ? 'text-vialto-fire' : 'text-vialto-steel/25 group-hover:text-vialto-steel/60'
@@ -170,6 +185,9 @@ export function ViajesListadoHeaderFiltro({
   onClear,
   orden,
   valor,
+  tituloVisible,
+  extra,
+  sinEmbudo = false,
 }: Props) {
   const [abierto, setAbierto] = useState(false);
   // Badge "Título: valor ×" arriba de la grilla mientras el filtro está aplicado.
@@ -263,11 +281,7 @@ export function ViajesListadoHeaderFiltro({
 
   const mostrarContador = filterActive && !abierto;
 
-  return (
-    <div
-      className={`flex ${alignRight ? 'w-full justify-end' : minWidthClass}`}
-    >
-      <div className="flex items-center gap-1.5">
+  const botonFiltro = (
         <div className="relative inline-flex shrink-0">
           <button
             ref={botonRef}
@@ -292,9 +306,18 @@ export function ViajesListadoHeaderFiltro({
             </span>
           ) : null}
         </div>
+  );
+
+  return (
+    <div
+      className={`flex ${alignRight ? 'w-full justify-end' : minWidthClass}`}
+    >
+      <div className="flex items-center gap-1.5">
+        {!sinEmbudo && botonFiltro}
         {orden ? (
           <TituloOrdenable
             title={title}
+            contenido={tituloVisible}
             orden={orden}
             className={`${titleNoWrap ? 'whitespace-nowrap' : ''} ${
               alignRight ? 'shrink-0' : 'min-w-0'
@@ -306,10 +329,10 @@ export function ViajesListadoHeaderFiltro({
               titleNoWrap ? 'whitespace-nowrap' : ''
             } ${alignRight ? 'shrink-0' : 'min-w-0 flex-1'}`}
           >
-            {title}
+            {tituloVisible ?? title}
           </span>
         )}
-        {filterActive && onClear ? (
+        {filterActive && onClear && !sinEmbudo ? (
           <BotonQuitar
             label={`Quitar filtro: ${title}`}
             onClick={() => {
@@ -318,6 +341,7 @@ export function ViajesListadoHeaderFiltro({
             }}
           />
         ) : null}
+        {extra}
       </div>
       {abierto && pos
         ? createPortal(

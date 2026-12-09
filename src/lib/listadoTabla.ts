@@ -35,7 +35,18 @@ export const listadoTablaTbodyClass = '[&_td]:border-b [&_td]:border-black/5';
 export const listadoTablaHeadRowClass =
   'bg-vialto-mist font-[family-name:var(--font-ui)] text-[13px] uppercase tracking-[0.08em] text-vialto-fire';
 
-export const listadoTablaBodyRowClass = 'hover:bg-vialto-mist';
+// `group/fila`: la celda fija de acciones copia el hover de la fila (ver `listadoTablaFijaDerTdClass`).
+export const listadoTablaBodyRowClass = 'group/fila hover:bg-vialto-mist';
+
+/**
+ * Columna de acciones fija a la derecha (dic 2026): con muchas columnas, los botones quedan
+ * siempre a la vista sin mover la grilla de costado. Fondo propio (si no, se ve lo que pasa
+ * por debajo) y una sombra suave que marca el borde.
+ */
+export const listadoTablaFijaDerThClass =
+  'sticky right-0 z-[1] bg-vialto-mist shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.18)]';
+export const listadoTablaFijaDerTdClass =
+  'sticky right-0 z-[1] bg-white group-hover/fila:bg-vialto-mist shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.18)]';
 
 export const listadoTablaThClass = 'px-3 py-2.5';
 

@@ -1,4 +1,5 @@
-﻿import { useState } from 'react';
+import { fmtDateUtc } from '@/lib/fmtDateUtc';
+import { useState } from 'react';
 import { VisorFotos } from '@/components/ui/VisorFotos';
 import { DivisionImpactoLinea } from '@/components/stock/DivisionImpactoLinea';
 import { ImprimirRemitoButton } from '@/components/stock/ImprimirRemitoButton';
@@ -255,7 +256,7 @@ export function StockOperacionViewModal({
                     {(operacion.tipo === 'ingreso' || operacion.tipo === 'egreso') && (
                       <td className={TD}>
                         {mov.fechaVencimiento
-                          ? formatMovimientoStockFechaFromIso(mov.fechaVencimiento)
+                          ? fmtDateUtc(mov.fechaVencimiento)
                           : '—'}
                       </td>
                     )}

@@ -36,11 +36,10 @@ export function ViajePagoTransportistaIndicador({ viaje, onClick, variante = 'ba
     return (
       <EstadoIcono
         icon={HandCoins}
-        glifo={pagado ? 'ok' : 'error'}
         colorClass={
           pagado
             ? 'border-emerald-500/80 bg-emerald-100 text-emerald-950'
-            : 'border-red-400/90 bg-red-50 text-red-900'
+            : 'border-zinc-300/90 bg-zinc-100 text-zinc-800'
         }
         title={
           pagado

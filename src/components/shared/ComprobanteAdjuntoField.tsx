@@ -3,6 +3,7 @@ import { Upload } from 'lucide-react';
 import { AdjuntoPreviewModal } from '@/components/shared/AdjuntoPreviewModal';
 import { isComprobanteFile } from '@/lib/comprobanteUpload';
 import { marcarModalModificado } from '@/lib/descarteModal';
+import { AyudaIcono } from '@/components/ui/AyudaIcono';
 
 const LABEL =
   'text-sm font-[family-name:var(--font-ui)] uppercase tracking-[0.08em] text-vialto-steel';
@@ -91,7 +92,10 @@ export function ComprobanteAdjuntoField({
   return (
     <>
       <div className="flex min-w-0 flex-col">
-        <span className={labelClassName}>{label}</span>
+        <span className={`${labelClassName} flex items-center gap-1`}>
+          {label}
+          {!hasSelection && <AyudaIcono texto="PDF o imagen, máximo 10 MB." />}
+        </span>
 
         {!hasSelection ? (
           <div className="flex flex-wrap items-start gap-2">
@@ -116,7 +120,6 @@ export function ComprobanteAdjuntoField({
                 if (selected) handleSelect(selected);
               }}
             />
-            <p className="w-full text-[11px] text-vialto-steel">PDF o imagen, máximo 10 MB</p>
           </div>
         ) : (
           <div className="flex flex-wrap items-center gap-2 rounded border border-black/10 bg-vialto-mist/30 px-3 py-2">

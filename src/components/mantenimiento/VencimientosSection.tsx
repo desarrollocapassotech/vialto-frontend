@@ -1,3 +1,5 @@
+import { BuscadorListado } from "@/components/listado/BuscadorListado";
+import { coincideBusqueda } from "@/lib/busquedaTexto";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useSearchParams } from "react-router-dom";
@@ -72,6 +74,7 @@ export function VencimientosSection({
   const [vehiculoId, setVehiculoId] = useState("");
   const [categoria, setCategoria] = useState("");
   const [ordenFecha, setOrdenFecha] = useState<"asc" | "desc">("asc");
+  const [busqueda, setBusqueda] = useState("");
 
   useEffect(() => {
     let cancelado = false;
@@ -105,14 +108,15 @@ export function VencimientosSection({
     count: filas ? contadores[e] : undefined,
   }));
 
-  const hayFiltros = !!estado || !!vehiculoId || !!categoria;
+  const hayFiltros = !!estado || !!vehiculoId || !!categoria || !!busqueda.trim();
   const filtradas = useMemo(() => {
     if (!filas) return null;
     const lista = filas.filter(
       (f) =>
         (!estado || f.estado === estado) &&
         (!vehiculoId || f.vehiculo.id === vehiculoId) &&
-        (!categoria || f.plan.categoria === categoria),
+        (!categoria || f.plan.categoria === categoria) &&
+        coincideBusqueda(busqueda, [f.vehiculo.patente, f.plan.nombre]),
     );
     // Por fecha estimada (la más cercana primero, o al revés); las que no tienen fecha, siempre al final.
     // `sort` es estable: a igual fecha queda el orden del backend (vencido → próximo → sin datos → ok).
@@ -121,16 +125,21 @@ export function VencimientosSection({
       if (!a.fechaEstimada || !b.fechaEstimada) return a.fechaEstimada ? -1 : b.fechaEstimada ? 1 : 0;
       return a.fechaEstimada.localeCompare(b.fechaEstimada) * signo;
     });
-  }, [filas, estado, vehiculoId, categoria, ordenFecha]);
+  }, [filas, estado, vehiculoId, categoria, ordenFecha, busqueda]);
 
   const vehiculosConPlanes = useMemo(() => {
     const ids = new Set(
       (filas ?? [])
-        .filter((f) => (!estado || f.estado === estado) && (!categoria || f.plan.categoria === categoria))
+        .filter(
+          (f) =>
+            (!estado || f.estado === estado) &&
+            (!categoria || f.plan.categoria === categoria) &&
+            coincideBusqueda(busqueda, [f.vehiculo.patente, f.plan.nombre]),
+        )
         .map((f) => f.vehiculo.id),
     );
     return maestro.vehiculos.filter((v) => ids.has(v.id));
-  }, [filas, estado, categoria, maestro.vehiculos]);
+  }, [filas, estado, categoria, busqueda, maestro.vehiculos]);
 
   /** Única lista de acciones: la usan el botón de la fila y el clic en la fila (mismo criterio que Cuenta corriente). */
   function accionesDe(f: FilaVencimiento): AccionOpcion[] {
@@ -159,13 +168,21 @@ export function VencimientosSection({
     <div>
       {limpiarFiltrosSlot &&
         createPortal(
-          <FiltrosRapidos<EstadoFiltroRapido>
-            opciones={opcionesRapidas}
-            value={estado === "vencido" || estado === "proximo" ? estado : ""}
-            onChange={(v) => setEstado(v)}
-            ariaLabel="Filtrar vencimientos por estado"
-            cargando={filas === null && !error}
-          />,
+          <>
+            <FiltrosRapidos<EstadoFiltroRapido>
+              opciones={opcionesRapidas}
+              value={estado === "vencido" || estado === "proximo" ? estado : ""}
+              onChange={(v) => setEstado(v)}
+              ariaLabel="Filtrar vencimientos por estado"
+              cargando={filas === null && !error}
+            />
+            <BuscadorListado
+              valor={busqueda}
+              onBuscar={setBusqueda}
+              placeholder="Buscar patente o plan…"
+              className="w-full sm:w-64"
+            />
+          </>,
           limpiarFiltrosSlot,
         )}
       <LimpiarFiltrosPortal
@@ -175,6 +192,7 @@ export function VencimientosSection({
           setEstado("");
           setVehiculoId("");
           setCategoria("");
+          setBusqueda("");
         }}
         soloDesktop
       />

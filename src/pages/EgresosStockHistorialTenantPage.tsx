@@ -1,4 +1,5 @@
-﻿import { useAuth } from "@clerk/clerk-react";
+import { pageTitleClass } from "@/lib/listadoTabla";
+import { useAuth } from "@clerk/clerk-react";
 import { Download, Eye, FileText } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { ListadoDatos } from "@/components/listado/ListadoDatos";
@@ -160,7 +161,7 @@ export function EgresosStockHistorialTenantPage({
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
         <div className="min-w-0">
           {!embeddedInSuperadmin && (
-            <h1 className="text-2xl font-semibold text-vialto-charcoal">
+            <h1 className={pageTitleClass}>
               Historial de egresos
             </h1>
           )}

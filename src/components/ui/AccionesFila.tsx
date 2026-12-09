@@ -7,7 +7,6 @@ import { AccionesOpcionesSheet, type AccionOpcion } from '@/components/ui/Accion
 /** Máximo default de acciones que se muestran como ícono directo en la fila. */
 const MAX_ICONOS_DEFAULT = 2;
 const DROPDOWN_WIDTH_PX = 240;
-const ID_ELIMINAR = 'eliminar';
 const ID_VER = 'ver';
 
 type Props = {
@@ -15,8 +14,8 @@ type Props = {
   /**
    * Ids de las acciones a mostrar como ícono, en orden de prioridad. Se muestran las
    * primeras `maxIconos` que estén disponibles en `options` para esa fila.
-   * Si sobra lugar se completa con "Ver" (id `ver`) y después con "Eliminar" (id
-   * `eliminar`); las demás acciones `danger` no se listan acá salvo que la pantalla lo pida.
+   * Si sobra lugar se completa con "Ver" (id `ver`). Las acciones `danger` nunca van como
+   * ícono aunque estén listadas: quedan en el desplegable y en el modal.
    */
   destacadas: string[];
   /** Cuántos íconos se muestran en desktop (default 2; Facturas y Liquidaciones usan 3). */
@@ -45,33 +44,23 @@ export function AccionesFila({
   const [internalOpen, setInternalOpen] = useState(false);
   const controlado = openProp !== undefined;
   const sheetOpen = controlado ? openProp : internalOpen;
-  const setSheetOpen = controlado ? (onOpenChange ?? (() => {})) : setInternalOpen;
+  const setSheetOpen = controlado ? (onOpenChange ?? (() => { })) : setInternalOpen;
   // "Ver …" (id `ver`) siempre primero: en los íconos, el desplegable y el modal.
   const options = ordenarVerPrimero(optionsProp);
 
+  // Las acciones peligrosas (Eliminar, Anular, Desactivar) nunca van como ícono suelto
+  // (dic 2026, QA para usuarios no digitales): solo en el desplegable y en el modal, al final,
+  // así no se tocan sin querer al lado de "Ver".
   const iconos = destacadas
     .map((id) => options.find((o) => o.id === id))
-    // Una acción `danger` solo va como ícono si la pantalla la lista explícitamente
-    // en `destacadas` (ej. Anular en Liquidaciones).
-    .filter((o): o is AccionOpcion => Boolean(o && o.icon))
+    .filter((o): o is AccionOpcion => Boolean(o && o.icon && !o.danger))
     .slice(0, maxIconos);
-  // "Ver" va como ícono si sobra lugar (ej. la fila tiene una sola acción destacada):
-  // primero, y con prioridad sobre "Eliminar".
+  // "Ver" va como ícono si sobra lugar (ej. la fila tiene una sola acción destacada), primero.
   const ver = options.find((o) => o.id === ID_VER && o.icon);
   if (ver && iconos.length < maxIconos && !iconos.includes(ver)) {
     iconos.unshift(ver);
   }
-  // "Eliminar" solo va como ícono si sobra lugar (igual pide confirmación al tocarlo).
-  const eliminar = options.find((o) => o.id === ID_ELIMINAR && o.icon);
-  if (eliminar && iconos.length < maxIconos && !iconos.includes(eliminar)) {
-    iconos.push(eliminar);
-  }
-  // "Ver" primero; las acciones peligrosas (Anular, Eliminar) nunca van primero: siempre al final.
-  iconos.sort(
-    (a, b) =>
-      Number(b.id === ID_VER) - Number(a.id === ID_VER) ||
-      Number(Boolean(a.danger)) - Number(Boolean(b.danger)),
-  );
+  iconos.sort((a, b) => Number(b.id === ID_VER) - Number(a.id === ID_VER));
 
   return (
     <>
@@ -90,11 +79,10 @@ export function AccionesFila({
                 e.stopPropagation();
                 if (!opt.disabled) opt.onClick();
               }}
-              className={`inline-flex h-8 w-8 items-center justify-center rounded border transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
-                opt.danger
+              className={`inline-flex h-8 w-8 items-center justify-center rounded border transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${opt.danger
                   ? 'border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700'
                   : 'border-black/15 text-vialto-steel hover:bg-vialto-mist hover:text-vialto-charcoal'
-              }`}
+                }`}
             >
               <Icon className="h-4 w-4" strokeWidth={1.75} />
             </button>
@@ -206,9 +194,8 @@ function AccionesDropdown({ options }: { options: AccionOpcion[] }) {
           e.stopPropagation();
           setAbierto((v) => !v);
         }}
-        className={`inline-flex h-8 w-6 items-center justify-center rounded border transition-colors hover:bg-vialto-mist hover:text-vialto-charcoal ${
-          abierto ? 'border-vialto-charcoal/40 bg-vialto-mist text-vialto-charcoal' : 'border-black/15 text-vialto-steel'
-        }`}
+        className={`inline-flex h-8 w-6 items-center justify-center rounded border transition-colors hover:bg-vialto-mist hover:text-vialto-charcoal ${abierto ? 'border-vialto-charcoal/40 bg-vialto-mist text-vialto-charcoal' : 'border-black/15 text-vialto-steel'
+          }`}
       >
         <ChevronDown
           className={`h-3.5 w-3.5 transition-transform ${abierto ? 'rotate-180' : ''}`}
@@ -217,55 +204,54 @@ function AccionesDropdown({ options }: { options: AccionOpcion[] }) {
       </button>
       {abierto
         ? createPortal(
-            <div
-              ref={menuRef}
-              role="menu"
-              className="fixed z-40 rounded-md border border-black/10 bg-white py-1 text-left shadow-lg"
-              style={{
-                top: pos?.top ?? -9999,
-                left: pos?.left ?? -9999,
-                width: DROPDOWN_WIDTH_PX,
-              }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              {options.map((opt, i) => {
-                const Icon = opt.icon;
-                const prevDanger = i > 0 && options[i - 1].danger;
-                const separador = opt.separator || (opt.danger && !prevDanger);
-                return (
-                  <div key={opt.id}>
-                    {separador && i > 0 && <div className="mx-2 my-1 border-t border-black/8" />}
-                    <button
-                      type="button"
-                      role="menuitem"
-                      disabled={opt.disabled}
-                      onClick={() => {
-                        if (opt.disabled) return;
-                        setAbierto(false);
-                        opt.onClick();
-                      }}
-                      className={`flex w-full items-center gap-2.5 px-3 py-2 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
-                        opt.danger ? 'text-red-700 hover:bg-red-50' : 'text-vialto-charcoal hover:bg-vialto-mist/70'
+          <div
+            ref={menuRef}
+            role="menu"
+            className="fixed z-[300] rounded-md border border-black/10 bg-white py-1 text-left shadow-lg"
+            style={{
+              top: pos?.top ?? -9999,
+              left: pos?.left ?? -9999,
+              width: DROPDOWN_WIDTH_PX,
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {options.map((opt, i) => {
+              const Icon = opt.icon;
+              const prevDanger = i > 0 && options[i - 1].danger;
+              const separador = opt.separator || (opt.danger && !prevDanger);
+              return (
+                <div key={opt.id}>
+                  {separador && i > 0 && <div className="mx-2 my-1 border-t border-black/8" />}
+                  <button
+                    type="button"
+                    role="menuitem"
+                    disabled={opt.disabled}
+                    onClick={() => {
+                      if (opt.disabled) return;
+                      setAbierto(false);
+                      opt.onClick();
+                    }}
+                    className={`flex w-full items-center gap-2.5 px-3 py-2 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${opt.danger ? 'text-red-700 hover:bg-red-50' : 'text-vialto-charcoal hover:bg-vialto-mist/70'
                       }`}
-                    >
-                      {Icon && <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} />}
-                      <span className="min-w-0">
-                        <span className="block font-[family-name:var(--font-ui)] text-sm uppercase tracking-wider">
-                          {opt.label}
-                        </span>
-                        {opt.description && (
-                          <span className="block text-xs leading-snug text-vialto-steel">
-                            {opt.description}
-                          </span>
-                        )}
+                  >
+                    {Icon && <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} />}
+                    <span className="min-w-0">
+                      <span className="block font-[family-name:var(--font-ui)] text-sm uppercase tracking-wider">
+                        {opt.label}
                       </span>
-                    </button>
-                  </div>
-                );
-              })}
-            </div>,
-            document.body,
-          )
+                      {opt.description && (
+                        <span className="block text-xs leading-snug text-vialto-steel">
+                          {opt.description}
+                        </span>
+                      )}
+                    </span>
+                  </button>
+                </div>
+              );
+            })}
+          </div>,
+          document.body,
+        )
         : null}
     </>
   );

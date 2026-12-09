@@ -48,7 +48,7 @@ export function fmtTipoVehiculo(tipo: string): string {
 const CAMPO_CARGA_LABELS: Record<string, string> = {
   patente: "Patente",
   vehiculoId: "Vehículo",
-  choferId: "Conductor",
+  choferId: "Chofer",
   estacion: "Estación",
   litros: "Litros",
   precioPorLitro: "Precio por litro",

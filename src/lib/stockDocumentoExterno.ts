@@ -6,8 +6,8 @@ export function validarStockDocumentoExterno(
   modo: StockDocumentoExternoModo | '',
   numero: string,
 ): string | null {
-  if (!modo) return 'Indicá el número de documento externo o elegí «No tiene».';
-  if (modo === 'numero' && !numero.trim()) return 'Ingresá el número de documento externo.';
+  if (!modo) return 'Poné el número o elegí «No tiene».';
+  if (modo === 'numero' && !numero.trim()) return 'Falta completar';
   return null;
 }
 

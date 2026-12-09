@@ -10,7 +10,8 @@ import type {
   useTableroCuentaCorriente,
 } from "@/hooks/useDashboardFuentes";
 import { bloqueDashboard } from "@/lib/dashboardBloques";
-import { fmtDateUtc } from "@/lib/fmtDateUtc";
+import { fechaDiaYmd, fmtDateUtc } from "@/lib/fmtDateUtc";
+import { hoyArgentinaIso } from "@/lib/facturaFechaEmision";
 import { formatCurrencyArFromNumber } from "@/lib/currencyMask";
 import { soloCiudadDesdeEtiquetaUbicacion } from "@/lib/ciudades/soloCiudadDesdeEtiqueta";
 import type { AccionOpcion } from "@/components/ui/AccionesOpcionesSheet";
@@ -201,15 +202,29 @@ export function DashboardBloque({ id, datos }: { id: string; datos: DashboardDat
           montos={bloque?.montosPorMoneda}
           etiquetaMontos="Saldo vencido sin cobrar"
           verTodoTo="/facturacion?cobro=vencida"
-          columnas={[{ titulo: "Factura" }]}
+          columnas={[
+            { titulo: "Cliente" },
+            { titulo: "Factura" },
+            { titulo: "Atraso", tipo: "numero" },
+            { titulo: "Saldo", tipo: "numero" },
+          ]}
           loading={dash.loading && !dash.data}
           vacio="No hay facturas vencidas sin cobrar."
           filas={(bloque?.items ?? []).map((f) => {
             const cargando = datos.loadingFacturaId === f.id;
+            const dias = diasDeAtraso(f.fechaVencimiento);
             return {
               id: f.id,
-              celdas: [f.numero.trim() || f.id.slice(0, 8)],
-              orden: [f.numero.trim() || f.id],
+              // Nunca el id interno: una factura sin número dice "Sin número".
+              celdas: [
+                f.clienteNombre || "—",
+                f.numero.trim() || "Sin número",
+                dias == null ? "—" : (
+                  <span className="text-red-700">{dias === 1 ? "1 día" : `${dias} días`}</span>
+                ),
+                f.saldo == null ? "—" : `${formatCurrencyArFromNumber(f.saldo)} ${f.moneda ?? ""}`.trim(),
+              ],
+              orden: [f.clienteNombre, f.numero.trim(), dias, f.saldo],
               acciones: [
                 {
                   id: "ver",
@@ -496,4 +511,12 @@ export function DashboardBloque({ id, datos }: { id: string; datos: DashboardDat
     default:
       return null;
   }
+}
+
+/** Días desde el vencimiento hasta hoy (en Argentina). */
+function diasDeAtraso(vencimiento: string | null | undefined): number | null {
+  const ymd = fechaDiaYmd(vencimiento ?? null);
+  if (!ymd) return null;
+  const ms = Date.parse(`${hoyArgentinaIso()}T00:00:00Z`) - Date.parse(`${ymd}T00:00:00Z`);
+  return Math.max(0, Math.round(ms / 86_400_000));
 }

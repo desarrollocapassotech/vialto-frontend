@@ -230,11 +230,11 @@ export function ViajeCreateStep3Cierre({
       >
       {mostrarDetalleCarga && (
         <div className="flex min-w-0 flex-col gap-1">
-          <span className={fieldLabelClass}>Detalle adicional</span>
+          <span className={fieldLabelClass}>Detalle de la mercadería</span>
           <textarea
             value={detalleCarga}
             onChange={(e) => onDetalleCargaChange(e.target.value)}
-            placeholder="Notas extra: bultos, temperatura, precinto, etc."
+            placeholder="Ej.: 20 pallets, refrigerado, precinto 1234"
             className={textareaLongClass}
           />
         </div>
@@ -246,7 +246,7 @@ export function ViajeCreateStep3Cierre({
           <textarea
             value={observaciones}
             onChange={(e) => onObservacionesChange(e.target.value)}
-            placeholder="Notas adicionales"
+            placeholder="Cualquier otra nota del viaje"
             className={textareaLongClass}
           />
         </div>

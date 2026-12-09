@@ -1,4 +1,4 @@
-﻿import { CargandoVialto } from "@/components/shared/CargandoVialto";
+import { CargandoVialto } from "@/components/shared/CargandoVialto";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { TriangleAlert } from "lucide-react";
 import { CrudFieldLabel, CrudSelect } from "@/components/crud/CrudFields";
@@ -24,6 +24,7 @@ import {
 import { useMaestroData } from "@/hooks/useMaestroData";
 import { apiJson } from "@/lib/api";
 import { formatCurrencyArFromNumber, parseCurrencyAr } from "@/lib/currencyMask";
+import { hoyArgentinaIso } from "@/lib/facturaFechaEmision";
 import { friendlyError } from "@/lib/friendlyError";
 import { mantUrl } from "@/lib/mantenimientoApi";
 import {
@@ -231,6 +232,7 @@ export function OrdenTrabajoModal({
     const errs: Record<string, string> = {};
     if (!vehiculoId) errs.vehiculoId = "Elegí el vehículo.";
     if (!fecha) errs.fecha = "Ingresá la fecha del trabajo.";
+    else if (fecha > hoyArgentinaIso()) errs.fecha = "La fecha del trabajo no puede ser futura.";
     if (km.trim() && (!/^\d+$/.test(km.trim()) || Number(km) < 0)) errs.km = "El km tiene que ser un número entero.";
     const errsLineas: Record<string, { descripcion?: string; importe?: string }> = {};
     for (const l of lineas) {
@@ -382,7 +384,7 @@ export function OrdenTrabajoModal({
             </label>
             <label className="grid gap-1.5">
               <CrudFieldLabel required>Fecha del trabajo</CrudFieldLabel>
-              <FechaPicker value={fecha} onChange={setFecha} error={fieldErrors.fecha} aria-label="Fecha del trabajo" />
+              <FechaPicker value={fecha} onChange={setFecha} max={hoyArgentinaIso()} error={fieldErrors.fecha} aria-label="Fecha del trabajo" />
             </label>
             <label className="grid gap-1.5">
               <CrudFieldLabel>Km del vehículo</CrudFieldLabel>
@@ -412,7 +414,8 @@ export function OrdenTrabajoModal({
             </div>
           </div>
 
-          {conPlanes && (
+          {/* Los planes dependen del vehículo: la sección aparece recién al elegirlo. */}
+          {conPlanes && vehiculoId && (
           <div className="grid gap-1.5">
             <CrudFieldLabel>Planes que cumple</CrudFieldLabel>
             <PlanesCumpleCheckboxes

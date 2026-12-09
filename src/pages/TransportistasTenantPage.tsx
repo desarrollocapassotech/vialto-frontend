@@ -23,6 +23,7 @@ import { etiquetaTipoProveedor, opcionesFiltroTipo } from "@/lib/proveedorTipo";
 import { useCategoriasProveedor } from "@/hooks/useCategoriasProveedor";
 import type { PaginatedMeta, Transportista } from "@/types/api";
 import { LimpiarFiltrosButton } from "@/components/listado/LimpiarFiltrosButton";
+import { BuscadorListado } from "@/components/listado/BuscadorListado";
 import { ListadoFiltroBuscador } from "@/components/listado/ListadoFiltroBuscador";
 
 type TransportistasPaginatedResponse = {
@@ -66,17 +67,19 @@ export function TransportistasTenantPage() {
   const [filtroIdFiscal, setFiltroIdFiscal] = useState("");
   const [filtroTipo, setFiltroTipo] = useState<FiltroTipo>("todos");
   const [filtroEstado, setFiltroEstado] = useState<FiltroEstado>("todos");
+  const [busqueda, setBusqueda] = useState("");
 
   function limpiarFiltros() {
     setFiltroNombre("");
     setFiltroIdFiscal("");
     setFiltroTipo("todos");
     setFiltroEstado("todos");
+    setBusqueda("");
     setPage(1);
   }
 
   const anyFiltroActivo =
-    !!filtroNombre || !!filtroIdFiscal || filtroTipo !== "todos" || filtroEstado !== "todos";
+    !!filtroNombre || !!filtroIdFiscal || filtroTipo !== "todos" || filtroEstado !== "todos" || !!busqueda.trim();
 
   useEffect(() => {
     if (!isLoaded || !isSignedIn) return;
@@ -99,6 +102,7 @@ export function TransportistasTenantPage() {
         }
         if (filtroEstado !== "todos") {
           params.set("activo", filtroEstado === "activos" ? "true" : "false");
+        if (busqueda.trim()) params.set("q", busqueda.trim());
         }
         const data = await apiJson<TransportistasPaginatedResponse>(
           `/api/transportistas/paginated?${params.toString()}`,
@@ -122,7 +126,7 @@ export function TransportistasTenantPage() {
     return () => {
       cancelled = true;
     };
-  }, [getToken, isLoaded, isSignedIn, page, pageSize, filtroNombre, filtroIdFiscal, filtroTipo, filtroEstado, recarga]);
+  }, [getToken, isLoaded, isSignedIn, page, pageSize, filtroNombre, filtroIdFiscal, filtroTipo, filtroEstado, busqueda, recarga]);
 
   function irAPagina(nuevaPagina: number) {
     setListadoRefetching(true);
@@ -169,6 +173,15 @@ export function TransportistasTenantPage() {
             Proveedores
           </h1>
         </div>
+        <BuscadorListado
+          valor={busqueda}
+          onBuscar={(t) => {
+            setBusqueda(t);
+            setPage(1);
+          }}
+          placeholder="Buscar nombre, CUIT o teléfono…"
+          className="w-full sm:w-72"
+        />
         {anyFiltroActivo && (
           <LimpiarFiltrosButton onClick={limpiarFiltros} soloDesktop />
         )}
@@ -322,7 +335,7 @@ export function TransportistasTenantPage() {
           ...(idFiscalVisible ? [{
             id: "idFiscal",
             header: idFiscalLabel,
-            cell: (t: Transportista) => (t.idFiscal ? formatIdFiscal(t.idFiscal, t.pais) : "—"),
+            cell: (t: Transportista) => <span className="whitespace-nowrap">{t.idFiscal ? formatIdFiscal(t.idFiscal, t.pais) : "—"}</span>,
             tdClassName: `${listadoTablaTdClass} text-vialto-steel`,
           }] : []),
           ...(emailVisible ? [{

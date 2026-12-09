@@ -1,4 +1,4 @@
-﻿import { fechaDiaYmd, fmtDateUtc } from "@/lib/fmtDateUtc";
+import { fechaDiaYmd, fmtDateUtc } from "@/lib/fmtDateUtc";
 import { useAuth } from '@clerk/clerk-react';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -69,6 +69,8 @@ import {
 import type { ProveedorTipo } from '@/types/api';
 import { ExportarEstadoCuentaModal } from './ExportarEstadoCuentaModal';
 import { LimpiarFiltrosPortal } from "@/components/listado/LimpiarFiltrosButton";
+import { BuscadorListado } from "@/components/listado/BuscadorListado";
+import { coincideBusqueda } from "@/lib/busquedaTexto";
 import { FiltrosRapidos, type FiltroRapidoOpcion } from '@/components/listado/FiltrosRapidos';
 import { hoyArgentinaIso } from '@/lib/facturaFechaEmision';
 import { TruncarInicio } from '@/components/ui/TruncarInicio';
@@ -76,7 +78,7 @@ import { ComprobanteAdjuntoClip } from '@/components/shared/ComprobanteAdjuntoCl
 import { abrirAdjuntoEnPestana } from '@/lib/abrirAdjunto';
 import { useAbrirAdjunto } from '@/hooks/useAbrirAdjunto';
 import { verPdfFacturaArca } from '@/lib/facturaPdfArca';
-import { verPdfLiquidacion } from '@/lib/liquidacionContratoPdf';
+import { descargarPdfLiquidacion } from '@/lib/liquidacionContratoPdf';
 
 type ModalState =
   | { kind: 'nuevo'; tipoInicial: TipoMovimientoCc }
@@ -195,6 +197,8 @@ type Props = {
   limpiarFiltrosSlot?: HTMLElement | null;
   /** Junto al título: embudo + chips de filtro rápido ("Sin imputar"), como en Viajes. */
   filtrosRapidosSlot?: HTMLElement | null;
+  /** Junto al título: buscador general (tipo, comprobante, viaje, importe). */
+  buscadorSlot?: HTMLElement | null;
   /** Tipo del proveedor (solo lado proveedor): decide si se puede cargar una compra a mano. */
   proveedorTipo?: ProveedorTipo | null;
   /**
@@ -211,6 +215,9 @@ type Props = {
   otraEmpresa?: boolean;
   /** Módulos de la empresa que se está viendo (superadmin); sin esto, los de la empresa propia. */
   modulosEmpresa?: string[];
+  /** Abrir "Registrar cobro / pago" apenas cargan los movimientos (viene del listado). */
+  abrirCobroAlCargar?: boolean;
+  onCobroAbierto?: () => void;
 };
 
 export function CuentaContraparteView({
@@ -221,9 +228,12 @@ export function CuentaContraparteView({
   accionesSlot,
   limpiarFiltrosSlot,
   filtrosRapidosSlot,
+  buscadorSlot,
   soloLectura = false,
   otraEmpresa = false,
   modulosEmpresa,
+  abrirCobroAlCargar = false,
+  onCobroAbierto,
 }: Props) {
   const { getToken, isLoaded, isSignedIn } = useAuth();
   const { abrirAdjunto, visorAdjunto } = useAbrirAdjunto();
@@ -252,6 +262,13 @@ export function CuentaContraparteView({
   const [movimientos, setMovimientos] = useState<MovimientoCc[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [modal, setModal] = useState<ModalState>(null);
+  // Con los movimientos cargados (el cobro ofrece imputar a las facturas pendientes).
+  useEffect(() => {
+    if (!abrirCobroAlCargar || movimientos === null) return;
+    setModal({ kind: 'nuevo', tipoInicial: 'pago' });
+    onCobroAbierto?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [abrirCobroAlCargar, movimientos === null]);
   const [exportMenuOpen, setExportMenuOpen] = useState(false);
   const [accionesDeFila, setAccionesDeFila] = useState<MovimientoConSaldo | null>(null);
 
@@ -332,6 +349,7 @@ export function CuentaContraparteView({
   const [tipoFiltro, setTipoFiltro] = useState('');
   const [comprobanteFiltro, setComprobanteFiltro] = useState('');
   const [viajeFiltro, setViajeFiltro] = useState('');
+  const [busqueda, setBusqueda] = useState('');
   // Estado de imputación (Sin imputar / Imputado en parte / Imputado). Vacío = todos.
   const [imputacionFiltro, setImputacionFiltro] = useState<EstadoImputacionComprobanteCc | ''>('');
   // Filtro de la columna Moneda.
@@ -358,8 +376,9 @@ export function CuentaContraparteView({
     if (imputacionFiltro) n += 1;
     if (monedaFiltro) n += 1;
     if (filtroRapido) n += 1;
+    if (busqueda.trim()) n += 1;
     return n;
-  }, [desdeFiltro, hastaFiltro, tipoFiltro, comprobanteFiltro, viajeFiltro, imputacionFiltro, monedaFiltro, filtroRapido]);
+  }, [busqueda, desdeFiltro, hastaFiltro, tipoFiltro, comprobanteFiltro, viajeFiltro, imputacionFiltro, monedaFiltro, filtroRapido]);
   const anyFiltroActivo = activeFilterCount > 0;
 
   // Filtro solo de despliegue: se aplica sobre `movimientosConSaldo` (ya calculado con
@@ -390,9 +409,22 @@ export function CuentaContraparteView({
         !m.viajesMostrados.some((v) => v.toLowerCase().includes(viajeFiltro.trim().toLowerCase()))
       )
         return false;
+      if (
+        !coincideBusqueda(busqueda, [
+          m.concepto,
+          m.comprobanteMostrado,
+          ...m.comprobantesImputados,
+          ...m.viajesMostrados,
+          m.referencia,
+          m.importe,
+          m.importe.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+        ])
+      )
+        return false;
       return true;
     });
   }, [
+    busqueda,
     movimientosConSaldo,
     imputacionFiltro,
     monedaFiltro,
@@ -413,6 +445,7 @@ export function CuentaContraparteView({
     setTipoFiltro('');
     setComprobanteFiltro('');
     setViajeFiltro('');
+    setBusqueda('');
   }
 
   /**
@@ -523,9 +556,9 @@ export function CuentaContraparteView({
         clips.push(
           <ComprobanteAdjuntoClip
             key="pdf"
-            onClick={() => void verPdfLiquidacion(liqId, tk)}
+            onClick={() => void descargarPdfLiquidacion(liqId, tk)}
             tono="pdf"
-            titulo="PDF de liquidación"
+            titulo="Descargar PDF de liquidación"
           />,
         );
       }
@@ -831,6 +864,16 @@ export function CuentaContraparteView({
           />,
           filtrosRapidosSlot,
         )}
+      {buscadorSlot &&
+        createPortal(
+          <BuscadorListado
+            valor={busqueda}
+            onBuscar={setBusqueda}
+            placeholder="Buscar comprobante, viaje o importe…"
+            className="w-full"
+          />,
+          buscadorSlot,
+        )}
       <LimpiarFiltrosPortal
         slot={limpiarFiltrosSlot}
         visible={anyFiltroActivo}
@@ -939,7 +982,9 @@ export function CuentaContraparteView({
           },
           {
             id: 'saldo',
-            header: 'Saldo',
+            // "Pendiente" (dic 2026): lo que falta cobrar/pagar de ese comprobante; "Saldo"
+            // a secas se confundía con "Saldo acumulado".
+            header: 'Pendiente',
             cell: (m: MovimientoConSaldo) =>
               m.pendiente != null && m.pendiente > 0.005
                 ? `${fmtSaldo(m.pendiente)} ${m.moneda}`
@@ -1064,7 +1109,7 @@ export function CuentaContraparteView({
             <th scope="col" rowSpan={filasHead} className={`${listadoTablaThClass} align-top`}>
               {/* El saldo pendiente de cada comprobante es lo que define su estado de imputación. */}
               <ViajesListadoHeaderFiltro
-                title="Saldo"
+                title="Pendiente"
                 filterActive={!!imputacionFiltro}
                 filterSignature={imputacionFiltro}
                 onClear={() => setImputacionFiltro('')}

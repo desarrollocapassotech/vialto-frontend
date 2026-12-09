@@ -47,6 +47,26 @@ function compareNullableFechaAr(
   return keyA < keyB ? -mult : mult;
 }
 
+/** Facturación y liquidación en orden del circuito (espejo del backend, `viajes-paginated-query.util.ts`). */
+const FACTURACION_ORDEN: Record<string, string> = {
+  sin_facturar: "1",
+  borrador: "2",
+  esperando_afip: "3",
+  facturado: "4",
+  cobrado: "5",
+  error_afip: "6",
+  anulado: "7",
+};
+
+const LIQUIDACION_ORDEN: Record<string, string> = {
+  sin_liquidar: "1",
+  borrador: "2",
+  esperando_afip: "3",
+  liquidado: "4",
+  error_afip: "5",
+  anulado: "6",
+};
+
 const ETAPA_ORDEN: Record<string, string> = {
   pendiente: "1",
   en_curso: "2",
@@ -97,6 +117,14 @@ function clavesOrdenColumna(
     case "etapa": {
       const e = v.etapa?.trim().toLowerCase();
       return [e ? (ETAPA_ORDEN[e] ?? `9${e}`) : null];
+    }
+    case "facturacion": {
+      const e = v.facturacionEstado?.trim().toLowerCase();
+      return [e ? (FACTURACION_ORDEN[e] ?? `9${e}`) : null];
+    }
+    case "liquidacion": {
+      const e = v.liquidacionEstado?.trim().toLowerCase();
+      return [e ? (LIQUIDACION_ORDEN[e] ?? `9${e}`) : null];
     }
     case "observaciones":
       return [v.observaciones];
@@ -166,6 +194,8 @@ export const VIAJE_SORT_FIELDS_COLUMNA = [
   "remito_fisico",
   "escaneado",
   "etapa",
+  "facturacion",
+  "liquidacion",
   "observaciones",
 ] as const;
 
@@ -209,6 +239,8 @@ export const VIAJE_SORT_LABELS: Record<ViajeSortField, string> = {
   remito_fisico: "Remito físico",
   escaneado: "Escaneado",
   etapa: "Etapa",
+  facturacion: "Factura",
+  liquidacion: "Liquidación",
   observaciones: "Observaciones",
 };
 

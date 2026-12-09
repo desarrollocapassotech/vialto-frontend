@@ -396,8 +396,8 @@ export function ImportWizard({
                       Arrastrá el archivo o hacé clic para seleccionarlo
                     </span>
                     <span className="text-xs">
-                      .xlsx o .xls — detectamos solos qué hojas trae (clientes,
-                      transportes, choferes, vehículos, viajes)
+                      Excel (.xlsx o .xls). El sistema reconoce solo qué trae: clientes,
+                      transportes, choferes, vehículos o viajes.
                     </span>
                   </>
                 )}
