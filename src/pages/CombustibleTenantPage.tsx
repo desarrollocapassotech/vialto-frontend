@@ -116,7 +116,7 @@ const BASE_COLUMNS: ListadoColumn<CargaCombustible>[] = [
     primary: true,
     cell: (r) => fmtFecha(r.fecha),
   },
-  { id: "chofer", header: "Conductor", cell: (r) => r.chofer?.nombre ?? "—" },
+  { id: "chofer", header: "Chofer", cell: (r) => r.chofer?.nombre ?? "—" },
   {
     id: "vehiculo",
     header: "Vehículo",
@@ -161,6 +161,9 @@ export function CombustibleTenantPage({
   const tabActivaDef = TABS.find((t) => t.id === tab);
   const TabActivaIcon = tabActivaDef?.icon;
   const [limpiarFiltrosSlot, setLimpiarFiltrosSlot] =
+    useState<HTMLDivElement | null>(null);
+  // La pestaña Asignación de vehículos pone acá su botón principal (misma línea del título).
+  const [accionesAsignacionSlot, setAccionesAsignacionSlot] =
     useState<HTMLDivElement | null>(null);
 
   const [rows, setRows] = useState<CargaCombustible[] | null>(null);
@@ -748,6 +751,9 @@ export function CombustibleTenantPage({
             soloDesktop
           />
         )}
+        {tab === "asignaciones" && (
+          <div ref={setAccionesAsignacionSlot} className="ml-auto flex items-center gap-3 empty:hidden" />
+        )}
         {tab === "cargas" && (
           <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
             <div className="flex items-center gap-3">
@@ -932,6 +938,7 @@ export function CombustibleTenantPage({
           vehiculos={vehiculos}
           isReadOnly={isReadOnly}
           limpiarFiltrosSlot={limpiarFiltrosSlot}
+          accionesSlot={accionesAsignacionSlot}
         />
       )}
 
@@ -996,7 +1003,7 @@ export function CombustibleTenantPage({
                 <th scope="col" className={`${listadoTablaThClass} align-top`}>
                   <ViajesListadoHeaderFiltro
                     orden={ordenColumna("chofer")}
-                    title="Conductor"
+                    title="Chofer"
                     filterActive={!!choferId}
                     filterSignature={choferId}
                     valor={etiquetaDeOpcion(choferOptions, choferId)}
@@ -1013,9 +1020,9 @@ export function CombustibleTenantPage({
                       }}
                       options={choferOptions}
                       placeholder="Todos"
-                      searchPlaceholder="Buscar conductor…"
+                      searchPlaceholder="Buscar chofer…"
                       triggerClassName={choferId ? "text-vialto-fire" : ""}
-                      ariaLabel="Filtrar por conductor"
+                      ariaLabel="Filtrar por chofer"
                     />
                   </ViajesListadoHeaderFiltro>
                 </th>

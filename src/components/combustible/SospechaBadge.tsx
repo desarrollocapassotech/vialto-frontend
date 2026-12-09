@@ -4,11 +4,11 @@
   importe_invalido:
     "El monto está en cero o es inválido. Revisá que esté bien cargado.",
   precio_litro_fuera_de_rango:
-    "El precio por litro (monto ÷ litros) no es razonable. Revisá los litros o el monto.",
+    "El precio por litro da muy alto o muy bajo. Revisá los litros o el monto.",
   km_delta_invalido:
     "El kilometraje no coincide con las cargas anteriores del vehículo. Revisá el km cargado.",
   costo_km_invalido:
-    "El costo por km no es razonable. Revisá el monto o el kilometraje.",
+    "El gasto por km da muy alto o muy bajo. Revisá el monto o el kilometraje.",
 };
 
 const MOTIVO_LABEL_DEFAULT =

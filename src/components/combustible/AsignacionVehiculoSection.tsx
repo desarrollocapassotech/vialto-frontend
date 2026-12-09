@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 ﻿import { etiquetaDeOpcion } from "@/components/listado/filtrosActivos";
 import { fmtDateUtc } from "@/lib/fmtDateUtc";
 import { useEffect, useMemo, useState } from "react";
@@ -97,6 +98,7 @@ export function AsignacionVehiculoSection({
   vehiculos,
   isReadOnly,
   limpiarFiltrosSlot,
+  accionesSlot,
 }: {
   tenantId: string;
   choferes: ConEmpresa<Chofer>[];
@@ -104,6 +106,8 @@ export function AsignacionVehiculoSection({
   isReadOnly: boolean;
   /** Lugar junto al título de la página para "Limpiar filtros". */
   limpiarFiltrosSlot?: HTMLElement | null;
+  /** Lugar en la línea del título donde va "Asignar vehículo"; sin slot, va arriba de la tabla. */
+  accionesSlot?: HTMLElement | null;
 }) {
   const { getToken } = useAuth();
   const { showToast } = useToast();
@@ -270,18 +274,24 @@ export function AsignacionVehiculoSection({
         }}
         soloDesktop
       />
-      <div className="mt-4 flex justify-end">
-        {!isReadOnly && (
-          <button
-            type="button"
-            onClick={() => setAsignarTarget("nuevo")}
-            disabled={!tenantId}
-            className="inline-flex h-10 items-center px-4 bg-vialto-charcoal text-white text-sm uppercase tracking-wider hover:bg-vialto-graphite transition-colors disabled:opacity-50"
-          >
-            Asignar vehículo
-          </button>
-        )}
-      </div>
+      {!isReadOnly &&
+        (() => {
+          const boton = (
+            <button
+              type="button"
+              onClick={() => setAsignarTarget("nuevo")}
+              disabled={!tenantId}
+              className="inline-flex h-10 items-center px-4 bg-vialto-charcoal text-white text-sm uppercase tracking-wider hover:bg-vialto-graphite transition-colors disabled:opacity-50"
+            >
+              Asignar vehículo
+            </button>
+          );
+          return accionesSlot ? (
+            createPortal(boton, accionesSlot)
+          ) : (
+            <div className="mt-4 flex justify-end">{boton}</div>
+          );
+        })()}
 
       {error && (
         <p className="mt-4 text-sm text-red-800 bg-red-50 border border-red-200 rounded px-3 py-2">

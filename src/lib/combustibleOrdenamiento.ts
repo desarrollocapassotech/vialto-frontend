@@ -35,7 +35,7 @@ export const COMBUSTIBLE_SORT_DEFAULT: {
 export const COMBUSTIBLE_SORT_LABELS: Record<CombustibleSortField, string> = {
   fecha_creacion: "Fecha de creación",
   fecha_carga: "Fecha de carga",
-  chofer: "Conductor",
+  chofer: "Chofer",
   vehiculo: "Vehículo",
   estacion: "Estación",
   forma_pago: "Pago",
