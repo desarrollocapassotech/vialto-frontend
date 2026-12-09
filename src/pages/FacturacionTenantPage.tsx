@@ -1,4 +1,4 @@
-﻿import {
+import {
   AdjuntarComprobanteClip,
   ComprobanteAdjuntoClip,
 } from "@/components/shared/ComprobanteAdjuntoClip";
@@ -1242,21 +1242,31 @@ export function FacturacionTenantPage({
   }
 
   function verNotaCredito(f: Factura) {
-    if (f.anulacionCae) {
-      verPdfFacturaArca(f.id, "nc", () => getToken(), platform ? tid : undefined).catch((e) =>
-        showToast(friendlyError(e, "arca"), "error"),
-      );
+    const sinArcaNc = !hasArca && f.anulacionCbteNro != null;
+    if (f.anulacionCae || sinArcaNc) {
+      verPdfFacturaArca(
+        f.id,
+        "nc",
+        () => getToken(),
+        platform ? tid : undefined,
+        sinArcaNc,
+      ).catch((e) => showToast(friendlyError(e, sinArcaNc ? "facturacion" : "arca"), "error"));
       return;
     }
     // Anulación sin CAE todavía: abrir el modal de anulación en modo ya-anulada.
     abrirAnularFactura(f);
   }
 
-  /** Baja el PDF de ARCA con su nombre ("Factura B 00001-00000009.pdf"), pedido NyM oct 2026. */
+  /** Baja el PDF con su nombre ("Factura B 00001-00000009.pdf" o "Nota de Crédito NC-000001.pdf"). */
   function descargarComprobanteArca(f: Factura, kind: "factura" | "nc") {
-    descargarPdfFacturaArca(f.id, kind, () => getToken(), platform ? tid : undefined).catch((e) =>
-      showToast(friendlyError(e, "arca"), "error"),
-    );
+    const sinArcaNc = kind === "nc" && !hasArca && !f.anulacionCae;
+    descargarPdfFacturaArca(
+      f.id,
+      kind,
+      () => getToken(),
+      platform ? tid : undefined,
+      sinArcaNc,
+    ).catch((e) => showToast(friendlyError(e, sinArcaNc ? "facturacion" : "arca"), "error"));
   }
 
   function nombreContraparte(f: Factura) {
@@ -1370,7 +1380,7 @@ export function FacturacionTenantPage({
       <option value="facturado">FACTURADO</option>
       <option value="vencida">VENCIDA</option>
       {marcarCobradaHabilitada && <option value="cobrado">COBRADA</option>}
-      {hasArca && <option value="anulado">ANULADA</option>}
+      <option value="anulado">ANULADA</option>
       {hasArca && <option value="borrador">BORRADOR</option>}
     </>
   );
@@ -1840,6 +1850,7 @@ export function FacturacionTenantPage({
                 factura={f}
                 deleting={deletingId === f.id}
                 hasArca={facturaConArca(hasArca, f)}
+                allowAnularSinArca={!hasArca && f.tipo === "cliente"}
                 open={accionesAbiertoFacturaId === f.id}
                 onOpenChange={(o) => setAccionesAbiertoFacturaId(o ? f.id : null)}
                 onVer={() => setViewingFactura(f)}
@@ -1851,7 +1862,9 @@ export function FacturacionTenantPage({
                   facturaConArca(hasArca, f) ? () => abrirEmitirArca(f) : undefined
                 }
                 onAnular={
-                  facturaConArca(hasArca, f) ? () => abrirAnularFactura(f) : undefined
+                  facturaConArca(hasArca, f) || (!hasArca && f.tipo === "cliente")
+                    ? () => abrirAnularFactura(f)
+                    : undefined
                 }
                 onAdjuntarComprobante={
                   puedeAdjuntarComprobante(f) ? () => setAdjuntarFactura(f) : undefined
@@ -1862,7 +1875,7 @@ export function FacturacionTenantPage({
                     : undefined
                 }
                 onVerNotaCredito={
-                  hasArca && f.arcaEstado === "anulado"
+                  f.arcaEstado === "anulado"
                     ? () => verNotaCredito(f)
                     : undefined
                 }
@@ -1921,6 +1934,7 @@ export function FacturacionTenantPage({
                 factura={f}
                 deleting={deletingId === f.id}
                 hasArca={facturaConArca(hasArca, f)}
+                allowAnularSinArca={!hasArca && f.tipo === "cliente"}
                 open={accionesAbiertoFacturaId === f.id}
                 onOpenChange={(o) => setAccionesAbiertoFacturaId(o ? f.id : null)}
                 onVer={() => setViewingFactura(f)}
@@ -1932,7 +1946,9 @@ export function FacturacionTenantPage({
                   facturaConArca(hasArca, f) ? () => abrirEmitirArca(f) : undefined
                 }
                 onAnular={
-                  facturaConArca(hasArca, f) ? () => abrirAnularFactura(f) : undefined
+                  facturaConArca(hasArca, f) || (!hasArca && f.tipo === "cliente")
+                    ? () => abrirAnularFactura(f)
+                    : undefined
                 }
                 onAdjuntarComprobante={
                   puedeAdjuntarComprobante(f) ? () => setAdjuntarFactura(f) : undefined
@@ -1943,7 +1959,7 @@ export function FacturacionTenantPage({
                     : undefined
                 }
                 onVerNotaCredito={
-                  hasArca && f.arcaEstado === "anulado"
+                  f.arcaEstado === "anulado"
                     ? () => verNotaCredito(f)
                     : undefined
                 }
@@ -2030,7 +2046,9 @@ export function FacturacionTenantPage({
             hasArca ? () => abrirEmitirArca(viewingFactura) : undefined
           }
           onAnular={
-            hasArca ? () => abrirAnularFactura(viewingFactura) : undefined
+            hasArca || viewingFactura.tipo === "cliente"
+              ? () => abrirAnularFactura(viewingFactura)
+              : undefined
           }
           onVerComprobante={
             viewingFactura.comprobanteUrl
@@ -2106,6 +2124,7 @@ export function FacturacionTenantPage({
           viajes={viajes}
           tenantId={platform ? tid : undefined}
           clienteInicial={clienteById(anularFactura.clienteId)}
+          sinArca={!hasArca}
           onClose={() => setAnularFactura(null)}
           onAnulada={handleFacturaAnulada}
         />
