@@ -1,4 +1,4 @@
-﻿import { fechaDiaYmd, fmtDateUtc } from "@/lib/fmtDateUtc";
+import { fechaDiaYmd, fmtDateUtc } from "@/lib/fmtDateUtc";
 import { useAuth } from '@clerk/clerk-react';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -331,7 +331,9 @@ export function CuentaContraparteView({
   const [hastaFiltro, setHastaFiltro] = useState('');
   const [tipoFiltro, setTipoFiltro] = useState('');
   const [comprobanteFiltro, setComprobanteFiltro] = useState('');
+  const [comprobanteFiltroInput, setComprobanteFiltroInput] = useState('');
   const [viajeFiltro, setViajeFiltro] = useState('');
+  const [viajeFiltroInput, setViajeFiltroInput] = useState('');
   // Estado de imputación (Sin imputar / Imputado en parte / Imputado). Vacío = todos.
   const [imputacionFiltro, setImputacionFiltro] = useState<EstadoImputacionComprobanteCc | ''>('');
   // Filtro de la columna Moneda.
@@ -412,7 +414,9 @@ export function CuentaContraparteView({
     setHastaFiltro('');
     setTipoFiltro('');
     setComprobanteFiltro('');
+    setComprobanteFiltroInput('');
     setViajeFiltro('');
+    setViajeFiltroInput('');
   }
 
   /**
@@ -701,26 +705,53 @@ export function CuentaContraparteView({
     </select>
   );
 
-  const comprobanteFiltroInput = (
-    <input
-      type="text"
-      value={comprobanteFiltro}
-      onChange={(e) => setComprobanteFiltro(e.target.value)}
-      placeholder="Buscar…"
-      className={`${filtroInputClass} ${comprobanteFiltro.trim() ? 'text-vialto-fire' : 'text-vialto-charcoal'}`}
-      aria-label="Filtrar por comprobante"
-    />
+  function renderFiltroTexto(
+    valorInput: string,
+    setValorInput: (val: string) => void,
+    filtroAplicado: string,
+    aplicar: (val: string) => void,
+    ariaLabel: string,
+  ) {
+    return (
+      <div className="flex gap-1">
+        <input
+          type="text"
+          value={valorInput}
+          onChange={(e) => setValorInput(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') aplicar(valorInput.trim());
+          }}
+          placeholder="Buscar…"
+          className={`h-9 min-w-0 flex-1 border border-black/15 bg-white px-2 text-sm ${
+            filtroAplicado.trim() ? 'text-vialto-fire' : 'text-vialto-charcoal'
+          }`}
+          aria-label={ariaLabel}
+        />
+        <button
+          type="button"
+          onClick={() => aplicar(valorInput.trim())}
+          className="h-9 shrink-0 border border-black/15 bg-white px-2 text-xs uppercase tracking-wider text-vialto-charcoal hover:bg-vialto-mist"
+        >
+          OK
+        </button>
+      </div>
+    );
+  }
+
+  const comprobanteFiltroCampo = renderFiltroTexto(
+    comprobanteFiltroInput,
+    setComprobanteFiltroInput,
+    comprobanteFiltro,
+    setComprobanteFiltro,
+    'Filtrar por comprobante',
   );
 
-  const viajeFiltroInput = (
-    <input
-      type="text"
-      value={viajeFiltro}
-      onChange={(e) => setViajeFiltro(e.target.value)}
-      placeholder="Buscar…"
-      className={`${filtroInputClass} ${viajeFiltro.trim() ? 'text-vialto-fire' : 'text-vialto-charcoal'}`}
-      aria-label="Filtrar por viaje"
-    />
+  const viajeFiltroCampo = renderFiltroTexto(
+    viajeFiltroInput,
+    setViajeFiltroInput,
+    viajeFiltro,
+    setViajeFiltro,
+    'Filtrar por viaje',
   );
 
   // Orden lógico del circuito (no alfabético): sin imputar → en parte → imputado.
@@ -989,10 +1020,10 @@ export function CuentaContraparteView({
               {tipoFiltroInput}
             </ListadoFiltroCampo>
             <ListadoFiltroCampo label="Comprobante" active={!!comprobanteFiltro.trim()}>
-              {comprobanteFiltroInput}
+              {comprobanteFiltroCampo}
             </ListadoFiltroCampo>
             <ListadoFiltroCampo label="Viaje" active={!!viajeFiltro.trim()}>
-              {viajeFiltroInput}
+              {viajeFiltroCampo}
             </ListadoFiltroCampo>
             <ListadoFiltroCampo label="Imputación" active={!!imputacionFiltro}>
               {imputacionFiltroInput}
@@ -1040,9 +1071,12 @@ export function CuentaContraparteView({
                 title="Comprobante"
                 filterActive={!!comprobanteFiltro.trim()}
                 filterSignature={comprobanteFiltro}
-                onClear={() => setComprobanteFiltro('')}
+                onClear={() => {
+                  setComprobanteFiltroInput('');
+                  setComprobanteFiltro('');
+                }}
               >
-                {comprobanteFiltroInput}
+                {comprobanteFiltroCampo}
               </ViajesListadoHeaderFiltro>
             </th>
             <th scope="col" rowSpan={filasHead} className={`${listadoTablaThClass} align-top`}>
@@ -1050,9 +1084,12 @@ export function CuentaContraparteView({
                 title="Viaje"
                 filterActive={!!viajeFiltro.trim()}
                 filterSignature={viajeFiltro}
-                onClear={() => setViajeFiltro('')}
+                onClear={() => {
+                  setViajeFiltroInput('');
+                  setViajeFiltro('');
+                }}
               >
-                {viajeFiltroInput}
+                {viajeFiltroCampo}
               </ViajesListadoHeaderFiltro>
             </th>
             <th scope="col" rowSpan={filasHead} className={`${listadoTablaThClass} align-top`}>
