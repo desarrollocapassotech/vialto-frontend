@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/Button";
+import { AyudaIcono } from "@/components/ui/AyudaIcono";
 import { useTransportistaLabels } from "@/hooks/useTransportistaLabels";
 import { labelTransporteViaje, transportistaEnFrase } from "@/lib/transportistaLabel";
 import { ErrorPieModal } from "@/components/shared/ErrorPieModal";
@@ -353,7 +354,10 @@ export function ViajeCreateStep2Operacion({
                   </div>
                   {ivaTransportistaVisible && (
                     <div className="flex min-w-0 flex-col gap-1">
-                      <span className={fieldLabelClass}>% de IVA</span>
+                      <span className={`${fieldLabelClass} flex items-center gap-1`}>
+                        % de IVA
+                        <AyudaIcono texto="Dejalo en 0 si el transportista no suma IVA al cobrar." />
+                      </span>
                       <input
                         type="text"
                         inputMode="decimal"
@@ -363,9 +367,6 @@ export function ViajeCreateStep2Operacion({
                         placeholder="0"
                         className={`${inputClass} text-right tabular-nums`}
                       />
-                      <p className="text-xs text-vialto-steel">
-                        Dejalo en 0 si el transportista no suma IVA al cobrar.
-                      </p>
                     </div>
                   )}
                 </div>
@@ -448,7 +449,10 @@ export function ViajeCreateStep2Operacion({
                   </div>
                   {ivaTransportistaVisible && (
                     <div className="flex min-w-0 flex-col gap-1">
-                      <span className={fieldLabelClass}>% de IVA</span>
+                      <span className={`${fieldLabelClass} flex items-center gap-1`}>
+                        % de IVA
+                        <AyudaIcono texto="Dejalo en 0 si el transportista no suma IVA al cobrar." />
+                      </span>
                       <input
                         type="text"
                         inputMode="decimal"
@@ -458,9 +462,6 @@ export function ViajeCreateStep2Operacion({
                         placeholder="0"
                         className={`${inputClass} text-right tabular-nums`}
                       />
-                      <p className="text-xs text-vialto-steel">
-                        Dejalo en 0 si el transportista no suma IVA al cobrar.
-                      </p>
                     </div>
                   )}
                 </div>

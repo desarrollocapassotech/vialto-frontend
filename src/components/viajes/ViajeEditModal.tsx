@@ -1,4 +1,5 @@
 import { DireccionesSugeridasProvider } from "@/hooks/useDireccionesSugeridas";
+import { AyudaIcono } from "@/components/ui/AyudaIcono";
 import { useTransportistaLabels } from "@/hooks/useTransportistaLabels";
 import { labelTransporteViaje, transportistaEnFrase } from "@/lib/transportistaLabel";
 import { resolverPaisFijoViaje } from "@/lib/paisFijoViaje";
@@ -762,10 +763,10 @@ export function ViajeEditModal({
                 </strong>
                 <p className="text-xs leading-relaxed">
                   {datosClienteBloqueados && datosTransporteBloqueados
-                    ? "Este viaje tiene comprobantes emitidos (factura y liquidación). Los campos de cliente, transportista y montos están bloqueados para evitar discrepancias. Si necesitás modificarlos, primero deberás anular los comprobantes."
+                    ? "Ya tiene factura y liquidación: cliente, transportista y montos no se pueden cambiar. Para cambiarlos, anulá los comprobantes."
                     : datosClienteBloqueados
-                      ? "Este viaje tiene una factura emitida. Los datos del cliente y los montos a cobrar están bloqueados para que no queden distintos de la factura; para modificarlos, primero anulá la factura. Los datos del transportista (cantidad, precio y pagos) se pueden seguir editando hasta liquidarlo."
-                      : "Este viaje tiene una liquidación emitida. Los datos del transportista y los montos a pagar están bloqueados para que no queden distintos de la liquidación; para modificarlos, primero anulá la liquidación. Los datos del cliente y el monto a facturar se pueden seguir editando hasta facturarlo."}
+                      ? "Ya está facturado: el cliente y lo que se cobra no se pueden cambiar. Para cambiarlos, anulá la factura. Lo del transportista sí se puede editar."
+                      : "Ya está liquidado: el transportista y lo que se le paga no se pueden cambiar. Para cambiarlos, anulá la liquidación. Lo del cliente sí se puede editar."}
                 </p>
               </div>
             )}
@@ -1466,7 +1467,10 @@ export function ViajeEditModal({
                           </div>
                           {ivaTransportistaVisible && (
                             <div className="flex min-w-0 flex-col gap-1">
-                              <span className={labelClass}>% de IVA</span>
+                              <span className={`${labelClass} flex items-center gap-1`}>
+                                % de IVA
+                                <AyudaIcono texto="Dejalo en 0 si el transportista no suma IVA al cobrar." />
+                              </span>
                               <input
                                 type="text"
                                 inputMode="decimal"
@@ -1487,10 +1491,6 @@ export function ViajeEditModal({
                                 placeholder="0"
                                 className={`${inputClass} text-right tabular-nums`}
                               />
-                              <p className="text-xs text-vialto-steel">
-                                Dejalo en 0 si el transportista no suma IVA al
-                                cobrar.
-                              </p>
                             </div>
                           )}
                           <div className="flex min-w-0 flex-col gap-1">
@@ -1593,7 +1593,10 @@ export function ViajeEditModal({
                           </div>
                           {ivaTransportistaVisible && (
                             <div className="flex min-w-0 flex-col gap-1">
-                              <span className={labelClass}>% de IVA</span>
+                              <span className={`${labelClass} flex items-center gap-1`}>
+                                % de IVA
+                                <AyudaIcono texto="Dejalo en 0 si el transportista no suma IVA al cobrar." />
+                              </span>
                               <input
                                 type="text"
                                 inputMode="decimal"
@@ -1614,10 +1617,6 @@ export function ViajeEditModal({
                                 placeholder="0"
                                 className={`${inputClass} text-right tabular-nums`}
                               />
-                              <p className="text-xs text-vialto-steel">
-                                Dejalo en 0 si el transportista no suma IVA al
-                                cobrar.
-                              </p>
                             </div>
                           )}
                         </div>
@@ -1819,7 +1818,7 @@ export function ViajeEditModal({
 
               {isVisible("edicion_viaje", "detalleCarga") && (
                 <div className="flex flex-col gap-1 md:col-span-2 lg:col-span-3">
-                  <span className={labelClass}>Detalle adicional</span>
+                  <span className={labelClass}>Detalle de la mercadería</span>
                   <textarea
                     value={draft.detalleCarga}
                     onChange={(e) =>
@@ -1827,7 +1826,7 @@ export function ViajeEditModal({
                         p ? { ...p, detalleCarga: e.target.value } : p,
                       )
                     }
-                    placeholder="Notas extra: bultos, temperatura, precinto, etc."
+                    placeholder="Ej.: 20 pallets, refrigerado, precinto 1234"
                     className="min-h-24 border border-black/15 bg-white px-2 py-2 text-sm"
                   />
                 </div>
@@ -1843,7 +1842,7 @@ export function ViajeEditModal({
                         p ? { ...p, observaciones: e.target.value } : p,
                       )
                     }
-                    placeholder="Notas adicionales"
+                    placeholder="Cualquier otra nota del viaje"
                     className="min-h-24 border border-black/15 bg-white px-2 py-2 text-sm"
                   />
                 </div>

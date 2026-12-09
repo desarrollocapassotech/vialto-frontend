@@ -523,11 +523,11 @@ export function ViajeInlineEditForm({
 
           {isVisible("edicion_viaje", "detalleCarga") && (
             <div className="flex flex-col gap-1 md:col-span-2 lg:col-span-3">
-              <span className={LABEL}>Detalle adicional</span>
+              <span className={LABEL}>Detalle de la mercadería</span>
               <textarea
                 value={draft.detalleCarga}
                 onChange={(e) => set({ detalleCarga: e.target.value })}
-                placeholder="Notas extra: bultos, temperatura, precinto, etc."
+                placeholder="Ej.: 20 pallets, refrigerado, precinto 1234"
                 className="min-h-20 border border-black/15 bg-white px-2 py-2 text-sm"
               />
             </div>
@@ -540,7 +540,7 @@ export function ViajeInlineEditForm({
               <textarea
                 value={draft.observaciones}
                 onChange={(e) => set({ observaciones: e.target.value })}
-                placeholder="Notas adicionales"
+                placeholder="Cualquier otra nota del viaje"
                 className="min-h-20 border border-black/15 bg-white px-2 py-2 text-sm"
               />
             </div>
