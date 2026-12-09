@@ -1,4 +1,5 @@
-﻿import { CargandoVialto } from "@/components/shared/CargandoVialto";
+import { pageTitleClass } from "@/lib/listadoTabla";
+import { CargandoVialto } from "@/components/shared/CargandoVialto";
 import { useAuth, useUser } from '@clerk/clerk-react';
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
@@ -102,7 +103,7 @@ export function MovimientoStockDetallePage() {
   return (
     <div className="max-w-xl space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-vialto-charcoal">Movimiento de stock</h1>
+        <h1 className={pageTitleClass}>Movimiento de stock</h1>
         <p className="mt-1">
           <span className={movimientoStockTipoBadgeClass(row.tipo)}>
             {movimientoStockTipoLabel(row.tipo)}

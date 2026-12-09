@@ -29,6 +29,7 @@ import { usePuedeOperar } from "@/hooks/usePermisosRol";
 import { AnularFacturaModal } from "@/components/facturacion/AnularFacturaModal";
 import { EmitirFacturaModal } from "@/components/facturacion/EmitirFacturaModal";
 import { FacturaViewModal } from "@/components/facturacion/FacturaViewModal";
+import { BuscadorListado } from "@/components/listado/BuscadorListado";
 import { LimpiarFiltrosButton } from "@/components/listado/LimpiarFiltrosButton";
 import { FiltrosRapidos } from "@/components/listado/FiltrosRapidos";
 import { ArcaEmisionIndicadores } from "@/components/liquidaciones/ArcaEmisionIndicadores";
@@ -49,7 +50,7 @@ import { esImagenAdjunto } from "@/lib/abrirAdjunto";
 import { useAbrirAdjunto } from "@/hooks/useAbrirAdjunto";
 import { useMaestroData } from "@/hooks/useMaestroData";
 import { useTenantsList } from "@/hooks/useTenantsList";
-import { canAccessEmisionFacturasArca } from "@/lib/tenantModules";
+import { canAccessEmisionFacturasArca, seguimientoCobroFacturas } from "@/lib/tenantModules";
 import {
   MSG_ARCA_NO_FACTURA_USD,
   arcaBloqueaFacturarUsd,
@@ -120,9 +121,9 @@ const ESTADO_BADGE: Record<string, string> = {
   anulado: "bg-gray-100 text-gray-500 border-gray-300/80 line-through",
 };
 
-/** Badge adicional de cobro — se muestra junto al de ciclo de vida, nunca lo reemplaza. */
-const COBRADO_BADGE_CLASS =
-  "bg-emerald-200 text-emerald-950 border-emerald-600/90";
+/** Estado de cobro de una factura emitida (reemplaza a FACTURADO en el badge). */
+const POR_COBRAR_BADGE_CLASS = "bg-zinc-100 text-zinc-800 border-zinc-300/90";
+const COBRADO_BADGE_CLASS = "bg-emerald-600 text-white border-emerald-700";
 const VENCIDA_BADGE_CLASS =
   "bg-orange-100 text-orange-950 border-orange-400/80";
 
@@ -197,6 +198,10 @@ export function FacturacionTenantPage({
   /** `Tenant.marcarCobradaHabilitada` (default false), switch de superadmin. */
   const marcarCobradaHabilitada =
     (platform ? platformTenant : maestro.tenant)?.marcarCobradaHabilitada === true;
+  /** Hay forma de registrar el cobro (CC o "Marcar como cobrada"): sin eso no se muestran cobro ni vencida. */
+  const conSeguimientoCobro =
+    marcarCobradaHabilitada ||
+    seguimientoCobroFacturas({ modules: tenantModules });
   const [clientesPlatform, setClientesPlatform] = useState<Cliente[]>([]);
   const clientes = platform ? clientesPlatform : maestro.clientes;
 
@@ -314,6 +319,8 @@ export function FacturacionTenantPage({
 
   const [numFiltro, setNumFiltro] = useState("");
   const [numFiltroInput, setNumFiltroInput] = useState("");
+  /** Buscador general de arriba de la grilla (número, cliente o viaje). */
+  const [busqueda, setBusqueda] = useState("");
   const [clienteIdFiltro, setClienteIdFiltro] = useState("");
   // Un link puede llegar con filtros (ej. desde una tarjeta del dashboard):
   // ?estado=facturado|vencida|cobrado|anulado|borrador, ?cobro=sin_cobrar|vencida y
@@ -443,6 +450,7 @@ export function FacturacionTenantPage({
 
   const activeFilterCount = useMemo(() => {
     let n = 0;
+    if (busqueda.trim()) n += 1;
     if (numFiltro.trim()) n += 1;
     if (clienteIdFiltro) n += 1;
     if (emisionDesdeFiltro || emisionHastaFiltro) n += 1;
@@ -451,6 +459,7 @@ export function FacturacionTenantPage({
     if (cobroFiltro) n += 1;
     return n;
   }, [
+    busqueda,
     numFiltro,
     clienteIdFiltro,
     emisionDesdeFiltro,
@@ -465,7 +474,15 @@ export function FacturacionTenantPage({
 
   const facturasFiltradas = useMemo(() => {
     if (!platform || !facturas) return null;
+    // Buscador (superadmin, en el navegador): cada palabra en el número o el cliente.
+    const palabrasBusqueda = busqueda.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const filtradas = facturas.filter((f) => {
+      if (palabrasBusqueda.length > 0) {
+        const textoFila = `${f.numero ?? ""} ${
+          clientes.find((c) => c.id === f.clienteId)?.nombre ?? ""
+        }`.toLowerCase();
+        if (!palabrasBusqueda.every((p) => textoFila.includes(p))) return false;
+      }
       if (
         numFiltro.trim() &&
         !(f.numero ?? "").toLowerCase().includes(numFiltro.trim().toLowerCase())
@@ -512,6 +529,7 @@ export function FacturacionTenantPage({
     orden,
     clientes,
     hasArca,
+    busqueda,
     numFiltro,
     clienteIdFiltro,
     emisionDesdeFiltro,
@@ -613,6 +631,7 @@ export function FacturacionTenantPage({
       const params = new URLSearchParams();
       params.set("page", String(pageApi));
       params.set("pageSize", String(pageSizeApi));
+      if (busqueda.trim()) params.set("q", busqueda.trim());
       if (numFiltro.trim()) params.set("numero", numFiltro.trim());
       if (clienteIdFiltro) params.set("clienteId", clienteIdFiltro);
       if (emisionDesdeFiltro) params.set("emisionDesde", emisionDesdeFiltro);
@@ -631,6 +650,7 @@ export function FacturacionTenantPage({
     },
     [
       orden,
+      busqueda,
       numFiltro,
       clienteIdFiltro,
       emisionDesdeFiltro,
@@ -1105,29 +1125,34 @@ export function FacturacionTenantPage({
     setMarcarCobradaConfirm(f);
   }
 
-  /** Badge de ciclo de vida (estático) + badge de cobro, uno nunca reemplaza al otro. */
+  /**
+   * Un solo badge de estado (dic 2026): lo que hay que resolver (borrador, esperando AFIP,
+   * error, anulada) y, si la factura está emitida, su cobro: POR COBRAR · VENCIDA · COBRADA.
+   * Sin forma de registrar el cobro (`conSeguimientoCobro`), la emitida dice EMITIDA.
+   * El ambiente de pruebas sigue como ícono al lado.
+   */
   function renderEstadoBadges(f: Factura) {
     const badgeBase =
       "border rounded px-2 py-0.5 text-xs font-medium whitespace-nowrap";
-    // Una sola línea: ciclo de vida + (COBRADO | VENCIDA) como badges aditivos.
-    // Excepción: ANULADO es estado final — no se muestra COBRADO/VENCIDA al lado
-    // (una factura anulada ya no tiene validez). "Marcar como cobrada" vive en la
-    // columna de acciones; el ambiente de pruebas va como ícono con tooltip.
-    const anulada = f.estado === "anulado";
+    let label = ESTADO_LABEL[f.estado] ?? f.estado;
+    let clase = ESTADO_BADGE[f.estado] ?? "";
+    if (f.estado === "facturado") {
+      if (!conSeguimientoCobro) {
+        label = "EMITIDA";
+      } else if (f.cobrado) {
+        label = "COBRADA";
+        clase = COBRADO_BADGE_CLASS;
+      } else if (f.vencida && puedeMarcarCobrada(f)) {
+        label = "VENCIDA";
+        clase = VENCIDA_BADGE_CLASS;
+      } else {
+        label = "POR COBRAR";
+        clase = POR_COBRAR_BADGE_CLASS;
+      }
+    }
     return (
       <span className="inline-flex flex-nowrap items-center gap-1">
-        <span className={[badgeBase, ESTADO_BADGE[f.estado] ?? ""].join(" ")}>
-          {ESTADO_LABEL[f.estado] ?? f.estado}
-        </span>
-        {anulada ? null : f.cobrado ? (
-          <span className={[badgeBase, COBRADO_BADGE_CLASS].join(" ")}>
-            COBRADO
-          </span>
-        ) : f.vencida && puedeMarcarCobrada(f) ? (
-          <span className={[badgeBase, VENCIDA_BADGE_CLASS].join(" ")}>
-            VENCIDA
-          </span>
-        ) : null}
+        <span className={[badgeBase, clase].join(" ")}>{label}</span>
         {f.ambiente === "homologacion" && (
           <span
             title="Emitida en ambiente de pruebas (homologación)"
@@ -1274,6 +1299,7 @@ export function FacturacionTenantPage({
   }
 
   function limpiarFiltros() {
+    setBusqueda("");
     setNumFiltro("");
     setNumFiltroInput("");
     setClienteIdFiltro("");
@@ -1377,9 +1403,9 @@ export function FacturacionTenantPage({
   const estadoFiltroOptions = (
     <>
       <option value="">Todas</option>
-      <option value="facturado">FACTURADO</option>
-      <option value="vencida">VENCIDA</option>
-      {marcarCobradaHabilitada && <option value="cobrado">COBRADA</option>}
+      <option value="facturado">{conSeguimientoCobro ? "FACTURADA" : "EMITIDA"}</option>
+      {conSeguimientoCobro && <option value="vencida">VENCIDA</option>}
+      {conSeguimientoCobro && <option value="cobrado">COBRADA</option>}
       <option value="anulado">ANULADA</option>
       {hasArca && <option value="borrador">BORRADOR</option>}
     </>
@@ -1508,8 +1534,8 @@ export function FacturacionTenantPage({
         )}
         <FiltrosRapidos
           opciones={[
-            // Sin "Marcar como cobrada" habilitado, "Sin cobrar" no aporta.
-            ...(marcarCobradaHabilitada
+            // Sin forma de registrar el cobro (CC o "Marcar como cobrada") no hay cobro ni vencidas.
+            ...(conSeguimientoCobro
               ? [
                   {
                     id: "sin_cobrar" as const,
@@ -1517,9 +1543,9 @@ export function FacturacionTenantPage({
                     icon: Wallet,
                     count: resumenCobro?.sinCobrar,
                   },
+                  { id: "vencida" as const, label: "Vencidas", icon: CalendarX, count: resumenCobro?.vencidas },
                 ]
               : []),
-            { id: "vencida" as const, label: "Vencidas", icon: CalendarX, count: resumenCobro?.vencidas },
           ]}
           value={cobroFiltro}
           onChange={(v) => {
@@ -1529,6 +1555,16 @@ export function FacturacionTenantPage({
           }}
           ariaLabel="Filtros rápidos de facturas"
           cargando={resumenCobro == null && !resumenCobroFallo}
+        />
+        <BuscadorListado
+          valor={busqueda}
+          onBuscar={(t) => {
+            if (!platform) setListadoRefetching(true);
+            setPage(1);
+            setBusqueda(t);
+          }}
+          placeholder="Buscar n° de factura, cliente o viaje…"
+          className="w-full sm:w-72"
         />
         {anyFiltroActivo && (
           <LimpiarFiltrosButton onClick={limpiarFiltros} soloDesktop />

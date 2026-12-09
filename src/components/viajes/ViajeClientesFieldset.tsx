@@ -299,226 +299,225 @@ export function ViajeClientesFieldset({
                 Origen | Destino y la cantidad/tarifa a todo el ancho (con `order`, así en
                 contenedores angostos —modal de edición— sigue el orden de siempre). */}
             <div className="@container">
-            <div className="grid grid-cols-1 items-start gap-3 @3xl:grid-cols-2 @3xl:gap-x-5">
-              <div className="flex min-w-0 flex-col gap-1 @3xl:order-1">
-                <span className={fieldLabelClass}>
-                  Cliente <span className="text-red-500">*</span>
-                </span>
-                <ClienteSearchSelect
-                  clientes={clientes}
-                  value={row.clienteId}
-                  onChange={(id) => update(i, { clienteId: id })}
-                  inputClassName={conBordeError(inputClass, falta('cliente'))}
-                  disabled={bloqueado}
-                  aria-label={`${labelPrefix} ${i + 1}`}
-                  onNuevo={onNuevoCliente ? () => onNuevoCliente(i) : undefined}
-                />
-                <FaltaCampo show={falta('cliente')} />
-              </div>
-              <div className="flex min-w-0 flex-col gap-1 @3xl:order-3">
-                <div className="flex items-center gap-2">
+              <div className="grid grid-cols-1 items-start gap-3 @3xl:grid-cols-2 @3xl:gap-x-5">
+                <div className="flex min-w-0 flex-col gap-1 @3xl:order-1">
                   <span className={fieldLabelClass}>
-                    Origen {principal && <span className="text-red-500">*</span>}
+                    Cliente <span className="text-red-500">*</span>
                   </span>
-                  {sugerenciaOrigen && !row.origen.trim() && (
-                    <button
-                      type="button"
-                      onClick={() => update(i, { paisOrigen: sugerenciaOrigen.pais, origen: sugerenciaOrigen.etiqueta })}
-                      className={autocompletarBtnClass}
-                      title={`Autocompletar con ${sugerenciaOrigen.etiqueta}`}
-                    >
-                      ↺ Autocompletar con {sugerenciaOrigen.etiqueta}
-                    </button>
-                  )}
-                </div>
-                <div className="flex flex-wrap items-start gap-2">
-                  {!paisFijo && (
-                    <PaisSearchSelect
-                      paises={paises}
-                      loading={paisesLoading}
-                      value={row.paisOrigen}
-                      onChange={(p) => update(i, { paisOrigen: p, origen: '' })}
-                      aria-label={`País de origen del cliente ${i + 1}`}
-                      className="w-full sm:w-40"
-                      inputClassName={inputClass}
-                      disabled={bloqueado}
-                      onNuevo={() => onNuevoPaisOrigen(i)}
-                    />
-                  )}
-                  <div className="min-w-[200px] flex-1">
-                    <CiudadCombobox
-                      campo="origen"
-                      pais={paisFijo ? (paisFijo.codigo || paisFijo.id) : row.paisOrigen}
-                      paisNombre={
-                        paisFijo
-                          ? paisFijo.nombre
-                          : paises.find((p) => (p.codigo || p.id) === row.paisOrigen)?.nombre
-                      }
-                      value={row.origen}
-                      onChange={(next) => update(i, { origen: next })}
-                      inputClassName={inputClass}
-                      error={falta('origen')}
-                      disableBrowserAutocomplete
-                      sugerencias={sugerenciasCiudad}
-                    />
-                  </div>
-                </div>
-                <FaltaCampo show={falta('origen')} />
-              </div>
-              <div className="flex min-w-0 flex-col gap-1 @3xl:order-4">
-                <ViajeDestinosLista
-                  groupId={`viaje-cliente-${i}`}
-                  rows={row.destinosRows}
-                  onChange={(destinosRows) => update(i, { destinosRows })}
-                  inputClassName={inputClass}
-                  disableBrowserAutocomplete
-                  paises={paises}
-                  paisesLoading={paisesLoading}
-                  onNuevoPais={(destinoIndex) => onNuevoPaisDestino(i, destinoIndex)}
-                  paisFijo={paisFijo}
-                  sugerenciaPrimerDestino={sugerenciaDestino}
-                  sugerenciasCiudad={sugerenciasCiudad}
-                  errorPrimerDestino={falta('destino')}
-                  requerido={principal}
-                />
-              </div>
-              {mostrarProductos && (
-                <div className="flex min-w-0 flex-col gap-1 @3xl:order-2">
-                  <span className={fieldLabelClass}>Carga</span>
-                  <ViajeProductosLista
-                    groupId={`viaje-cliente-${i}`}
-                    value={row.productoItems}
-                    onChange={(productoItems) => {
-                      const patch: Partial<ViajeClienteDraft> = { productoItems };
-                      if (autocompletarToneladas) {
-                        patch.cantidadStr = resolverCantidadConPesos(
-                          row.cantidadStr,
-                          Boolean(row.cantidadManual),
-                          productoItems,
-                          row.productoItems,
-                        );
-                      }
-                      update(i, patch);
-                    }}
-                    opciones={opcionesProducto}
-                    triggerClassName={inputClass}
-                    inputClassName={inputClass}
+                  <ClienteSearchSelect
+                    clientes={clientes}
+                    value={row.clienteId}
+                    onChange={(id) => update(i, { clienteId: id })}
+                    inputClassName={conBordeError(inputClass, falta('cliente'))}
                     disabled={bloqueado}
-                    getToken={getToken}
-                    onProductoCreado={onProductoCreado}
-                    error={falta('carga')}
-                    mostrarUnidad={mostrarUnidad}
-                    mostrarPeso={mostrarPeso}
-                    tenantId={tenantId}
+                    aria-label={`${labelPrefix} ${i + 1}`}
+                    onNuevo={onNuevoCliente ? () => onNuevoCliente(i) : undefined}
+                  />
+                  <FaltaCampo show={falta('cliente')} />
+                </div>
+                <div className="flex min-w-0 flex-col gap-1 @3xl:order-3">
+                  <div className="flex items-center gap-2">
+                    <span className={fieldLabelClass}>
+                      Origen {principal && <span className="text-red-500">*</span>}
+                    </span>
+                    {sugerenciaOrigen && !row.origen.trim() && (
+                      <button
+                        type="button"
+                        onClick={() => update(i, { paisOrigen: sugerenciaOrigen.pais, origen: sugerenciaOrigen.etiqueta })}
+                        className={autocompletarBtnClass}
+                        title={`Autocompletar con ${sugerenciaOrigen.etiqueta}`}
+                      >
+                        ↺ Autocompletar con {sugerenciaOrigen.etiqueta}
+                      </button>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap items-start gap-2">
+                    {!paisFijo && (
+                      <PaisSearchSelect
+                        paises={paises}
+                        loading={paisesLoading}
+                        value={row.paisOrigen}
+                        onChange={(p) => update(i, { paisOrigen: p, origen: '' })}
+                        aria-label={`País de origen del cliente ${i + 1}`}
+                        className="w-full sm:w-40"
+                        inputClassName={inputClass}
+                        disabled={bloqueado}
+                        onNuevo={() => onNuevoPaisOrigen(i)}
+                      />
+                    )}
+                    <div className="min-w-[200px] flex-1">
+                      <CiudadCombobox
+                        campo="origen"
+                        pais={paisFijo ? (paisFijo.codigo || paisFijo.id) : row.paisOrigen}
+                        paisNombre={
+                          paisFijo
+                            ? paisFijo.nombre
+                            : paises.find((p) => (p.codigo || p.id) === row.paisOrigen)?.nombre
+                        }
+                        value={row.origen}
+                        onChange={(next) => update(i, { origen: next })}
+                        inputClassName={inputClass}
+                        error={falta('origen')}
+                        disableBrowserAutocomplete
+                        sugerencias={sugerenciasCiudad}
+                      />
+                    </div>
+                  </div>
+                  <FaltaCampo show={falta('origen')} />
+                </div>
+                <div className="flex min-w-0 flex-col gap-1 @3xl:order-4">
+                  <ViajeDestinosLista
+                    groupId={`viaje-cliente-${i}`}
+                    rows={row.destinosRows}
+                    onChange={(destinosRows) => update(i, { destinosRows })}
+                    inputClassName={inputClass}
+                    disableBrowserAutocomplete
+                    paises={paises}
+                    paisesLoading={paisesLoading}
+                    onNuevoPais={(destinoIndex) => onNuevoPaisDestino(i, destinoIndex)}
+                    paisFijo={paisFijo}
+                    sugerenciaPrimerDestino={sugerenciaDestino}
+                    sugerenciasCiudad={sugerenciasCiudad}
+                    errorPrimerDestino={falta('destino')}
+                    requerido={principal}
                   />
                 </div>
-              )}
-              {desgloseActivo ? (
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-[6rem_minmax(0,3fr)_minmax(0,2fr)] @3xl:order-5 @3xl:col-span-2">
-                  <div className="flex flex-col gap-1">
-                    <span className={fieldLabelClass}>
-                      {labelCantidad}
-                    </span>
-                    <input
-                      type="text"
-                      inputMode="decimal"
-                      value={row.cantidadStr}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        update(i, {
-                          cantidadStr: val,
-                          cantidadManual: val.trim() !== '',
-                        });
+                {mostrarProductos && (
+                  <div className="flex min-w-0 flex-col gap-1 @3xl:order-2">
+                    <ViajeProductosLista
+                      labelCarga="Carga"
+                      labelClassName={fieldLabelClass}
+                      groupId={`viaje-cliente-${i}`}
+                      value={row.productoItems}
+                      onChange={(productoItems) => {
+                        const patch: Partial<ViajeClienteDraft> = { productoItems };
+                        if (autocompletarToneladas) {
+                          patch.cantidadStr = resolverCantidadConPesos(
+                            row.cantidadStr,
+                            Boolean(row.cantidadManual),
+                            productoItems,
+                            row.productoItems,
+                          );
+                        }
+                        update(i, patch);
                       }}
+                      opciones={opcionesProducto}
+                      triggerClassName={inputClass}
+                      inputClassName={inputClass}
                       disabled={bloqueado}
-                      placeholder="0"
-                      className={`${conBordeError(inputClass, falta('cantidad'))} text-right tabular-nums`}
-                      aria-label={`${labelCantidad} del cliente ${i + 1}`}
+                      getToken={getToken}
+                      onProductoCreado={onProductoCreado}
+                      error={falta('carga')}
+                      mostrarUnidad={mostrarUnidad}
+                      mostrarPeso={mostrarPeso}
+                      tenantId={tenantId}
                     />
-                    <FaltaCampo show={falta('cantidad')} />
                   </div>
-                  <div className="flex flex-col gap-1">
+                )}
+                {desgloseActivo ? (
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-[6rem_minmax(0,3fr)_minmax(0,2fr)] @3xl:order-5 @3xl:col-span-2">
+                    <div className="flex flex-col gap-1">
+                      <span className={fieldLabelClass}>
+                        {labelCantidad}
+                      </span>
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        value={row.cantidadStr}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          update(i, {
+                            cantidadStr: val,
+                            cantidadManual: val.trim() !== '',
+                          });
+                        }}
+                        disabled={bloqueado}
+                        placeholder="0"
+                        className={`${conBordeError(inputClass, falta('cantidad'))} text-right tabular-nums`}
+                        aria-label={`${labelCantidad} del cliente ${i + 1}`}
+                      />
+                      <FaltaCampo show={falta('cantidad')} />
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <span className={fieldLabelClass}>
+                        Tarifa
+                      </span>
+                      <div className="flex min-w-0 gap-2">
+                        <input
+                          type="text"
+                          inputMode="decimal"
+                          value={row.precioUnitarioStr}
+                          onChange={(e) =>
+                            update(i, { precioUnitarioStr: maskCurrencyForMoneda(e.target.value, row.moneda) })
+                          }
+                          disabled={bloqueado}
+                          placeholder="0.00"
+                          className={`${conBordeError(inputClass, falta('tarifa'))} min-w-0 flex-1 text-right tabular-nums`}
+                          aria-label={`Tarifa del cliente ${i + 1}`}
+                        />
+                        <MonedaSelect
+                          value={row.moneda}
+                          onChange={(m) => update(i, { moneda: m })}
+                          disabled={bloqueado}
+                          aria-label={`Moneda del cliente ${i + 1}`}
+                        />
+                      </div>
+                      <FaltaCampo show={falta('tarifa')} />
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <span className={`${fieldLabelClass} text-right`}>Total</span>
+                      {/* Calculado: se muestra como número, no como input deshabilitado. */}
+                      <div className="flex h-9 items-center text-right text-base font-semibold tabular-nums text-vialto-charcoal">
+                        <span className="w-full truncate">
+                          {row.cantidadStr.trim() && row.precioUnitarioStr.trim() ? (
+                            `$ ${(
+                              (Number(row.cantidadStr.replace(",", ".")) || 0) *
+                              (parseCurrencyForMoneda(row.precioUnitarioStr, row.moneda) || 0)
+                            ).toLocaleString("es-AR", {
+                              minimumFractionDigits: 2,
+                              maximumFractionDigits: 2,
+                            })}`
+                          ) : (
+                            <span className="text-vialto-steel/50">$ 0,00</span>
+                          )}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex min-w-0 flex-col gap-1 @3xl:order-5">
                     <span className={fieldLabelClass}>
-                      Tarifa
+                      Monto
                     </span>
                     <div className="flex min-w-0 gap-2">
                       <input
                         type="text"
                         inputMode="decimal"
-                        value={row.precioUnitarioStr}
+                        value={row.montoStr}
                         onChange={(e) =>
-                          update(i, { precioUnitarioStr: maskCurrencyForMoneda(e.target.value, row.moneda) })
+                          update(i, { montoStr: maskCurrencyForMoneda(e.target.value, row.moneda) })
                         }
                         disabled={bloqueado}
                         placeholder="0.00"
-                        className={`${conBordeError(inputClass, falta('tarifa'))} min-w-0 flex-1 text-right tabular-nums`}
-                        aria-label={`Tarifa del cliente ${i + 1}`}
+                        className={`${conBordeError(inputClass, falta('monto'))} min-w-0 flex-1 text-right tabular-nums`}
+                        aria-label={`Monto del cliente ${i + 1}`}
                       />
                       <MonedaSelect
                         value={row.moneda}
-                        onChange={(m) => update(i, { moneda: m })}
+                        onChange={(m) =>
+                          update(i, {
+                            moneda: m,
+                            montoStr: preserveAmountOnMonedaChange(row.montoStr, row.moneda, m),
+                          })
+                        }
                         disabled={bloqueado}
                         aria-label={`Moneda del cliente ${i + 1}`}
                       />
                     </div>
-                    <FaltaCampo show={falta('tarifa')} />
+                    <FaltaCampo show={falta('monto')} />
                   </div>
-                  <div className="flex flex-col gap-1">
-                    <span className={`${fieldLabelClass} text-right`}>Total</span>
-                    {/* Calculado: se muestra como número, no como input deshabilitado. */}
-                    <div className="flex h-9 items-center text-right text-base font-semibold tabular-nums text-vialto-charcoal">
-                      <span className="w-full truncate">
-                        {row.cantidadStr.trim() && row.precioUnitarioStr.trim() ? (
-                          `$ ${(
-                            (Number(row.cantidadStr.replace(",", ".")) || 0) *
-                            (parseCurrencyForMoneda(row.precioUnitarioStr, row.moneda) || 0)
-                          ).toLocaleString("es-AR", {
-                            minimumFractionDigits: 2,
-                            maximumFractionDigits: 2,
-                          })}`
-                        ) : (
-                          <span className="text-xs font-normal text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
-                            Pendiente
-                          </span>
-                        )}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <div className="flex min-w-0 flex-col gap-1 @3xl:order-5">
-                  <span className={fieldLabelClass}>
-                    Monto
-                  </span>
-                  <div className="flex min-w-0 gap-2">
-                    <input
-                      type="text"
-                      inputMode="decimal"
-                      value={row.montoStr}
-                      onChange={(e) =>
-                        update(i, { montoStr: maskCurrencyForMoneda(e.target.value, row.moneda) })
-                      }
-                      disabled={bloqueado}
-                      placeholder="0.00"
-                      className={`${conBordeError(inputClass, falta('monto'))} min-w-0 flex-1 text-right tabular-nums`}
-                      aria-label={`Monto del cliente ${i + 1}`}
-                    />
-                    <MonedaSelect
-                      value={row.moneda}
-                      onChange={(m) =>
-                        update(i, {
-                          moneda: m,
-                          montoStr: preserveAmountOnMonedaChange(row.montoStr, row.moneda, m),
-                        })
-                      }
-                      disabled={bloqueado}
-                      aria-label={`Moneda del cliente ${i + 1}`}
-                    />
-                  </div>
-                  <FaltaCampo show={falta('monto')} />
-                </div>
-              )}
-            </div>
+                )}
+              </div>
             </div>
             {rowErrors?.[i] && !ocultarTextoError && (
               <p className="mt-2 text-xs font-medium text-red-600">{rowErrors[i]}</p>

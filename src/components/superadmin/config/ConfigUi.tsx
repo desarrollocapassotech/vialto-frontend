@@ -5,7 +5,8 @@
   useState,
   type ReactNode,
 } from "react";
-import { CircleHelp, Search } from "lucide-react";
+import { Search } from "lucide-react";
+import { AyudaIcono } from "@/components/ui/AyudaIcono";
 import { useToast } from "@/lib/toast";
 
 /**
@@ -58,18 +59,7 @@ export function ToggleSwitch({
   );
 }
 
-export function AyudaIcono({ texto }: { texto: string }) {
-  return (
-    <button
-      type="button"
-      title={texto}
-      aria-label={texto}
-      className="inline-flex shrink-0 cursor-help text-vialto-steel/60 transition-colors hover:text-vialto-charcoal"
-    >
-      <CircleHelp className="h-3.5 w-3.5" aria-hidden />
-    </button>
-  );
-}
+export { AyudaIcono };
 
 // --- Búsqueda -------------------------------------------------------------
 

@@ -1,4 +1,5 @@
-import { abrirAdjuntoEnPestana } from '@/lib/abrirAdjunto';
+import { apiFetch } from '@/lib/api';
+import { descargarRespuesta } from '@/lib/downloadFilename';
 
 /**
  * PDF de liquidación (resumen comercial que genera Vialto para el transportista). Distinto del
@@ -13,15 +14,13 @@ export function liquidacionContratoPdfPath(liquidacionId: string, tenantId?: str
   return `/api/integracion-arca/liquidaciones/${id}/pdf-contrato`;
 }
 
-/** Abre el PDF de liquidación en una pestaña nueva (misma regla que "Ver comprobante"). */
-export function verPdfLiquidacion(
+/** Descarga el PDF de liquidación usando el nombre enviado por el backend en `Content-Disposition`. */
+export async function descargarPdfLiquidacion(
   liquidacionId: string,
   getToken: () => Promise<string | null>,
   tenantId?: string,
-) {
-  return abrirAdjuntoEnPestana(
-    { apiPath: liquidacionContratoPdfPath(liquidacionId, tenantId) },
-    getToken,
-    'PDF de liquidación',
-  );
+): Promise<void> {
+  const res = await apiFetch(liquidacionContratoPdfPath(liquidacionId, tenantId), getToken);
+  if (!res.ok) throw new Error('No se pudo generar el PDF de liquidación.');
+  await descargarRespuesta(res, 'Liquidación.pdf');
 }

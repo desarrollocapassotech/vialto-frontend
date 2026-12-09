@@ -1,4 +1,6 @@
 import { CargandoVialto } from "@/components/shared/CargandoVialto";
+import { hoyArgentinaIso } from "@/lib/facturaFechaEmision";
+import { irAlPrimerCampoConError } from "@/lib/bordeError";
 import { useAuth, useUser } from "@clerk/clerk-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
@@ -240,7 +242,8 @@ export function ViajeCreatePage() {
   >([]);
   const [choferExternoId, setChoferExternoId] = useState("");
 
-  const [fechaCarga, setFechaCarga] = useState("");
+  // Arranca con hoy (dic 2026): la mayoría de los viajes se cargan el día que salen.
+  const [fechaCarga, setFechaCarga] = useState(() => hoyArgentinaIso());
   const [horaCarga, setHoraCarga] = useState("");
   const [fechaDescarga, setFechaDescarga] = useState("");
   const [horaDescarga, setHoraDescarga] = useState("");
@@ -426,7 +429,11 @@ export function ViajeCreatePage() {
   // (`ErrorPieModal`) zumbe en cada intento, aunque el mensaje sea el mismo.
   const setError = useCallback((msg: string | null) => {
     setErrorEstado(null);
-    if (msg) requestAnimationFrame(() => setErrorEstado(msg));
+    if (msg) {
+      requestAnimationFrame(() => setErrorEstado(msg));
+      // Lleva al primer campo en rojo: con el formulario largo, el aviso del pie solo no alcanza.
+      irAlPrimerCampoConError();
+    }
   }, []);
   const submitBusyRef = useRef(false);
 

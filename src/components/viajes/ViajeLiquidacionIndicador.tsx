@@ -4,7 +4,6 @@ import { EstadoIcono } from "@/components/viajes/EstadoIcono";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@clerk/clerk-react";
 import {
-  glifoEstadoComprobante,
   liquidacionEstadoBadgeClass,
   liquidacionEstadoLabel,
   tooltipLiquidacionEstado,
@@ -19,7 +18,7 @@ import {
 import { useAbrirAdjunto } from "@/hooks/useAbrirAdjunto";
 import { apiFetch, apiJson } from "@/lib/api";
 import { friendlyError } from "@/lib/friendlyError";
-import { verPdfLiquidacion } from "@/lib/liquidacionContratoPdf";
+import { descargarPdfLiquidacion } from "@/lib/liquidacionContratoPdf";
 import { useToast } from "@/lib/toast";
 import type { Viaje } from "@/types/api";
 
@@ -150,10 +149,8 @@ export function ViajeLiquidacionIndicador({
       ) : variante === "icono" ? (
         <EstadoIcono
           icon={HandCoins}
-          glifo={glifoEstadoComprobante(estado)}
           colorClass={liquidacionEstadoBadgeClass[estado] ?? ""}
           title={`Liquidación: ${tooltipLiquidacionEstado(viaje)}`}
-          tachado={estado === "anulado"}
           onClick={() => void handleClick()}
           disabled={cargando}
         />
@@ -209,8 +206,8 @@ export function ViajeLiquidacionIndicador({
                 ? () => verAdjunto(liquidacionCompleta.comprobanteUrl)
                 : undefined
           }
-          onVerPdfLiquidacion={() =>
-            void verPdfLiquidacion(liquidacionCompleta.id, () => getToken(), tenantId)
+          onDescargarPdfLiquidacion={() =>
+            descargarPdfLiquidacion(liquidacionCompleta.id, () => getToken(), tenantId)
           }
           onVerAnulacion={
             liquidacionCompleta.estado === "anulado" &&

@@ -89,7 +89,7 @@ export function TransportistaAsignacionFields({
           </CrudSelect>
           {!loadingTransportistas && transportistas.length === 0 && (
             <span className="text-xs text-vialto-steel">
-              No hay transportistas cargados. Creá uno en Base de datos → Proveedores primero.
+              No hay transportistas cargados. Creá uno en Agenda → Proveedores primero.
             </span>
           )}
         </label>

@@ -90,7 +90,10 @@ export function ViajesResumenFiltros({
   }
 
   return (
-    <FiltrosRapidosGrupo ariaLabel="Filtros rápidos de viajes">
+    <FiltrosRapidosGrupo
+      ariaLabel="Filtros rápidos de viajes"
+      activo={opciones.some((o) => valorActual[o.tipo] === o.id)}
+    >
       {opciones.map((o) => {
         const active = valorActual[o.tipo] === o.id;
         const count = resumen?.[o.countKey];
