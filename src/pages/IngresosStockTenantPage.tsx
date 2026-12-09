@@ -1,4 +1,5 @@
-﻿import { useAuth, useUser } from '@clerk/clerk-react';
+import { pageTitleClass } from "@/lib/listadoTabla";
+import { useAuth, useUser } from '@clerk/clerk-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useToast } from '@/lib/toast';
 import { Link } from 'react-router-dom';
@@ -18,7 +19,7 @@ import { isOrgAdmin, isStockOperator } from '@/lib/roleLabels';
 import { useFieldConfig } from '@/hooks/useFieldConfig';
 
 type PaginatedProductos = { items: Producto[]; meta: unknown };
-type WizardStep = 1 | 2 | 3;
+type WizardStep = 1 | 2;
 
 function buildQs(params: Record<string, string | number>, tenantId?: string): string {
   const parts: string[] = [];
@@ -28,9 +29,10 @@ function buildQs(params: Record<string, string | number>, tenantId?: string): st
   return parts.length ? `?${parts.join('&')}` : '';
 }
 
+// Dos pasos (dic 2026, QA para usuarios no digitales): los datos del ingreso juntos y después
+// los productos. Antes la fecha era un paso aparte.
 const STEPS: { label: string }[] = [
-  { label: 'Empresa' },
-  { label: 'Fecha' },
+  { label: 'Datos' },
   { label: 'Productos' },
 ];
 
@@ -135,6 +137,10 @@ export function IngresosStockTenantPage({
 
   // Wizard
   const [step, setStep] = useState<WizardStep>(1);
+  // Al cambiar de paso, arriba de todo (si no, el paso nuevo arranca scrolleado por la mitad).
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [step]);
 
   // Paso 1
   const [clienteId, setClienteId] = useState('');
@@ -187,7 +193,18 @@ export function IngresosStockTenantPage({
       .catch(() => setDepositos([]));
   }, [depositosBase, tenantId, getToken]);
 
+  // Con un solo depósito no hay nada que elegir: queda elegido.
+  const depositoUnico = depositos.length === 1 ? depositos[0].id : '';
+  useEffect(() => {
+    if (depositoUnico && !depositoId) setDepositoId(depositoUnico);
+  }, [depositoUnico, depositoId]);
+
   function updateRow(key: string, patch: Partial<IngresoRow>) {
+    // Al elegir un producto con una sola presentación, queda elegida.
+    if (patch.productoId) {
+      const pps = productos.find((p) => p.id === patch.productoId)?.productoPresentaciones ?? [];
+      if (pps.length === 1 && !patch.presentacionId) patch = { ...patch, presentacionId: pps[0].id };
+    }
     setRows((prev) => prev.map((r) => (r._key === key ? { ...r, ...patch } : r)));
   }
 
@@ -201,7 +218,7 @@ export function IngresosStockTenantPage({
 
   function resetForm() {
     setClienteId('');
-    setDepositoId('');
+    setDepositoId(depositoUnico);
     const p = isoToFechaHora(new Date().toISOString());
     setFechaMov(p.fecha);
     setHoraMov(p.hora);
@@ -217,9 +234,10 @@ export function IngresosStockTenantPage({
 
   function handleContinuar1() {
     const errs: Record<string, string> = {};
-    if (!clienteId) errs.clienteId = 'Seleccioná una empresa/cliente.';
-    if (!depositoId) errs.depositoId = 'Seleccioná un depósito.';
-    if (Object.keys(errs).length > 0) {
+    if (!clienteId) errs.clienteId = 'Falta completar';
+    if (!depositoId) errs.depositoId = 'Falta completar';
+    setFechaMovError(fechaMov.trim() ? null : 'Falta completar');
+    if (Object.keys(errs).length > 0 || !fechaMov.trim()) {
       setFieldErrors(errs);
       return;
     }
@@ -228,38 +246,24 @@ export function IngresosStockTenantPage({
     setStep(2);
   }
 
-  function handleContinuar2() {
-    if (!fechaMov.trim()) {
-      setFechaMovError('Ingresá la fecha del movimiento.');
-      return;
-    }
-    setFechaMovError(null);
-    setFieldErrors({});
-    setFormError(null);
-    setStep(3);
-  }
-
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setFormError(null);
 
     const ferrs: Record<string, string> = {};
     rows.forEach((row, idx) => {
-      if (!row.productoId) ferrs[`row_${idx}_productoId`] = 'Seleccioná un producto.';
-      if (!row.presentacionId)
-        ferrs[`row_${idx}_presentacionId`] = 'Seleccioná una presentación.';
-      if (!row.sinLote && !row.lote.trim()) ferrs[`row_${idx}_lote`] = 'Ingresá el lote.';
-      if (!row.fechaVencimiento)
-        ferrs[`row_${idx}_fechaVencimiento`] = 'Ingresá la fecha de vencimiento.';
+      if (!row.productoId) ferrs[`row_${idx}_productoId`] = 'Falta completar';
+      if (!row.presentacionId) ferrs[`row_${idx}_presentacionId`] = 'Falta completar';
+      if (!row.sinLote && !row.lote.trim()) ferrs[`row_${idx}_lote`] = 'Falta completar';
+      if (!row.fechaVencimiento) ferrs[`row_${idx}_fechaVencimiento`] = 'Falta completar';
       const b = parseFloat(row.bultos) || 0;
       const s = parseFloat(row.sueltas) || 0;
-      if (b <= 0 && s <= 0)
-        ferrs[`row_${idx}_bultos`] = 'Ingresá bultos o sueltas mayor a 0.';
+      if (b <= 0 && s <= 0) ferrs[`row_${idx}_bultos`] = 'Poné cuántos bultos o sueltas';
     });
 
     if (Object.keys(ferrs).length > 0) {
       setFieldErrors(ferrs);
-      setFormError('Revisá los campos marcados en rojo.');
+      setFormError('Completá los campos marcados en rojo.');
       return;
     }
     setFieldErrors({});
@@ -314,10 +318,7 @@ export function IngresosStockTenantPage({
     <div className="max-w-2xl mx-auto space-y-8">
       {!platform && (
         <div>
-          <h1 className="text-2xl font-semibold text-vialto-charcoal">Ingresos al depósito</h1>
-          <p className="mt-1 text-sm text-vialto-steel">
-            Registrá mercadería entrante. El stock se actualiza automáticamente al guardar.
-          </p>
+          <h1 className={pageTitleClass}>Ingresos al depósito</h1>
         </div>
       )}
 
@@ -350,11 +351,9 @@ export function IngresosStockTenantPage({
           fieldErrors={fieldErrors}
           onNuevoCliente={puedeCrearCliente ? () => setModalCliente(true) : undefined}
           onContinuar={handleContinuar1}
-        />
-      )}
-
-      {step === 2 && (
+          extra={
         <IngresoWizardStep2
+          embebido
           fechaMov={fechaMov}
           horaMov={horaMov}
           fechaMovError={fechaMovError}
@@ -377,16 +376,14 @@ export function IngresosStockTenantPage({
           clienteNombre={clienteNombre}
           depositoNombre={depositoNombre}
           isVisible={isVisible}
-          onVolver={() => {
-            setStep(1);
-            setFieldErrors({});
-            setFormError(null);
-          }}
-          onContinuar={handleContinuar2}
+          onVolver={() => undefined}
+          onContinuar={() => undefined}
+        />
+          }
         />
       )}
 
-      {step === 3 && (
+      {step === 2 && (
         <IngresoWizardStep3
           rows={rows}
           onAddRow={addRow}
@@ -412,7 +409,7 @@ export function IngresosStockTenantPage({
             setProductos((prev) => prev.map((x) => (x.id === p.id ? p : x)))
           }
           onVolver={() => {
-            setStep(2);
+            setStep(1);
             setFieldErrors({});
             setFormError(null);
           }}

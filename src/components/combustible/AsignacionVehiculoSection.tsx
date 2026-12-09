@@ -1,5 +1,5 @@
 import { createPortal } from "react-dom";
-﻿import { etiquetaDeOpcion } from "@/components/listado/filtrosActivos";
+import { etiquetaDeOpcion } from "@/components/listado/filtrosActivos";
 import { fmtDateUtc } from "@/lib/fmtDateUtc";
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@clerk/clerk-react";

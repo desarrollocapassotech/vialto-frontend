@@ -215,6 +215,9 @@ type Props = {
   otraEmpresa?: boolean;
   /** Módulos de la empresa que se está viendo (superadmin); sin esto, los de la empresa propia. */
   modulosEmpresa?: string[];
+  /** Abrir "Registrar cobro / pago" apenas cargan los movimientos (viene del listado). */
+  abrirCobroAlCargar?: boolean;
+  onCobroAbierto?: () => void;
 };
 
 export function CuentaContraparteView({
@@ -229,6 +232,8 @@ export function CuentaContraparteView({
   soloLectura = false,
   otraEmpresa = false,
   modulosEmpresa,
+  abrirCobroAlCargar = false,
+  onCobroAbierto,
 }: Props) {
   const { getToken, isLoaded, isSignedIn } = useAuth();
   const { abrirAdjunto, visorAdjunto } = useAbrirAdjunto();
@@ -257,6 +262,13 @@ export function CuentaContraparteView({
   const [movimientos, setMovimientos] = useState<MovimientoCc[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [modal, setModal] = useState<ModalState>(null);
+  // Con los movimientos cargados (el cobro ofrece imputar a las facturas pendientes).
+  useEffect(() => {
+    if (!abrirCobroAlCargar || movimientos === null) return;
+    setModal({ kind: 'nuevo', tipoInicial: 'pago' });
+    onCobroAbierto?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [abrirCobroAlCargar, movimientos === null]);
   const [exportMenuOpen, setExportMenuOpen] = useState(false);
   const [accionesDeFila, setAccionesDeFila] = useState<MovimientoConSaldo | null>(null);
 

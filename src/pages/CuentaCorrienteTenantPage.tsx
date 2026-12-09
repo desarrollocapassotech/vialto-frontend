@@ -16,6 +16,8 @@ import { apiJson } from '@/lib/api';
 import { QUERY_TODOS_LOS_PROVEEDORES } from '@/lib/proveedorTipo';
 import { descargarListadoDeudoresPdf, type TipoContraparte } from '@/lib/cuentaCorriente';
 import type { Cliente, Transportista } from '@/types/api';
+import { ViewModalShell } from '@/components/ui/ViewModalShell';
+import { SearchableSelect } from '@/components/ui/SearchableSelect';
 
 type QuickCreate = 'cliente' | 'transportista' | null;
 
@@ -113,6 +115,10 @@ export function CuentaCorrienteTenantPage({ tenantId, soloLectura = false, modul
   }, [baseProveedores, sessionTransportistas]);
 
   const [quickCreate, setQuickCreate] = useState<QuickCreate>(null);
+  // "Registrar cobro / pago" desde el listado: primero se elige la cuenta y se abre con el
+  // formulario del cobro ya abierto (`?accion=cobro`). Es a lo que más se entra acá.
+  const [elegirCuentaCobro, setElegirCuentaCobro] = useState(false);
+  const abrirCobro = searchParams.get('accion') === 'cobro';
   const [accionesSlot, setAccionesSlot] = useState<HTMLDivElement | null>(null);
   const [limpiarSlot, setLimpiarSlot] = useState<HTMLDivElement | null>(null);
   // Buscador general al lado del título: lo dibuja el listado o la cuenta abierta (portal).
@@ -199,14 +205,23 @@ export function CuentaCorrienteTenantPage({ tenantId, soloLectura = false, modul
                 ? 'Pendientes de cobro'
                 : 'Pendientes de pago'}
           </button>
-          {/* Acción principal, negra y última a la derecha (como "Crear viaje"). */}
           {!contraparteId && !soloLectura && (
             <button
               type="button"
               onClick={() => setQuickCreate(tipoContraparte === 'cliente' ? 'cliente' : 'transportista')}
-              className="inline-flex h-10 items-center gap-2 px-4 bg-vialto-charcoal text-white text-sm uppercase tracking-wider hover:bg-vialto-graphite"
+              className="inline-flex h-10 items-center gap-2 px-4 border border-black/20 text-vialto-steel text-sm uppercase tracking-wider hover:bg-vialto-mist"
             >
               {tipoContraparte === 'cliente' ? 'Nuevo cliente' : 'Nuevo proveedor'}
+            </button>
+          )}
+          {/* Acción principal, negra y última a la derecha (como "Crear viaje"). */}
+          {!contraparteId && !soloLectura && (
+            <button
+              type="button"
+              onClick={() => setElegirCuentaCobro(true)}
+              className="inline-flex h-10 items-center gap-2 px-4 bg-vialto-charcoal text-white text-sm uppercase tracking-wider hover:bg-vialto-graphite"
+            >
+              {tipoContraparte === 'cliente' ? 'Registrar cobro' : 'Registrar pago'}
             </button>
           )}
         </div>
@@ -304,6 +319,12 @@ export function CuentaCorrienteTenantPage({ tenantId, soloLectura = false, modul
             soloLectura={soloLectura}
             otraEmpresa={Boolean(tenantId)}
             modulosEmpresa={modulosEmpresa}
+            abrirCobroAlCargar={abrirCobro && !soloLectura}
+            onCobroAbierto={() => {
+              const next = new URLSearchParams(searchParams);
+              next.delete('accion');
+              setSearchParams(next, { replace: true });
+            }}
           />
         ) : (
           <p className="text-vialto-steel">
@@ -314,6 +335,41 @@ export function CuentaCorrienteTenantPage({ tenantId, soloLectura = false, modul
         )}
       </div>
 
+      {elegirCuentaCobro && (
+        <ViewModalShell
+          title={tipoContraparte === 'cliente' ? 'Registrar cobro' : 'Registrar pago'}
+          onClose={() => setElegirCuentaCobro(false)}
+          maxWidthClass="sm:max-w-md"
+          footer={
+            <button
+              type="button"
+              onClick={() => setElegirCuentaCobro(false)}
+              className="h-9 px-4 border border-black/20 text-xs uppercase tracking-wider text-vialto-steel hover:bg-vialto-mist"
+            >
+              Cancelar
+            </button>
+          }
+        >
+          <p className="mb-2 text-sm text-vialto-charcoal">
+            {tipoContraparte === 'cliente' ? '¿Qué cliente te pagó?' : '¿A qué proveedor le pagás?'}
+          </p>
+          <SearchableSelect
+            value=""
+            onChange={(id) => {
+              if (!id) return;
+              const next = urlDe(tipoContraparte, id);
+              next.set('accion', 'cobro');
+              setSearchParams(next);
+              setElegirCuentaCobro(false);
+            }}
+            options={(cuentas as { id: string; nombre: string }[]).map((c) => ({ value: c.id, label: c.nombre }))}
+            placeholder={tipoContraparte === 'cliente' ? 'Elegí el cliente…' : 'Elegí el proveedor…'}
+            searchPlaceholder="Buscar por nombre…"
+            ariaLabel={tipoContraparte === 'cliente' ? 'Cliente' : 'Proveedor'}
+            triggerClassName="h-11"
+          />
+        </ViewModalShell>
+      )}
       {quickCreate === 'cliente' && (
         <ClienteModal
           getToken={getToken}

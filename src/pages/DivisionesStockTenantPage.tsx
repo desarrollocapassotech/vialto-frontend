@@ -1,4 +1,5 @@
-﻿import { useAuth } from "@clerk/clerk-react";
+import { pageTitleClass } from "@/lib/listadoTabla";
+import { useAuth } from "@clerk/clerk-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Minus, Plus } from "lucide-react";
@@ -329,7 +330,7 @@ export function DivisionesStockTenantPage({
       {!platform && (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-semibold text-vialto-charcoal">
+            <h1 className={pageTitleClass}>
               División de bultos
             </h1>
             <p className="mt-1 text-sm text-vialto-steel">

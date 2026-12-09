@@ -335,7 +335,7 @@ export function TransportistasTenantPage() {
           ...(idFiscalVisible ? [{
             id: "idFiscal",
             header: idFiscalLabel,
-            cell: (t: Transportista) => (t.idFiscal ? formatIdFiscal(t.idFiscal, t.pais) : "—"),
+            cell: (t: Transportista) => <span className="whitespace-nowrap">{t.idFiscal ? formatIdFiscal(t.idFiscal, t.pais) : "—"}</span>,
             tdClassName: `${listadoTablaTdClass} text-vialto-steel`,
           }] : []),
           ...(emailVisible ? [{

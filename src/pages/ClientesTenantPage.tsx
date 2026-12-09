@@ -259,7 +259,7 @@ export function ClientesTenantPage() {
           ...(idFiscalVisible ? [{
             id: "idFiscal",
             header: idFiscalLabel,
-            cell: (c: Cliente) => (c.idFiscal ? formatIdFiscal(c.idFiscal, c.pais) : "—"),
+            cell: (c: Cliente) => <span className="whitespace-nowrap">{c.idFiscal ? formatIdFiscal(c.idFiscal, c.pais) : "—"}</span>,
             tdClassName: `${listadoTablaTdClass} text-vialto-steel`,
           }] : []),
           ...(paisVisible ? [{

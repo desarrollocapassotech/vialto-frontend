@@ -1,3 +1,4 @@
+import { fmtDateUtc } from '@/lib/fmtDateUtc';
 import { useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -12,7 +13,6 @@ import {
   type LoteDisponible,
   type LotesDisponiblesResponse,
 } from '@/lib/stockLote';
-import { formatMovimientoStockFechaFromIso } from '@/lib/viajeFechaHora';
 
 export type StockInventarioLoteFila = {
   key: string;
@@ -83,7 +83,7 @@ export function FechaVencimientoLote({
     return <span className="text-vialto-steel">—</span>;
   }
 
-  const fecha = formatMovimientoStockFechaFromIso(fechaVencimiento);
+  const fecha = fmtDateUtc(fechaVencimiento);
   const nivel = nivelVencimientoLote(fechaVencimiento);
 
   if (nivel === 'vencido') {
@@ -138,7 +138,7 @@ export function AvisoVencimientoFila({
 }) {
   const nivel = nivelVencimientoLote(proximoVencimiento);
   if (nivel !== 'vencido' && nivel !== 'proximo') return null;
-  const fecha = formatMovimientoStockFechaFromIso(proximoVencimiento, { soloFecha: true });
+  const fecha = fmtDateUtc(proximoVencimiento);
   const texto =
     nivel === 'vencido' ? `Tiene un lote vencido (${fecha})` : `Un lote vence el ${fecha}`;
   const Icono = nivel === 'vencido' ? CircleAlert : AlertTriangle;

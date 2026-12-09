@@ -1,6 +1,8 @@
 import { CrudFieldError } from '@/components/crud/CrudFieldError';
 import { ClienteSearchSelect } from '@/components/forms/MaestroSearchSelects';
 import { STOCK_FORM_INPUT as INPUT, STOCK_FORM_LABEL as LABEL } from '@/lib/stockFormLayout';
+import type { ReactNode } from 'react';
+import { conBordeError } from '@/lib/bordeError';
 import type { Cliente, Deposito } from '@/types/api';
 import { ordenarAlfabetico } from '@/lib/ordenAlfabetico';
 
@@ -15,6 +17,7 @@ export function IngresoWizardStep1({
   fieldErrors,
   onNuevoCliente,
   onContinuar,
+  extra,
 }: {
   clientes: Cliente[];
   clienteId: string;
@@ -26,26 +29,22 @@ export function IngresoWizardStep1({
   fieldErrors: Record<string, string>;
   onNuevoCliente?: () => void;
   onContinuar: () => void;
+  /** Fecha, remito, fotos y observaciones: van en este mismo paso, debajo del depósito. */
+  extra?: ReactNode;
 }) {
   return (
     <div className="space-y-6">
       <div className="bg-white rounded-lg border border-black/10 p-6 space-y-6">
-        <div>
-          <p className="text-sm text-vialto-steel">
-            Identificá el ingreso: ¿de qué empresa son los productos y a qué depósito entran?
-          </p>
-        </div>
-
         <div className="space-y-1">
           <label className={LABEL}>
-            Empresa / Cliente <span className="text-red-500">*</span>
+            Cliente <span className="text-red-500">*</span>
           </label>
           <ClienteSearchSelect
             clientes={clientes}
             value={clienteId}
             onChange={onClienteChange}
             loading={clientesLoading}
-            inputClassName={INPUT}
+            inputClassName={conBordeError(INPUT, Boolean(fieldErrors.clienteId))}
             onNuevo={onNuevoCliente}
           />
           <CrudFieldError message={fieldErrors.clienteId} />
@@ -69,6 +68,8 @@ export function IngresoWizardStep1({
           </select>
           <CrudFieldError message={fieldErrors.depositoId} />
         </div>
+
+        {extra}
       </div>
 
       <div className="flex justify-end">

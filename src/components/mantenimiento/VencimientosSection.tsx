@@ -1,6 +1,6 @@
 import { BuscadorListado } from "@/components/listado/BuscadorListado";
 import { coincideBusqueda } from "@/lib/busquedaTexto";
-﻿import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useSearchParams } from "react-router-dom";
 import { ArrowDown, ArrowUp, CalendarClock, CircleAlert, FileText, Gauge, History, Wrench } from "lucide-react";

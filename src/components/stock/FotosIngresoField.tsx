@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { isIngresoFotoFile } from '@/lib/stockRemitoUpload';
 import { STOCK_FORM_LABEL as LABEL } from '@/lib/stockFormLayout';
+import { AyudaIcono } from '@/components/ui/AyudaIcono';
 
 const MAX_FOTOS = 2;
 const ACCEPT_FOTOS = 'image/jpeg,image/png,.jpg,.jpeg,.png';
@@ -39,9 +40,9 @@ export function FotosIngresoField({
 
   return (
     <div className="space-y-1">
-      <span className={LABEL}>
+      <span className={`${LABEL} flex items-center gap-1`}>
         Fotos del producto
-        <span className="ml-1 normal-case font-normal text-vialto-steel">(máx. 2 imágenes JPG/PNG)</span>
+        <AyudaIcono texto="Hasta 2 fotos (JPG o PNG)." />
       </span>
 
       <div className="space-y-2">
