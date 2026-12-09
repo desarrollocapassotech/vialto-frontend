@@ -232,6 +232,19 @@ export function IngresosStockTenantPage({
     setStep(1);
   }
 
+  // Cliente y depósito: al completarlos dejan de estar en rojo sin esperar otro intento.
+  useEffect(() => {
+    setFieldErrors((prev) => {
+      const quitar = (['clienteId', 'depositoId'] as const).filter(
+        (k) => prev[k] && (k === 'clienteId' ? clienteId : depositoId),
+      );
+      if (quitar.length === 0) return prev;
+      const next = { ...prev };
+      for (const k of quitar) delete next[k];
+      return next;
+    });
+  }, [clienteId, depositoId]);
+
   function handleContinuar1() {
     const errs: Record<string, string> = {};
     if (!clienteId) errs.clienteId = 'Falta completar';

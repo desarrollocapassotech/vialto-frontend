@@ -712,7 +712,7 @@ Historia: sep 2026 — vencimiento de póliza un día antes (`VehiculoViewModal`
   - Facturas y Liquidaciones.
   - Agenda: Clientes, Proveedores, Choferes y Vehículos. `q` en cada `/paginated`; el backend usa `whereBusquedaPalabras` (`shared/util/busqueda-palabras.util.ts`).
   - Combustible (Cargas): `q` sobre patente, chofer, estación y forma de pago, y queda en la URL.
-  - Mantenimiento (Vencimientos): en el navegador, con `coincideBusqueda` sobre patente y nombre del plan; va en el slot de la línea del título junto a los filtros rápidos. Órdenes de trabajo todavía no tiene (es paginada en el servidor).
+  - Mantenimiento (Vencimientos): en el navegador, con `coincideBusqueda` sobre patente y nombre del plan; va en el slot de la línea del título junto a los filtros rápidos. Órdenes de trabajo: `q` en `/mantenimiento/ordenes` (patente, taller, n° de orden, descripción y detalle de costos).
   - Cuenta corriente: en el navegador, con `coincideBusqueda` (`lib/busquedaTexto.ts`, sin acentos). El listado busca por nombre y la cuenta por tipo, comprobante, viaje e importe. Lo dibuja el hijo en `buscadorSlot` con un portal.
 - El buscador no enciende el embudo de ninguna columna: suma solo a "Limpiar filtros" y al mensaje de vacío.
 

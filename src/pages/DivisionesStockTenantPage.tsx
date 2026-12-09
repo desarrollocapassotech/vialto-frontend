@@ -252,21 +252,40 @@ export function DivisionesStockTenantPage({
     setFieldErrors({});
   }
 
+  // Al completar un campo marcado, deja de estar en rojo sin esperar otro intento.
+  useEffect(() => {
+    const completos: Record<string, boolean> = {
+      clienteId: !!clienteId,
+      depositoId: !!depositoId,
+      productoId: !!productoId,
+      presentacionId: !!presentacionId,
+      lote: loteEgresoSeleccionValida(lote),
+    };
+    setFieldErrors((prev) => {
+      const quitar = Object.keys(prev).filter((k) => completos[k]);
+      if (quitar.length === 0) return prev;
+      const next = { ...prev };
+      for (const k of quitar) delete next[k];
+      if (Object.keys(next).length === 0) setFormError(null);
+      return next;
+    });
+  }, [clienteId, depositoId, productoId, presentacionId, lote]);
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setFormError(null);
 
     const ferrs: Record<string, string> = {};
-    if (!clienteId) ferrs.clienteId = "Seleccioná una empresa.";
-    if (!depositoId) ferrs.depositoId = "Seleccioná un depósito.";
-    if (!productoId) ferrs.productoId = "Seleccioná un producto.";
-    if (!presentacionId) ferrs.presentacionId = "Seleccioná una presentación.";
+    if (!clienteId) ferrs.clienteId = "Falta completar";
+    if (!depositoId) ferrs.depositoId = "Falta completar";
+    if (!productoId) ferrs.productoId = "Falta completar";
+    if (!presentacionId) ferrs.presentacionId = "Falta completar";
     if (!loteEgresoSeleccionValida(lote)) {
-      ferrs.lote = "Seleccioná el lote de origen.";
+      ferrs.lote = "Falta completar";
     }
     if (Object.keys(ferrs).length > 0) {
       setFieldErrors(ferrs);
-      setFormError("Revisá los campos marcados en rojo.");
+      setFormError("Completá los campos marcados en rojo.");
       return;
     }
     setFieldErrors({});
@@ -279,9 +298,9 @@ export function DivisionesStockTenantPage({
       );
     }
 
-    const fmError = !fechaMov.trim() ? "Ingresá la fecha." : null;
+    const fmError = !fechaMov.trim() ? "Falta completar" : null;
     setFechaMovError(fmError);
-    if (fmError) return setFormError(fmError);
+    if (fmError) return setFormError("Completá los campos marcados en rojo.");
 
     const fechaIso = fechaHoraToIso(fechaMov, horaMov);
     if (!fechaIso) return setFormError("Revisá la fecha y hora.");
@@ -333,10 +352,6 @@ export function DivisionesStockTenantPage({
             <h1 className={pageTitleClass}>
               División de bultos
             </h1>
-            <p className="mt-1 text-sm text-vialto-steel">
-              Convertí bultos en unidades sueltas. El stock se actualiza
-              automáticamente.
-            </p>
           </div>
           <Link
             to={historialHref}
@@ -365,7 +380,7 @@ export function DivisionesStockTenantPage({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1">
               <label className={LABEL}>
-                Empresa / Cliente <span className="text-red-500">*</span>
+                Cliente <span className="text-red-500">*</span>
               </label>
               <ClienteSearchSelect
                 clientes={clientesFiltrados}
@@ -380,7 +395,10 @@ export function DivisionesStockTenantPage({
                       .filter((s) => s.clienteId === id)
                       .map((s) => s.depositoId),
                   );
-                  if (depositoId && !depositosParaCliente.has(depositoId))
+                  // Si el cliente tiene stock en un solo depósito, queda elegido.
+                  if (depositosParaCliente.size === 1)
+                    setDepositoId([...depositosParaCliente][0]);
+                  else if (depositoId && !depositosParaCliente.has(depositoId))
                     setDepositoId("");
                 }}
                 loading={clientesSelectLoading || allStockLoading}
@@ -406,7 +424,7 @@ export function DivisionesStockTenantPage({
               >
                 <option value="">
                   {!clienteId
-                    ? "Primero elegí una empresa…"
+                    ? "Primero elegí un cliente…"
                     : "Elegí un depósito…"}
                 </option>
                 {ordenarAlfabetico(depositosFiltrados, (d) => d.nombre).map((d) => (
@@ -437,7 +455,7 @@ export function DivisionesStockTenantPage({
                 noItemsSlot={
                   <div className={`${INPUT} flex items-center text-vialto-steel`}>
                     {!clienteId
-                      ? "Primero elegí una empresa…"
+                      ? "Primero elegí un cliente…"
                       : "Sin productos con stock para este cliente"}
                   </div>
                 }
@@ -489,8 +507,8 @@ export function DivisionesStockTenantPage({
                 ).map(
                   (pp) => (
                     <option key={pp.id} value={pp.id}>
-                      {pp.presentacion?.nombre ?? pp.presentacionId} —{" "}
-                      {pp.unidadesPorBulto} uds/bulto
+                      {pp.presentacion?.nombre ?? pp.presentacionId} ({pp.unidadesPorBulto}{" "}
+                      {pp.unidadesPorBulto === 1 ? "unidad" : "unidades"} por bulto)
                     </option>
                   ),
                 )}
@@ -532,6 +550,7 @@ export function DivisionesStockTenantPage({
                 disabled={!productoId || !clienteId || !depositoId || !presentacionId}
                 required
                 requiereLote
+                autoElegirUnico
                 error={Boolean(fieldErrors.lote)}
                 placeholder={
                   !presentacionId
@@ -611,7 +630,7 @@ export function DivisionesStockTenantPage({
                   </button>
                 </div>
                 <p className="text-xs text-vialto-steel">
-                  1 bulto = {unidadesPorBulto} unidades sueltas
+                  1 bulto = {unidadesPorBulto} {unidadesPorBulto === 1 ? "unidad suelta" : "unidades sueltas"}
                 </p>
               </div>
 
@@ -704,7 +723,7 @@ export function DivisionesStockTenantPage({
           <div className="flex justify-end">
             <button
               type="submit"
-              disabled={saving || !readyToConvert}
+              disabled={saving}
               className="inline-flex items-center gap-2 px-6 py-2.5 bg-vialto-fire text-white text-sm font-semibold rounded hover:bg-vialto-fire/90 transition-colors disabled:opacity-50"
             >
               {saving && <Spinner />}
