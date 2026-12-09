@@ -116,7 +116,7 @@ export function ViajeProductosLista({
               />
             </div>
             <label className="flex shrink-0 items-center gap-1.5">
-              <span className="text-xs uppercase tracking-[0.08em] text-vialto-steel">
+              <span className="whitespace-nowrap text-xs uppercase tracking-[0.08em] text-vialto-steel">
                 Cantidad
               </span>
               <input
@@ -166,9 +166,12 @@ export function ViajeProductosLista({
               </div>
             )}
             {mostrarPeso && (
-              <label className="flex shrink-0 items-center gap-1.5">
-                <span className="text-xs uppercase tracking-[0.08em] text-vialto-steel">
-                  Peso (tn)
+              <label
+                className="flex shrink-0 items-center gap-1.5"
+                title="Peso total de esta carga, no por unidad. Ej.: 4 bolsas que pesan 0,5 tn entre todas → 0,5."
+              >
+                <span className="whitespace-nowrap text-xs uppercase tracking-[0.08em] text-vialto-steel">
+                  Peso total (tn)
                 </span>
                 <input
                   type="text"
@@ -192,7 +195,8 @@ export function ViajeProductosLista({
                     }
                     if (!/^\d*([.,]\d*)?$/.test(trimmed)) return;
                     patchRow(i, {
-                      pesoTnStr: raw,
+                      // Coma decimal siempre, igual que "Toneladas" ("0.5" se ve "0,5").
+                      pesoTnStr: raw.replace('.', ','),
                       pesoTn: parseDecimalViaje(trimmed),
                     });
                   }}
