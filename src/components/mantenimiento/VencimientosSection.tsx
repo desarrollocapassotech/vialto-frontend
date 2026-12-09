@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useSearchParams } from "react-router-dom";
 import { ArrowDown, ArrowUp, CalendarClock, CircleAlert, FileText, Gauge, History, Wrench } from "lucide-react";
@@ -124,9 +124,13 @@ export function VencimientosSection({
   }, [filas, estado, vehiculoId, categoria, ordenFecha]);
 
   const vehiculosConPlanes = useMemo(() => {
-    const ids = new Set((filas ?? []).map((f) => f.vehiculo.id));
+    const ids = new Set(
+      (filas ?? [])
+        .filter((f) => (!estado || f.estado === estado) && (!categoria || f.plan.categoria === categoria))
+        .map((f) => f.vehiculo.id),
+    );
     return maestro.vehiculos.filter((v) => ids.has(v.id));
-  }, [filas, maestro.vehiculos]);
+  }, [filas, estado, categoria, maestro.vehiculos]);
 
   /** Única lista de acciones: la usan el botón de la fila y el clic en la fila (mismo criterio que Cuenta corriente). */
   function accionesDe(f: FilaVencimiento): AccionOpcion[] {
