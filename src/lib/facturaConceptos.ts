@@ -131,7 +131,9 @@ export function conceptosDeGastosDelViaje(
   return (viaje.otrosGastos ?? [])
     .filter((g) => (Number(g.monto) || 0) > 0 && normalizeViajeMoneda(g.moneda) === moneda)
     .map((g) => ({
-      descripcion: `${g.descripcion?.trim() || "Gasto"} (viaje #${numeroVisibleViaje(viaje)})`,
+      // Un gasto que viene de una compra en Cuenta corriente se llama "Compra · proveedor · n°":
+      // ese texto es interno y no tiene que salir en la factura al cliente.
+      descripcion: `${g.ccCompraId ? "Gasto adicional" : g.descripcion?.trim() || "Gasto"} (viaje #${numeroVisibleViaje(viaje)})`,
       cantidadStr: "1",
       unitarioStr: formatCurrencyArFromNumber(Number(g.monto)),
       ivaPctStr: String(ivaPct),

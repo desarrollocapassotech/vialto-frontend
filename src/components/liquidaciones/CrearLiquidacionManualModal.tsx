@@ -442,6 +442,8 @@ export function CrearLiquidacionManualModal({
   useEffect(() => {
     if (fechaComprobante) setFaltaFechaComprobante(false);
   }, [fechaComprobante]);
+  // El botón de guardar queda siempre activo: si falta el transportista se marca en rojo.
+  const [faltaTransportista, setFaltaTransportista] = useState(false);
   // Liquidación manual (empresa con ARCA, transportista monotributista): la factura del
   // transportista va por separado — tipo, punto de venta, número y fecha (Libro IVA).
   const [cbteProveedor, setCbteProveedor] = useState<ComprobanteManualDraft>(() =>
@@ -1148,8 +1150,20 @@ export function CrearLiquidacionManualModal({
       ? periodoHasta
       : (periodoHasta || effectivePeriodoDesde || hoyArgentinaIso());
 
-    if (showFechaDesde && !periodoDesde) return;
-    if (showFechaHasta && !periodoHasta) return;
+    const faltaT = !transportistaId;
+    const faltaF = (campoNumeroEnFila || numeroAutomatico) && !fechaComprobante;
+    if (
+      faltaT ||
+      faltaF ||
+      (showFechaDesde && !periodoDesde) ||
+      (showFechaHasta && !periodoHasta)
+    ) {
+      setFaltaTransportista(faltaT);
+      setFaltaFechaComprobante(faltaF);
+      setError(null);
+      requestAnimationFrame(() => setError("Completá los campos marcados en rojo."));
+      return;
+    }
     if (
       showFechaDesde &&
       showFechaHasta &&
@@ -1535,7 +1549,6 @@ export function CrearLiquidacionManualModal({
     !periodoInvalido &&
     !bloqueadoUsd &&
     (viajeInicial ? true : selectedViajeIds.size > 0);
-  const canSubmit = canSubmitBase && missingHiddenFields.length === 0;
   const ptoVentaNumPreview = Number(ptoVenta);
   const ptoVentaInvalidoPreview =
     !ptoVenta.trim() ||
@@ -1748,15 +1761,19 @@ export function CrearLiquidacionManualModal({
                         <TransportistaSearchSelect
                           transportistas={transportistasSelect}
                           value={transportistaId}
-                          onChange={setTransportistaId}
+                          onChange={(id) => {
+                            setTransportistaId(id);
+                            if (id) setFaltaTransportista(false);
+                          }}
                           incluirInactivos={Boolean(viajeInicial)}
-                          inputClassName={inputClass}
+                          inputClassName={conBordeError(inputClass, faltaTransportista)}
                           placeholderCerrado={`Elegí un ${tFrase}…`}
                           placeholderBuscar={`Buscar ${tFrase}…`}
                           emptyListChoiceLabel={`Elegí un ${tFrase}…`}
                           aria-label={tl.singular}
                         />
                       )}
+                      <FaltaCampo show={faltaTransportista} />
                       {!existente && hasLiquidoProductoArca && !esMonotributo && (
                         <label className="mt-1.5 inline-flex cursor-pointer items-center gap-1.5 self-start text-[11px] text-vialto-steel">
                           <input
@@ -2030,23 +2047,6 @@ export function CrearLiquidacionManualModal({
                     </div>
                   )}
 
-                  <ConceptosLiquidacionLineasEditor
-                    getToken={getToken}
-                    lineas={conceptosLineas}
-                    autoFillBlockedConcepts={true}
-                    viajesDisponibles={selectedViajes.map((v) => ({
-                      id: v.id,
-                      numero: numeroVisibleViaje(v),
-                    }))}
-                    onChange={(next) => {
-                      setConceptosLineas(next);
-                      setConceptosIncomplete([]);
-                    }}
-                    disabled={submitting}
-                    incompleteIndices={conceptosIncomplete}
-                    mostrarEfectoNeto={false}
-                  />
-
                   {viajeInicial && (
                     <div>
                       <p className={labelClass}>Detalle del viaje</p>
@@ -2184,6 +2184,23 @@ export function CrearLiquidacionManualModal({
                       />
                     </div>
                   )}
+
+                  <ConceptosLiquidacionLineasEditor
+                    getToken={getToken}
+                    lineas={conceptosLineas}
+                    autoFillBlockedConcepts={true}
+                    viajesDisponibles={selectedViajes.map((v) => ({
+                      id: v.id,
+                      numero: numeroVisibleViaje(v),
+                    }))}
+                    onChange={(next) => {
+                      setConceptosLineas(next);
+                      setConceptosIncomplete([]);
+                    }}
+                    disabled={submitting}
+                    incompleteIndices={conceptosIncomplete}
+                    mostrarEfectoNeto={false}
+                  />
 
                   {bloqueadoUsd && (
                     <p
@@ -2525,7 +2542,7 @@ export function CrearLiquidacionManualModal({
                 <>
                   <button
                     type="button"
-                    disabled={submitting || !canSubmit}
+                    disabled={submitting}
                     onClick={(e) =>
                       void handleSubmit(
                         e as unknown as React.FormEvent,
@@ -2586,7 +2603,7 @@ export function CrearLiquidacionManualModal({
               ) : (
                 <button
                   type="button"
-                  disabled={submitting || !canSubmit}
+                  disabled={submitting}
                   onClick={(e) =>
                     void handleSubmit(
                       e as unknown as React.FormEvent,
