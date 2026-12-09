@@ -412,7 +412,8 @@ export function OrdenTrabajoModal({
             </div>
           </div>
 
-          {conPlanes && (
+          {/* Los planes dependen del vehículo: la sección aparece recién al elegirlo. */}
+          {conPlanes && vehiculoId && (
           <div className="grid gap-1.5">
             <CrudFieldLabel>Planes que cumple</CrudFieldLabel>
             <PlanesCumpleCheckboxes
