@@ -1,6 +1,7 @@
 const NOMINATIM_BASE = 'https://nominatim.openstreetmap.org';
 const MIN_MS = 1100;
 const CACHE_TTL = 5 * 60 * 1000;
+const TIMEOUT_MS = 6000;
 
 const _cache = new Map<string, { data: unknown; ts: number }>();
 let _lastAt = 0;
@@ -41,8 +42,13 @@ export function nominatimFetch<T = unknown>(url: string, signal?: AbortSignal): 
           return;
         }
         _lastAt = Date.now();
+        // Tope por pedido: la cola es global y un pedido colgado frenaba a todos los siguientes.
+        const ac = new AbortController();
+        const corte = setTimeout(() => ac.abort(), TIMEOUT_MS);
+        const alAbortar = () => ac.abort();
+        signal?.addEventListener('abort', alAbortar);
         try {
-          const res = await fetch(url, { signal, credentials: 'omit' });
+          const res = await fetch(url, { signal: ac.signal, credentials: 'omit' });
           if (!res.ok) {
             reject(new Error(`Nominatim ${res.status}`));
             return;
@@ -52,6 +58,9 @@ export function nominatimFetch<T = unknown>(url: string, signal?: AbortSignal): 
           resolve(data);
         } catch (err) {
           reject(err);
+        } finally {
+          clearTimeout(corte);
+          signal?.removeEventListener('abort', alAbortar);
         }
       })
       .catch(() => {
