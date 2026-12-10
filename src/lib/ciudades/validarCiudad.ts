@@ -12,10 +12,54 @@ export function normalizarEtiquetaCiudad(s: string): string {
 }
 
 /**
+ * Validaciones ya resueltas (país + etiqueta normalizada), para no volver a pegarle a
+ * Georef/Nominatim en cada "Continuar" / "Crear". Nominatim va de a 1 pedido cada 1,1 s,
+ * así que revalidar origen + destinos en serie demoraba varios segundos (reporte dic 2026).
+ * Guarda la promesa: dos validaciones simultáneas de la misma ciudad comparten el pedido.
+ */
+const _validadas = new Map<string, Promise<ResultadoResolverCiudad | null>>();
+
+function claveValidacion(pais: PaisCodigo, etiqueta: string): string {
+  return `${pais}|${normalizarEtiquetaCiudad(etiqueta)}`;
+}
+
+/**
+ * La etiqueta se eligió de la lista del buscador (`CiudadCombobox`): es del catálogo
+ * por definición, no hace falta buscarla de nuevo al validar.
+ */
+export function registrarCiudadElegida(pais: PaisCodigo, etiqueta: string): void {
+  const trimmed = etiqueta.trim();
+  if (trimmed.length < 2) return;
+  _validadas.set(claveValidacion(pais, trimmed), Promise.resolve({ ok: true, canonica: trimmed }));
+}
+
+function buscarCoincidenciaCatalogo(
+  pais: PaisCodigo,
+  trimmed: string,
+  signal?: AbortSignal,
+): Promise<ResultadoResolverCiudad | null> {
+  if (signal) return buscarCoincidenciaCatalogoRed(pais, trimmed, signal);
+  const clave = claveValidacion(pais, trimmed);
+  const hit = _validadas.get(clave);
+  if (hit) return hit;
+  const p = buscarCoincidenciaCatalogoRed(pais, trimmed);
+  _validadas.set(clave, p);
+  // Solo quedan guardadas las coincidencias: un "no coincide" puede ser una caída de red
+  // (los buscadores devuelven lista vacía si fallan) y tiene que poder reintentarse.
+  p.then(
+    (r) => {
+      if (r?.ok !== true) _validadas.delete(clave);
+    },
+    () => _validadas.delete(clave),
+  );
+  return p;
+}
+
+/**
  * Comprueba que el texto coincida con alguna opción devuelta por el buscador del país
  * (misma etiqueta que al elegir de la lista).
  */
-async function buscarCoincidenciaCatalogo(
+async function buscarCoincidenciaCatalogoRed(
   pais: PaisCodigo,
   trimmed: string,
   signal?: AbortSignal,

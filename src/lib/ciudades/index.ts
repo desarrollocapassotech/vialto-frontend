@@ -18,6 +18,7 @@ export { buscarCiudades } from './buscarCiudades';
 export {
   esEtiquetaCiudadValida,
   normalizarEtiquetaCiudad,
+  registrarCiudadElegida,
   resolverEtiquetaCiudadCatalogo,
   type ResultadoResolverCiudad,
 } from './validarCiudad';
