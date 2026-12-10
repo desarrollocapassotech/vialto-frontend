@@ -206,6 +206,8 @@ function CiudadComboboxBuscador({
       setLoading(true);
       buscarCiudades(pais, q, ac.signal)
         .then((rows) => {
+          // Una búsqueda vieja que vuelve tarde no pisa la lista de la actual.
+          if (ac.signal.aborted) return;
           setItems(rows);
           setHighlight(0);
         })

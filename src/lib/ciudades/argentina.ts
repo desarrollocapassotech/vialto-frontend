@@ -2,6 +2,7 @@ import type { CiudadOpcion } from './types';
 import { nominatimSearchUrl, nominatimFetch } from './nominatimRequest';
 
 const GEOREF_PATH = '/api/localidades';
+const GEOREF_TIMEOUT_MS = 4000;
 
 /** Siempre HTTPS: Georef expone CORS `*`; rutas relativas dependen del proxy de Vite y en preview devuelven el index.html del SPA. */
 function georefBaseUrl(): string {
@@ -26,10 +27,21 @@ async function buscarGeoref(query: string, signal?: AbortSignal): Promise<Ciudad
     campos: 'id,nombre,provincia.nombre',
   })}`;
 
-  const res = await fetch(url, { signal, credentials: 'omit' });
-  if (!res.ok) throw new Error(`Georef ${res.status}`);
-
-  const data = (await res.json()) as GeorefLocalidadesResponse;
+  // Georef a veces se cuelga (conecta y no responde): sin tope, el buscador esperaba
+  // minutos antes de mostrar lo de Nominatim (dic 2026). Pasado el tope se sigue sin Georef.
+  const ac = new AbortController();
+  const corte = window.setTimeout(() => ac.abort(), GEOREF_TIMEOUT_MS);
+  const alAbortar = () => ac.abort();
+  signal?.addEventListener('abort', alAbortar);
+  let data: GeorefLocalidadesResponse;
+  try {
+    const res = await fetch(url, { signal: ac.signal, credentials: 'omit' });
+    if (!res.ok) throw new Error(`Georef ${res.status}`);
+    data = (await res.json()) as GeorefLocalidadesResponse;
+  } finally {
+    window.clearTimeout(corte);
+    signal?.removeEventListener('abort', alAbortar);
+  }
   const list = data.localidades ?? [];
   const seen = new Set<string>();
   const out: CiudadOpcion[] = [];
