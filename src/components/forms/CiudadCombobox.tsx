@@ -1,7 +1,12 @@
 import type { CSSProperties } from 'react';
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { buscarCiudades, normalizarEtiquetaCiudad, type PaisCodigo } from '@/lib/ciudades';
+import {
+  buscarCiudades,
+  normalizarEtiquetaCiudad,
+  registrarCiudadElegida,
+  type PaisCodigo,
+} from '@/lib/ciudades';
 import { useDireccionesSugeridas } from '@/hooks/useDireccionesSugeridas';
 
 /** Sin acentos ni mayúsculas, para filtrar direcciones por lo que se escribe. */
@@ -263,8 +268,10 @@ function CiudadComboboxBuscador({
     return () => document.removeEventListener('mousedown', onDoc);
   }, []);
 
-  function pick(label: string) {
+  function pick(label: string, esCiudad: boolean) {
     const trimmed = label.trim();
+    // Elegida del buscador = válida: al validar el viaje no se vuelve a buscar.
+    if (esCiudad) registrarCiudadElegida(pais, trimmed);
     onChange(trimmed);
     setInputValue(trimmed);
     setOpen(false);
@@ -281,7 +288,7 @@ function CiudadComboboxBuscador({
           i === highlight ? 'bg-vialto-mist' : ''
         }`}
         onMouseDown={(e) => e.preventDefault()}
-        onClick={() => pick(it.label)}
+        onClick={() => pick(it.label, !it.id.startsWith('dir:'))}
       >
         {it.label}
       </button>
@@ -389,7 +396,7 @@ function CiudadComboboxBuscador({
           } else if (e.key === 'Enter') {
             e.preventDefault();
             const elegida = opciones[highlight] ?? opciones[0];
-            if (elegida) pick(elegida.label);
+            if (elegida) pick(elegida.label, !elegida.id.startsWith('dir:'));
           } else if (e.key === 'Escape') {
             setOpen(false);
           }
