@@ -43,7 +43,7 @@ export function CargarRemitoModal({
             Cargar remito
           </h2>
           <p className="mt-1 text-sm text-vialto-steel">
-            Elegí cómo querés adjuntar el documento. PDF o imagen, máximo 10 MB.
+            PDF o imagen, hasta 10 MB.
           </p>
         </div>
 

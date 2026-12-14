@@ -414,7 +414,7 @@ export function MovimientoCcDetalleModal({
   }
 
   // El número va siempre en el título (por eso no se repite en la franja de datos).
-  const titulo = `${editando ? 'Editar' : 'Ver'} ${nombre} — ${m.numeroComprobante?.trim() || 'sin comprobante'}`;
+  const titulo = `${editando ? 'Editar' : 'Ver'} ${nombre} · ${m.numeroComprobante?.trim() || 'sin comprobante'}`;
   const tipoNoObvio = !['VENTA', 'COMPRA', 'COBRO', 'PAGO'].includes(m.concepto);
 
   return (

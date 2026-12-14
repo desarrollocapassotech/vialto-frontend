@@ -54,6 +54,22 @@ export function canAccessCuentaCorriente(modules: string[]): boolean {
   return modules.some((m) => m.toLowerCase() === 'cuenta-corriente');
 }
 
+/**
+ * La empresa tiene forma de registrar que una factura se cobró: Cuenta corriente (cobros
+ * imputados) o "Marcar como cobrada" (switch de superadmin). Sin ninguna de las dos no se
+ * muestran cobro ni vencimiento de facturas (dic 2026): toda factura pasada de fecha
+ * quedaría "Vencida" para siempre sin forma de resolverlo.
+ */
+export function seguimientoCobroFacturas(
+  tenant: { modules?: readonly string[] | null; marcarCobradaHabilitada?: boolean } | null | undefined,
+): boolean {
+  if (!tenant) return false;
+  return (
+    tenant.marcarCobradaHabilitada === true ||
+    (tenant.modules ?? []).some((m) => m.toLowerCase() === 'cuenta-corriente')
+  );
+}
+
 export function canAccessStock(modules: string[]): boolean {
   return modules.some((m) => m.toLowerCase() === 'stock');
 }

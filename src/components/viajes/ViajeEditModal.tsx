@@ -1,4 +1,5 @@
 import { DireccionesSugeridasProvider } from "@/hooks/useDireccionesSugeridas";
+import { AyudaIcono } from "@/components/ui/AyudaIcono";
 import { useTransportistaLabels } from "@/hooks/useTransportistaLabels";
 import { labelTransporteViaje, transportistaEnFrase } from "@/lib/transportistaLabel";
 import { resolverPaisFijoViaje } from "@/lib/paisFijoViaje";
@@ -380,19 +381,19 @@ export function ViajeEditModal({
   // destino y cobro), sobre los campos del draft del viaje.
   const faltaPrincipal = draft
     ? faltantesClienteRow(
-        {
-          clienteId: draft.clienteId,
-          origen: draft.origen,
-          destinosRows: draft.destinosRows,
-          cantidadStr: draft.cantidadFactura,
-          precioUnitarioStr: draft.precioUnitarioFactura,
-          montoStr: draft.monto,
-          moneda: draft.monedaMonto,
-          productoItems: draft.productoItems,
-        } as unknown as ViajeClienteDraft,
-        opcionesFaltantes,
-        true,
-      )
+      {
+        clienteId: draft.clienteId,
+        origen: draft.origen,
+        destinosRows: draft.destinosRows,
+        cantidadStr: draft.cantidadFactura,
+        precioUnitarioStr: draft.precioUnitarioFactura,
+        montoStr: draft.monto,
+        moneda: draft.monedaMonto,
+        productoItems: draft.productoItems,
+      } as unknown as ViajeClienteDraft,
+      opcionesFaltantes,
+      true,
+    )
     : [];
   // Clientes adicionales: solo el cliente es obligatorio (cantidad y tarifa, juntas).
   const faltaAdicionales = draft ? faltantesPorFila(draft.clientesRows, opcionesFaltantes) : {};
@@ -556,27 +557,27 @@ export function ViajeEditModal({
   // el "Precio transporte" cargado. Con % IVA visible, se engrosa a pago neto / monto IVA.
   const pagoBrutoTransportista: number | null = desgloseActivo
     ? (draft.cantidadTransportista.trim() && draft.precioUnitarioTransportista.trim()
-        ? (Number(draft.cantidadTransportista.replace(",", ".")) || 0) *
-          (parseCurrencyForMoneda(
-            draft.precioUnitarioTransportista,
-            draft.monedaPrecioTransportistaExterno,
-          ) || 0)
-        : null)
+      ? (Number(draft.cantidadTransportista.replace(",", ".")) || 0) *
+      (parseCurrencyForMoneda(
+        draft.precioUnitarioTransportista,
+        draft.monedaPrecioTransportistaExterno,
+      ) || 0)
+      : null)
     : (draft.precioTransportistaExterno.trim()
-        ? (parseCurrencyForMoneda(
-            draft.precioTransportistaExterno,
-            draft.monedaPrecioTransportistaExterno,
-          ) ?? null)
-        : null);
+      ? (parseCurrencyForMoneda(
+        draft.precioTransportistaExterno,
+        draft.monedaPrecioTransportistaExterno,
+      ) ?? null)
+      : null);
   const pctIvaTransportista =
     Number(draft.precioTransportistaIvaIncluidoPct.replace(",", ".")) || 0;
   const pagoNetoTransportista =
     pagoBrutoTransportista != null
       ? engrosarConIva(
-          pagoBrutoTransportista,
-          pctIvaTransportista,
-          tramosTransportistaDraftToApi(draft.tramosTransportista),
-        )
+        pagoBrutoTransportista,
+        pctIvaTransportista,
+        tramosTransportistaDraftToApi(draft.tramosTransportista),
+      )
       : null;
   const montoIvaTransportista =
     pagoNetoTransportista != null && pagoBrutoTransportista != null
@@ -584,8 +585,8 @@ export function ViajeEditModal({
       : null;
 
   const readonlyMoneyClass =
-  // Importe calculado: se muestra como número (igual que el Total del alta), no como input.
-  "flex h-9 items-center text-right text-base font-semibold tabular-nums text-vialto-charcoal min-w-0";
+    // Importe calculado: se muestra como número (igual que el Total del alta), no como input.
+    "flex h-9 items-center text-right text-base font-semibold tabular-nums text-vialto-charcoal min-w-0";
   function fmtReadonlyMoney(n: number) {
     return "$ " + n.toLocaleString("es-AR", {
       minimumFractionDigits: 2,
@@ -688,11 +689,11 @@ export function ViajeEditModal({
     if (!muestraPagosTransportista) return null;
     const precioBase = desgloseActivo
       ? (pagoNetoTransportista != null
-          ? String(pagoNetoTransportista)
-          : (pagoBrutoTransportista != null ? String(pagoBrutoTransportista) : ""))
+        ? String(pagoNetoTransportista)
+        : (pagoBrutoTransportista != null ? String(pagoBrutoTransportista) : ""))
       : (pagoNetoTransportista != null
-          ? String(pagoNetoTransportista)
-          : draft.precioTransportistaExterno);
+        ? String(pagoNetoTransportista)
+        : draft.precioTransportistaExterno);
     return {
       transportistaId: draft.transportistaId,
       precioTransportistaExterno: precioBase,
@@ -712,9 +713,9 @@ export function ViajeEditModal({
     () =>
       pagosSaldoContext
         ? validarPagosTransportistaDraftForm({
-            ...pagosSaldoContext,
-            pagosTransportista: draft.pagosTransportista,
-          })
+          ...pagosSaldoContext,
+          pagosTransportista: draft.pagosTransportista,
+        })
         : null,
     [pagosSaldoContext, draft.pagosTransportista],
   );
@@ -762,73 +763,72 @@ export function ViajeEditModal({
                 </strong>
                 <p className="text-xs leading-relaxed">
                   {datosClienteBloqueados && datosTransporteBloqueados
-                    ? "Este viaje tiene comprobantes emitidos (factura y liquidación). Los campos de cliente, transportista y montos están bloqueados para evitar discrepancias. Si necesitás modificarlos, primero deberás anular los comprobantes."
+                    ? "Ya tiene factura y liquidación: cliente, transportista y montos no se pueden cambiar. Para cambiarlos, anulá los comprobantes."
                     : datosClienteBloqueados
-                      ? "Este viaje tiene una factura emitida. Los datos del cliente y los montos a cobrar están bloqueados para que no queden distintos de la factura; para modificarlos, primero anulá la factura. Los datos del transportista (cantidad, precio y pagos) se pueden seguir editando hasta liquidarlo."
-                      : "Este viaje tiene una liquidación emitida. Los datos del transportista y los montos a pagar están bloqueados para que no queden distintos de la liquidación; para modificarlos, primero anulá la liquidación. Los datos del cliente y el monto a facturar se pueden seguir editando hasta facturarlo."}
+                      ? "Ya está facturado: el cliente y lo que se cobra no se pueden cambiar. Para cambiarlos, anulá la factura. Lo del transportista sí se puede editar."
+                      : "Ya está liquidado: el transportista y lo que se le paga no se pueden cambiar. Para cambiarlos, anulá la liquidación. Lo del cliente sí se puede editar."}
                 </p>
               </div>
             )}
 
             {/* ID propio (y el 2, si la empresa lo usa) y Etapa en la misma fila. */}
             <div
-              className={`mb-4 grid gap-4 ${
-                [idPropio1Habilitado(tenant), idPropio2Habilitado(tenant)].filter(Boolean).length === 2
+              className={`mb-4 grid gap-4 ${[idPropio1Habilitado(tenant), idPropio2Habilitado(tenant)].filter(Boolean).length === 2
                   ? "md:grid-cols-3"
                   : idPropio1Habilitado(tenant) || idPropio2Habilitado(tenant)
                     ? "md:grid-cols-2"
                     : ""
-              }`}
+                }`}
             >
-            {idPropio1Habilitado(tenant) && (
-              // Un campo más del formulario (sin recuadro destacado ni texto de ayuda).
-              <div className="flex min-w-0 flex-col gap-1">
-                <span className={labelClass}>
-                  {labelIdentificacionPersonalizadaViajes(tenant)}{" "}
-                  {!idSistemaHabilitado(tenant) && (
-                    <span className="text-red-500">*</span>
-                  )}
-                </span>
-                <input
-                  type="text"
-                  value={draft.numeroIdentificacionPersonalizado}
-                  onChange={(e) =>
-                    setDraft((p) =>
-                      p
-                        ? {
+              {idPropio1Habilitado(tenant) && (
+                // Un campo más del formulario (sin recuadro destacado ni texto de ayuda).
+                <div className="flex min-w-0 flex-col gap-1">
+                  <span className={labelClass}>
+                    {labelIdentificacionPersonalizadaViajes(tenant)}{" "}
+                    {!idSistemaHabilitado(tenant) && (
+                      <span className="text-red-500">*</span>
+                    )}
+                  </span>
+                  <input
+                    type="text"
+                    value={draft.numeroIdentificacionPersonalizado}
+                    onChange={(e) =>
+                      setDraft((p) =>
+                        p
+                          ? {
                             ...p,
                             numeroIdentificacionPersonalizado: e.target.value,
                           }
-                        : p,
-                    )
-                  }
-                  placeholder="Ej: número de CTG"
-                  className="h-9 w-full border border-black/15 bg-white px-2 text-sm"
-                />
-              </div>
-            )}
+                          : p,
+                      )
+                    }
+                    placeholder="Ej: número de CTG"
+                    className="h-9 w-full border border-black/15 bg-white px-2 text-sm"
+                  />
+                </div>
+              )}
 
-            {idPropio2Habilitado(tenant) && (
-              <div className="flex min-w-0 flex-col gap-1">
-                <span className={labelClass}>{idPropio2Label(tenant)}</span>
-                <input
-                  type="text"
-                  value={draft.idPropio2}
-                  onChange={(e) =>
-                    setDraft((p) =>
-                      p
-                        ? {
+              {idPropio2Habilitado(tenant) && (
+                <div className="flex min-w-0 flex-col gap-1">
+                  <span className={labelClass}>{idPropio2Label(tenant)}</span>
+                  <input
+                    type="text"
+                    value={draft.idPropio2}
+                    onChange={(e) =>
+                      setDraft((p) =>
+                        p
+                          ? {
                             ...p,
                             idPropio2: e.target.value,
                           }
-                        : p,
-                    )
-                  }
-                  placeholder="Opcional"
-                  className={inputClass}
-                />
-              </div>
-            )}
+                          : p,
+                      )
+                    }
+                    placeholder="Opcional"
+                    className={inputClass}
+                  />
+                </div>
+              )}
 
               <div className="flex min-w-0 flex-col gap-1">
                 <span className={labelClass}>Etapa</span>
@@ -849,10 +849,10 @@ export function ViajeEditModal({
                 </select>
                 {(snapshotViaje.facturacionEstado === "facturado" ||
                   snapshotViaje.facturacionEstado === "cobrado") && (
-                  <span className="text-[10px] font-normal font-[family-name:var(--font-ui)] text-vialto-steel/75 tracking-wide">
-                    Factura: {numeroFacturaVisibleViaje(snapshotViaje) || "—"}
-                  </span>
-                )}
+                    <span className="text-[10px] font-normal font-[family-name:var(--font-ui)] text-vialto-steel/75 tracking-wide">
+                      Factura: {numeroFacturaVisibleViaje(snapshotViaje) || "—"}
+                    </span>
+                  )}
               </div>
             </div>
 
@@ -956,8 +956,9 @@ export function ViajeEditModal({
                     </div>
                     {isVisible("edicion_viaje", "productoItems") && (
                       <div className="flex flex-col gap-1">
-                        <span className={labelClass}>Carga</span>
                         <ViajeProductosLista
+                          labelCarga="Carga"
+                          labelClassName={labelClass}
                           groupId="viaje-edit"
                           value={draft.productoItems}
                           onChange={(items) =>
@@ -973,13 +974,13 @@ export function ViajeEditModal({
                                 productoItems: items,
                                 ...(autocompletar
                                   ? {
-                                      cantidadFactura: resolverCantidadConPesos(
-                                        p.cantidadFactura,
-                                        Boolean(p.cantidadFacturaManual),
-                                        items,
-                                        p.productoItems,
-                                      ),
-                                    }
+                                    cantidadFactura: resolverCantidadConPesos(
+                                      p.cantidadFactura,
+                                      Boolean(p.cantidadFacturaManual),
+                                      items,
+                                      p.productoItems,
+                                    ),
+                                  }
                                   : {}),
                               };
                             })
@@ -1012,10 +1013,10 @@ export function ViajeEditModal({
                               setDraft((p) =>
                                 p
                                   ? {
-                                      ...p,
-                                      cantidadFactura: val,
-                                      cantidadFacturaManual: val.trim() !== "",
-                                    }
+                                    ...p,
+                                    cantidadFactura: val,
+                                    cantidadFacturaManual: val.trim() !== "",
+                                  }
                                   : p,
                               );
                             }}
@@ -1037,13 +1038,13 @@ export function ViajeEditModal({
                                 setDraft((p) =>
                                   p
                                     ? {
-                                        ...p,
-                                        precioUnitarioFactura:
-                                          maskCurrencyForMoneda(
-                                            e.target.value,
-                                            p.monedaMonto,
-                                          ),
-                                      }
+                                      ...p,
+                                      precioUnitarioFactura:
+                                        maskCurrencyForMoneda(
+                                          e.target.value,
+                                          p.monedaMonto,
+                                        ),
+                                    }
                                     : p,
                                 )
                               }
@@ -1057,15 +1058,15 @@ export function ViajeEditModal({
                                 setDraft((p) =>
                                   p
                                     ? {
-                                        ...p,
-                                        monedaMonto: m,
-                                        precioUnitarioFactura:
-                                          preserveAmountOnMonedaChange(
-                                            p.precioUnitarioFactura,
-                                            p.monedaMonto,
-                                            m,
-                                          ),
-                                      }
+                                      ...p,
+                                      monedaMonto: m,
+                                      precioUnitarioFactura:
+                                        preserveAmountOnMonedaChange(
+                                          p.precioUnitarioFactura,
+                                          p.monedaMonto,
+                                          m,
+                                        ),
+                                    }
                                     : p,
                                 )
                               }
@@ -1112,12 +1113,12 @@ export function ViajeEditModal({
                               setDraft((p) =>
                                 p
                                   ? {
-                                      ...p,
-                                      monto: maskCurrencyForMoneda(
-                                        e.target.value,
-                                        p.monedaMonto,
-                                      ),
-                                    }
+                                    ...p,
+                                    monto: maskCurrencyForMoneda(
+                                      e.target.value,
+                                      p.monedaMonto,
+                                    ),
+                                  }
                                   : p,
                               )
                             }
@@ -1131,14 +1132,14 @@ export function ViajeEditModal({
                               setDraft((p) =>
                                 p
                                   ? {
-                                      ...p,
-                                      monedaMonto: m,
-                                      monto: preserveAmountOnMonedaChange(
-                                        p.monto,
-                                        p.monedaMonto,
-                                        m,
-                                      ),
-                                    }
+                                    ...p,
+                                    monedaMonto: m,
+                                    monto: preserveAmountOnMonedaChange(
+                                      p.monto,
+                                      p.monedaMonto,
+                                      m,
+                                    ),
+                                  }
                                   : p,
                               )
                             }
@@ -1203,12 +1204,12 @@ export function ViajeEditModal({
                     setDraft((p) =>
                       p
                         ? {
-                            ...p,
-                            clientesRows: [
-                              ...p.clientesRows,
-                              emptyClienteRow(),
-                            ],
-                          }
+                          ...p,
+                          clientesRows: [
+                            ...p.clientesRows,
+                            emptyClienteRow(),
+                          ],
+                        }
                         : p,
                     );
                   }}
@@ -1229,18 +1230,18 @@ export function ViajeEditModal({
                   <div className="grid gap-3">
                     {/* Fletero, chofer y vehículos en la misma fila. */}
                     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 sm:items-start">
-                    <div className="flex min-w-0 flex-col gap-1">
-                      <span className={labelClass}>{lblTransporte}</span>
-                      <TransportistaSearchSelect
-                        transportistas={todosTransportistas}
-                        value={draft.transportistaId}
-                        placeholderCerrado={tl.propio ? `Elegí ${transpFrase}…` : "Elegí un transporte / porteador…"}
-                        placeholderBuscar={tl.propio ? `Buscar ${transpFrase}…` : "Buscar transporte / porteador…"}
-                        emptyListChoiceLabel={tl.propio ? `Elegí ${transpFrase}…` : "Elegí un transporte / porteador…"}
-                        onChange={(id) =>
-                          setDraft((p) =>
-                            p
-                              ? {
+                      <div className="flex min-w-0 flex-col gap-1">
+                        <span className={labelClass}>{lblTransporte}</span>
+                        <TransportistaSearchSelect
+                          transportistas={todosTransportistas}
+                          value={draft.transportistaId}
+                          placeholderCerrado={tl.propio ? `Elegí ${transpFrase}…` : "Elegí un transporte / porteador…"}
+                          placeholderBuscar={tl.propio ? `Buscar ${transpFrase}…` : "Buscar transporte / porteador…"}
+                          emptyListChoiceLabel={tl.propio ? `Elegí ${transpFrase}…` : "Elegí un transporte / porteador…"}
+                          onChange={(id) =>
+                            setDraft((p) =>
+                              p
+                                ? {
                                   ...p,
                                   transportistaId: id,
                                   transportistaEfectivoId:
@@ -1248,61 +1249,61 @@ export function ViajeEditModal({
                                       ? ""
                                       : p.transportistaEfectivoId,
                                 }
-                              : p,
-                          )
-                        }
-                        inputClassName={inputClass}
-                        disabled={datosTransporteBloqueados || saving}
-                        aria-label={lblTransporte}
-                        onNuevo={
-                          getToken && !datosTransporteBloqueados
-                            ? () => setQuickCreate("transportista")
-                            : undefined
-                        }
-                      />
-                    </div>
-                    {isVisible("edicion_viaje", "choferExternoId") && (
-                      <div className="flex min-w-0 flex-col gap-1">
-                        <span className={labelClass}>Chofer</span>
-                        <ChoferSearchSelect
-                          choferes={choferesExterno}
-                          value={draft.choferExternoId}
-                          onChange={(id) =>
-                            setDraft((p) =>
-                              p ? { ...p, choferExternoId: id } : p,
+                                : p,
                             )
                           }
                           inputClassName={inputClass}
-                          aria-label="Chofer transporte / porteador"
+                          disabled={datosTransporteBloqueados || saving}
+                          aria-label={lblTransporte}
                           onNuevo={
-                            getToken
-                              ? () => setQuickCreate("chofer-ext")
+                            getToken && !datosTransporteBloqueados
+                              ? () => setQuickCreate("transportista")
                               : undefined
                           }
                         />
                       </div>
-                    )}
-                    {isVisible("edicion_viaje", "vehiculosRows") && (
-                      // Envuelto: la lista trae `md:col-span-*` para otros layouts.
-                      <div className="min-w-0">
-                        <ViajeVehiculosLista
-                          groupId={`viaje-modal-ext-${draft.numero || "e"}`}
-                          crearVehiculoHref={crearVehiculoHref}
-                          rows={draft.vehiculosRows}
-                          onChange={(rows) =>
-                            setDraft((p) =>
-                              p ? { ...p, vehiculosRows: rows } : p,
-                            )
-                          }
-                          vehiculos={todosVehiculos}
-                          alMenosUno={false}
-                          getToken={getToken}
-                          tenantId={tenantId}
-                          onVehiculoCreado={onVehiculoCreado}
-                          quickCreateStacked
-                        />
-                      </div>
-                    )}
+                      {isVisible("edicion_viaje", "choferExternoId") && (
+                        <div className="flex min-w-0 flex-col gap-1">
+                          <span className={labelClass}>Chofer</span>
+                          <ChoferSearchSelect
+                            choferes={choferesExterno}
+                            value={draft.choferExternoId}
+                            onChange={(id) =>
+                              setDraft((p) =>
+                                p ? { ...p, choferExternoId: id } : p,
+                              )
+                            }
+                            inputClassName={inputClass}
+                            aria-label="Chofer transporte / porteador"
+                            onNuevo={
+                              getToken
+                                ? () => setQuickCreate("chofer-ext")
+                                : undefined
+                            }
+                          />
+                        </div>
+                      )}
+                      {isVisible("edicion_viaje", "vehiculosRows") && (
+                        // Envuelto: la lista trae `md:col-span-*` para otros layouts.
+                        <div className="min-w-0">
+                          <ViajeVehiculosLista
+                            groupId={`viaje-modal-ext-${draft.numero || "e"}`}
+                            crearVehiculoHref={crearVehiculoHref}
+                            rows={draft.vehiculosRows}
+                            onChange={(rows) =>
+                              setDraft((p) =>
+                                p ? { ...p, vehiculosRows: rows } : p,
+                              )
+                            }
+                            vehiculos={todosVehiculos}
+                            alMenosUno={false}
+                            getToken={getToken}
+                            tenantId={tenantId}
+                            onVehiculoCreado={onVehiculoCreado}
+                            quickCreateStacked
+                          />
+                        </div>
+                      )}
                     </div>
                     {draft.transportistaId && (
                       <div className="flex flex-col gap-2 rounded border border-black/10 bg-vialto-mist/40 px-3 py-3">
@@ -1323,10 +1324,10 @@ export function ViajeEditModal({
                                 setDraft((p) =>
                                   p
                                     ? {
-                                        ...p,
-                                        realizaFlete: true,
-                                        transportistaEfectivoId: "",
-                                      }
+                                      ...p,
+                                      realizaFlete: true,
+                                      transportistaEfectivoId: "",
+                                    }
                                     : p,
                                 );
                               }}
@@ -1371,11 +1372,10 @@ export function ViajeEditModal({
                                 );
                               }}
                               disabled={datosTransporteBloqueados || saving}
-                              inputClassName={`${inputClass}${
-                                transportistaEfectivoError
+                              inputClassName={`${inputClass}${transportistaEfectivoError
                                   ? " border-red-400"
                                   : ""
-                              }`}
+                                }`}
                               aria-label={`${tl.singular} que realiza el flete`}
                               onNuevo={
                                 getToken && !datosTransporteBloqueados
@@ -1405,9 +1405,9 @@ export function ViajeEditModal({
                                 setDraft((p) =>
                                   p
                                     ? {
-                                        ...p,
-                                        cantidadTransportista: e.target.value,
-                                      }
+                                      ...p,
+                                      cantidadTransportista: e.target.value,
+                                    }
                                     : p,
                                 )
                               }
@@ -1428,13 +1428,13 @@ export function ViajeEditModal({
                                   setDraft((p) =>
                                     p
                                       ? {
-                                          ...p,
-                                          precioUnitarioTransportista:
-                                            maskCurrencyForMoneda(
-                                              e.target.value,
-                                              p.monedaPrecioTransportistaExterno,
-                                            ),
-                                        }
+                                        ...p,
+                                        precioUnitarioTransportista:
+                                          maskCurrencyForMoneda(
+                                            e.target.value,
+                                            p.monedaPrecioTransportistaExterno,
+                                          ),
+                                      }
                                       : p,
                                   )
                                 }
@@ -1448,15 +1448,15 @@ export function ViajeEditModal({
                                   setDraft((p) =>
                                     p
                                       ? {
-                                          ...p,
-                                          monedaPrecioTransportistaExterno: m,
-                                          precioUnitarioTransportista:
-                                            preserveAmountOnMonedaChange(
-                                              p.precioUnitarioTransportista,
-                                              p.monedaPrecioTransportistaExterno,
-                                              m,
-                                            ),
-                                        }
+                                        ...p,
+                                        monedaPrecioTransportistaExterno: m,
+                                        precioUnitarioTransportista:
+                                          preserveAmountOnMonedaChange(
+                                            p.precioUnitarioTransportista,
+                                            p.monedaPrecioTransportistaExterno,
+                                            m,
+                                          ),
+                                      }
                                       : p,
                                   )
                                 }
@@ -1466,7 +1466,10 @@ export function ViajeEditModal({
                           </div>
                           {ivaTransportistaVisible && (
                             <div className="flex min-w-0 flex-col gap-1">
-                              <span className={labelClass}>% de IVA</span>
+                              <span className={`${labelClass} flex items-center gap-1`}>
+                                % de IVA
+                                <AyudaIcono texto="Dejalo en 0 si el transportista no suma IVA al cobrar." />
+                              </span>
                               <input
                                 type="text"
                                 inputMode="decimal"
@@ -1477,20 +1480,16 @@ export function ViajeEditModal({
                                   setDraft((p) =>
                                     p
                                       ? {
-                                          ...p,
-                                          precioTransportistaIvaIncluidoPct:
-                                            e.target.value,
-                                        }
+                                        ...p,
+                                        precioTransportistaIvaIncluidoPct:
+                                          e.target.value,
+                                      }
                                       : p,
                                   )
                                 }
                                 placeholder="0"
                                 className={`${inputClass} text-right tabular-nums`}
                               />
-                              <p className="text-xs text-vialto-steel">
-                                Dejalo en 0 si el transportista no suma IVA al
-                                cobrar.
-                              </p>
                             </div>
                           )}
                           <div className="flex min-w-0 flex-col gap-1">
@@ -1500,9 +1499,7 @@ export function ViajeEditModal({
                                 {pagoBrutoTransportista != null ? (
                                   fmtReadonlyMoney(pagoBrutoTransportista)
                                 ) : (
-                                  <span className="text-xs font-normal text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
-                                    Pendiente
-                                  </span>
+                                  <span className="text-vialto-steel/50">$ 0,00</span>
                                 )}
                               </span>
                             </div>
@@ -1517,9 +1514,7 @@ export function ViajeEditModal({
                                   {pagoNetoTransportista != null ? (
                                     fmtReadonlyMoney(pagoNetoTransportista)
                                   ) : (
-                                    <span className="text-xs font-normal text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
-                                      Pendiente
-                                    </span>
+                                    <span className="text-vialto-steel/50">$ 0,00</span>
                                   )}
                                 </span>
                               </div>
@@ -1531,9 +1526,7 @@ export function ViajeEditModal({
                                   {montoIvaTransportista != null ? (
                                     fmtReadonlyMoney(montoIvaTransportista)
                                   ) : (
-                                    <span className="text-xs font-normal text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
-                                      Pendiente
-                                    </span>
+                                    <span className="text-vialto-steel/50">$ 0,00</span>
                                   )}
                                 </span>
                               </div>
@@ -1561,13 +1554,13 @@ export function ViajeEditModal({
                                   setDraft((p) =>
                                     p
                                       ? {
-                                          ...p,
-                                          precioTransportistaExterno:
-                                            maskCurrencyForMoneda(
-                                              e.target.value,
-                                              p.monedaPrecioTransportistaExterno,
-                                            ),
-                                        }
+                                        ...p,
+                                        precioTransportistaExterno:
+                                          maskCurrencyForMoneda(
+                                            e.target.value,
+                                            p.monedaPrecioTransportistaExterno,
+                                          ),
+                                      }
                                       : p,
                                   )
                                 }
@@ -1581,15 +1574,15 @@ export function ViajeEditModal({
                                   setDraft((p) =>
                                     p
                                       ? {
-                                          ...p,
-                                          monedaPrecioTransportistaExterno: m,
-                                          precioTransportistaExterno:
-                                            preserveAmountOnMonedaChange(
-                                              p.precioTransportistaExterno,
-                                              p.monedaPrecioTransportistaExterno,
-                                              m,
-                                            ),
-                                        }
+                                        ...p,
+                                        monedaPrecioTransportistaExterno: m,
+                                        precioTransportistaExterno:
+                                          preserveAmountOnMonedaChange(
+                                            p.precioTransportistaExterno,
+                                            p.monedaPrecioTransportistaExterno,
+                                            m,
+                                          ),
+                                      }
                                       : p,
                                   )
                                 }
@@ -1599,7 +1592,10 @@ export function ViajeEditModal({
                           </div>
                           {ivaTransportistaVisible && (
                             <div className="flex min-w-0 flex-col gap-1">
-                              <span className={labelClass}>% de IVA</span>
+                              <span className={`${labelClass} flex items-center gap-1`}>
+                                % de IVA
+                                <AyudaIcono texto="Dejalo en 0 si el transportista no suma IVA al cobrar." />
+                              </span>
                               <input
                                 type="text"
                                 inputMode="decimal"
@@ -1610,20 +1606,16 @@ export function ViajeEditModal({
                                   setDraft((p) =>
                                     p
                                       ? {
-                                          ...p,
-                                          precioTransportistaIvaIncluidoPct:
-                                            e.target.value,
-                                        }
+                                        ...p,
+                                        precioTransportistaIvaIncluidoPct:
+                                          e.target.value,
+                                      }
                                       : p,
                                   )
                                 }
                                 placeholder="0"
                                 className={`${inputClass} text-right tabular-nums`}
                               />
-                              <p className="text-xs text-vialto-steel">
-                                Dejalo en 0 si el transportista no suma IVA al
-                                cobrar.
-                              </p>
                             </div>
                           )}
                         </div>
@@ -1636,9 +1628,7 @@ export function ViajeEditModal({
                                   {pagoBrutoTransportista != null ? (
                                     fmtReadonlyMoney(pagoBrutoTransportista)
                                   ) : (
-                                    <span className="text-xs font-normal text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
-                                      Pendiente
-                                    </span>
+                                    <span className="text-vialto-steel/50">$ 0,00</span>
                                   )}
                                 </span>
                               </div>
@@ -1650,9 +1640,7 @@ export function ViajeEditModal({
                                   {pagoNetoTransportista != null ? (
                                     fmtReadonlyMoney(pagoNetoTransportista)
                                   ) : (
-                                    <span className="text-xs font-normal text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
-                                      Pendiente
-                                    </span>
+                                    <span className="text-vialto-steel/50">$ 0,00</span>
                                   )}
                                 </span>
                               </div>
@@ -1664,9 +1652,7 @@ export function ViajeEditModal({
                                   {montoIvaTransportista != null ? (
                                     fmtReadonlyMoney(montoIvaTransportista)
                                   ) : (
-                                    <span className="text-xs font-normal text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
-                                      Pendiente
-                                    </span>
+                                    <span className="text-vialto-steel/50">$ 0,00</span>
                                   )}
                                 </span>
                               </div>
@@ -1690,7 +1676,7 @@ export function ViajeEditModal({
                 // Con flota propia, chofer y vehículos van en la misma fila que las opciones.
                 alLadoPropio={
                   isVisible("edicion_viaje", "choferId") ||
-                  isVisible("edicion_viaje", "vehiculosRows") ? (
+                    isVisible("edicion_viaje", "vehiculosRows") ? (
                     <div className="grid gap-3 sm:grid-cols-2 sm:items-start">
                       {isVisible("edicion_viaje", "choferId") && (
                         <div className="flex min-w-0 flex-col gap-1">
@@ -1778,41 +1764,41 @@ export function ViajeEditModal({
 
               {(isVisible("edicion_viaje", "kmRecorridos") ||
                 isVisible("edicion_viaje", "litrosConsumidos")) && (
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:col-span-2 lg:col-span-3">
-                  {isVisible("edicion_viaje", "kmRecorridos") && (
-                    <div className="flex flex-col gap-1">
-                      <span className={labelClass}>Km recorridos</span>
-                      <input
-                        type="number"
-                        value={draft.kmRecorridos}
-                        onChange={(e) =>
-                          setDraft((p) =>
-                            p ? { ...p, kmRecorridos: e.target.value } : p,
-                          )
-                        }
-                        placeholder="0"
-                        className={inputClass}
-                      />
-                    </div>
-                  )}
-                  {isVisible("edicion_viaje", "litrosConsumidos") && (
-                    <div className="flex flex-col gap-1">
-                      <span className={labelClass}>Litros consumidos</span>
-                      <input
-                        type="number"
-                        value={draft.litrosConsumidos}
-                        onChange={(e) =>
-                          setDraft((p) =>
-                            p ? { ...p, litrosConsumidos: e.target.value } : p,
-                          )
-                        }
-                        placeholder="0"
-                        className={inputClass}
-                      />
-                    </div>
-                  )}
-                </div>
-              )}
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:col-span-2 lg:col-span-3">
+                    {isVisible("edicion_viaje", "kmRecorridos") && (
+                      <div className="flex flex-col gap-1">
+                        <span className={labelClass}>Km recorridos</span>
+                        <input
+                          type="number"
+                          value={draft.kmRecorridos}
+                          onChange={(e) =>
+                            setDraft((p) =>
+                              p ? { ...p, kmRecorridos: e.target.value } : p,
+                            )
+                          }
+                          placeholder="0"
+                          className={inputClass}
+                        />
+                      </div>
+                    )}
+                    {isVisible("edicion_viaje", "litrosConsumidos") && (
+                      <div className="flex flex-col gap-1">
+                        <span className={labelClass}>Litros consumidos</span>
+                        <input
+                          type="number"
+                          value={draft.litrosConsumidos}
+                          onChange={(e) =>
+                            setDraft((p) =>
+                              p ? { ...p, litrosConsumidos: e.target.value } : p,
+                            )
+                          }
+                          placeholder="0"
+                          className={inputClass}
+                        />
+                      </div>
+                    )}
+                  </div>
+                )}
 
               <ViajeDatosRemitoFieldset
                 className="md:col-span-2 lg:col-span-3"
@@ -1831,7 +1817,7 @@ export function ViajeEditModal({
 
               {isVisible("edicion_viaje", "detalleCarga") && (
                 <div className="flex flex-col gap-1 md:col-span-2 lg:col-span-3">
-                  <span className={labelClass}>Detalle adicional</span>
+                  <span className={labelClass}>Detalle de la mercadería</span>
                   <textarea
                     value={draft.detalleCarga}
                     onChange={(e) =>
@@ -1839,7 +1825,7 @@ export function ViajeEditModal({
                         p ? { ...p, detalleCarga: e.target.value } : p,
                       )
                     }
-                    placeholder="Notas extra: bultos, temperatura, precinto, etc."
+                    placeholder="Ej.: 20 pallets, refrigerado, precinto 1234"
                     className="min-h-24 border border-black/15 bg-white px-2 py-2 text-sm"
                   />
                 </div>
@@ -1855,7 +1841,7 @@ export function ViajeEditModal({
                         p ? { ...p, observaciones: e.target.value } : p,
                       )
                     }
-                    placeholder="Notas adicionales"
+                    placeholder="Cualquier otra nota del viaje"
                     className="min-h-24 border border-black/15 bg-white px-2 py-2 text-sm"
                   />
                 </div>
@@ -1874,25 +1860,25 @@ export function ViajeEditModal({
                   {/* Con liquidación vigente los gastos quedan fijos (el backend los
                       rechaza: están en CAMPOS_FISCALES_TRANSPORTE). */}
                   {!datosTransporteBloqueados && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setDraft((p) =>
-                        p
-                          ? {
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setDraft((p) =>
+                          p
+                            ? {
                               ...p,
                               otrosGastos: [
                                 ...p.otrosGastos,
                                 emptyOtroGasto(gastoAutor),
                               ],
                             }
-                          : p,
-                      )
-                    }
-                    className="mt-2 text-xs uppercase tracking-wider px-3 py-1 border border-black/20 hover:bg-vialto-mist"
-                  >
-                    + Agregar gasto
-                  </button>
+                            : p,
+                        )
+                      }
+                      className="mt-2 text-xs uppercase tracking-wider px-3 py-1 border border-black/20 hover:bg-vialto-mist"
+                    >
+                      + Agregar gasto
+                    </button>
                   )}
                 </div>
               )}
@@ -1938,14 +1924,14 @@ export function ViajeEditModal({
                         setDraft((p) =>
                           p
                             ? {
-                                ...p,
-                                pagosTransportista: [
-                                  ...p.pagosTransportista,
-                                  emptyPagoTransportista(
-                                    p.monedaPrecioTransportistaExterno,
-                                  ),
-                                ],
-                              }
+                              ...p,
+                              pagosTransportista: [
+                                ...p.pagosTransportista,
+                                emptyPagoTransportista(
+                                  p.monedaPrecioTransportistaExterno,
+                                ),
+                              ],
+                            }
                             : p,
                         )
                       }
@@ -2062,11 +2048,11 @@ export function ViajeEditModal({
               setDraft((prev) =>
                 prev
                   ? {
-                      ...prev,
-                      destinosRows: prev.destinosRows.map((r, i) =>
-                        i === idx ? { ...r, pais: codigo, etiqueta: "" } : r,
-                      ),
-                    }
+                    ...prev,
+                    destinosRows: prev.destinosRows.map((r, i) =>
+                      i === idx ? { ...r, pais: codigo, etiqueta: "" } : r,
+                    ),
+                  }
                   : prev,
               );
             } else if (target.kind === "origen-cliente") {
@@ -2074,11 +2060,11 @@ export function ViajeEditModal({
               setDraft((prev) =>
                 prev
                   ? {
-                      ...prev,
-                      clientesRows: prev.clientesRows.map((r, i) =>
-                        i === ci ? { ...r, paisOrigen: codigo, origen: "" } : r,
-                      ),
-                    }
+                    ...prev,
+                    clientesRows: prev.clientesRows.map((r, i) =>
+                      i === ci ? { ...r, paisOrigen: codigo, origen: "" } : r,
+                    ),
+                  }
                   : prev,
               );
             } else {
@@ -2086,20 +2072,20 @@ export function ViajeEditModal({
               setDraft((prev) =>
                 prev
                   ? {
-                      ...prev,
-                      clientesRows: prev.clientesRows.map((r, i) =>
-                        i === clienteIndex
-                          ? {
-                              ...r,
-                              destinosRows: r.destinosRows.map((d, j) =>
-                                j === destinoIndex
-                                  ? { ...d, pais: codigo, etiqueta: "" }
-                                  : d,
-                              ),
-                            }
-                          : r,
-                      ),
-                    }
+                    ...prev,
+                    clientesRows: prev.clientesRows.map((r, i) =>
+                      i === clienteIndex
+                        ? {
+                          ...r,
+                          destinosRows: r.destinosRows.map((d, j) =>
+                            j === destinoIndex
+                              ? { ...d, pais: codigo, etiqueta: "" }
+                              : d,
+                          ),
+                        }
+                        : r,
+                    ),
+                  }
                   : prev,
               );
             }

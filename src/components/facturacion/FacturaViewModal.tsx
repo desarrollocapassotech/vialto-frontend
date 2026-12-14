@@ -314,13 +314,14 @@ export function FacturaViewModal({
     !anulada &&
     !tieneCaeOriginal;
   const puedeAnular =
-    hasArca &&
-    factura.tipo === 'cliente' &&
     !anulada &&
-    tieneCaeOriginal &&
-    (factura.arcaEstado === 'autorizado' ||
-      factura.arcaEstado === 'pendiente_cae' ||
-      factura.arcaEstado === 'error');
+    factura.tipo === 'cliente' &&
+    ((hasArca &&
+      tieneCaeOriginal &&
+      (factura.arcaEstado === 'autorizado' ||
+        factura.arcaEstado === 'pendiente_cae' ||
+        factura.arcaEstado === 'error')) ||
+      !hasArcaTenant);
   // Con ARCA solo se edita un borrador: una factura emitida se corrige anulándola y volviendo
   // a emitir (el backend también lo rechaza). Sin ARCA no hay estados de emisión.
   const puedeEditar = facturaEditable(factura);

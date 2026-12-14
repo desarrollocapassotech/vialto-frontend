@@ -30,6 +30,7 @@ import {
   ViajeSubtotalTooltip,
 } from "@/components/liquidaciones/ViajeDetallePdfTooltip";
 import { ComprobanteAdjuntoField } from "@/components/shared/ComprobanteAdjuntoField";
+import { AyudaIcono } from "@/components/ui/AyudaIcono";
 import { AmbienteTestBadge } from "@/components/liquidaciones/AmbienteTestBadge";
 import { EmisorArcaResumen } from "@/components/facturacion/EmisorArcaResumen";
 import { ParteFacturaResumen } from "@/components/facturacion/ParteFacturaResumen";
@@ -441,6 +442,8 @@ export function CrearLiquidacionManualModal({
   useEffect(() => {
     if (fechaComprobante) setFaltaFechaComprobante(false);
   }, [fechaComprobante]);
+  // El botón de guardar queda siempre activo: si falta el transportista se marca en rojo.
+  const [faltaTransportista, setFaltaTransportista] = useState(false);
   // Liquidación manual (empresa con ARCA, transportista monotributista): la factura del
   // transportista va por separado — tipo, punto de venta, número y fecha (Libro IVA).
   const [cbteProveedor, setCbteProveedor] = useState<ComprobanteManualDraft>(() =>
@@ -1147,8 +1150,20 @@ export function CrearLiquidacionManualModal({
       ? periodoHasta
       : (periodoHasta || effectivePeriodoDesde || hoyArgentinaIso());
 
-    if (showFechaDesde && !periodoDesde) return;
-    if (showFechaHasta && !periodoHasta) return;
+    const faltaT = !transportistaId;
+    const faltaF = (campoNumeroEnFila || numeroAutomatico) && !fechaComprobante;
+    if (
+      faltaT ||
+      faltaF ||
+      (showFechaDesde && !periodoDesde) ||
+      (showFechaHasta && !periodoHasta)
+    ) {
+      setFaltaTransportista(faltaT);
+      setFaltaFechaComprobante(faltaF);
+      setError(null);
+      requestAnimationFrame(() => setError("Completá los campos marcados en rojo."));
+      return;
+    }
     if (
       showFechaDesde &&
       showFechaHasta &&
@@ -1534,7 +1549,6 @@ export function CrearLiquidacionManualModal({
     !periodoInvalido &&
     !bloqueadoUsd &&
     (viajeInicial ? true : selectedViajeIds.size > 0);
-  const canSubmit = canSubmitBase && missingHiddenFields.length === 0;
   const ptoVentaNumPreview = Number(ptoVenta);
   const ptoVentaInvalidoPreview =
     !ptoVenta.trim() ||
@@ -1720,13 +1734,12 @@ export function CrearLiquidacionManualModal({
                     detalleAbierto ? "lg:border-r lg:border-black/10" : ""
                   }`}
                 >
-                  {/* Una sola fila: sin ARCA, número de comprobante + transportista + comisión + IVA
-                      (mismo orden que Nueva factura); con ARCA, transportista + fecha de emisión +
-                      comisión + IVA. */}
+                  {/* Sin ARCA: dos filas como Nueva factura (ver abajo). Con ARCA, una fila:
+                      transportista + fecha de emisión + comisión + IVA. */}
                   <div
                     className={`grid grid-cols-1 gap-3 ${
                       campoNumeroEnFila
-                        ? "items-start sm:grid-cols-2 lg:grid-cols-[auto_minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]"
+                        ? "items-start sm:grid-cols-2 lg:grid-cols-[auto_minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)]"
                         : comprobanteInternoArca
                           ? "items-start sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto]"
                           : conArca
@@ -1734,8 +1747,75 @@ export function CrearLiquidacionManualModal({
                             : "sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]"
                     }`}
                   >
-                    {/* Sin ARCA: archivo + número de comprobante a la izquierda, como en Nueva factura. */}
-                    {campoNumeroEnFila && renderAdjunto()}
+                    <div className={campoNumeroEnFila ? "lg:col-span-2" : undefined}>
+                      <label className={labelClass}>
+                        {tl.singular} <span className="text-red-500">*</span>
+                      </label>
+                      {existente || (viajeInicial && !elegirTransportistaEnViaje) ? (
+                        <div className="rounded border border-black/10 bg-vialto-mist px-3 py-2 text-sm text-vialto-charcoal">
+                          {transportistaNombre}
+                        </div>
+                      ) : (
+                        /* Con buscador (nombre o CUIT). Desde un viaje: solo sus transportistas,
+                           con el rol en el nombre; si no, los activos. */
+                        <TransportistaSearchSelect
+                          transportistas={transportistasSelect}
+                          value={transportistaId}
+                          onChange={(id) => {
+                            setTransportistaId(id);
+                            if (id) setFaltaTransportista(false);
+                          }}
+                          incluirInactivos={Boolean(viajeInicial)}
+                          inputClassName={conBordeError(inputClass, faltaTransportista)}
+                          placeholderCerrado={`Elegí un ${tFrase}…`}
+                          placeholderBuscar={`Buscar ${tFrase}…`}
+                          emptyListChoiceLabel={`Elegí un ${tFrase}…`}
+                          aria-label={tl.singular}
+                        />
+                      )}
+                      <FaltaCampo show={faltaTransportista} />
+                      {!existente && hasLiquidoProductoArca && !esMonotributo && (
+                        <label className="mt-1.5 inline-flex cursor-pointer items-center gap-1.5 self-start text-[11px] text-vialto-steel">
+                          <input
+                            type="checkbox"
+                            className="h-3.5 w-3.5 border-black/20"
+                            checked={numeroAutomatico}
+                            disabled={submitting}
+                            onChange={(e) => {
+                              const auto = e.target.checked;
+                              setNumeroAutomatico(auto);
+                              if (auto) {
+                                setCbteProveedorErrores({});
+                                const fecha = fechaEmision || cbteProveedor.fecha;
+                                if (fecha) setFechaComprobante(fecha);
+                              } else {
+                                if (fechaComprobante && !fechaEmision) setFechaEmision(fechaComprobante);
+                              }
+                            }}
+                          />
+                          Comprobante interno
+                        </label>
+                      )}
+                    </div>
+                    {campoNumeroEnFila && (
+                      <div className="grid gap-0.5">
+                        <label htmlFor="fechaComprobanteProveedor" className={labelClass}>
+                          Fecha del comprobante <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          id="fechaComprobanteProveedor"
+                          type="date"
+                          value={fechaComprobante}
+                          onChange={(e) => setFechaComprobante(e.target.value)}
+                          className={conBordeError(inputClass, faltaFechaComprobante)}
+                          disabled={submitting}
+                        />
+                        <FaltaCampo show={faltaFechaComprobante} />
+                      </div>
+                    )}
+                    {/* Sin ARCA, armado como Nueva factura (dic 2026): 1ra fila transportista + fecha
+                        (como cliente + fechas), 2da fila archivo + número + comisión + IVA. */}
+                    {campoNumeroEnFila && <div className="lg:col-start-1">{renderAdjunto()}</div>}
                     {campoNumeroEnFila &&
                       (existente ? (
                         <div>
@@ -1778,68 +1858,6 @@ export function CrearLiquidacionManualModal({
                           getToken={getToken}
                         />
                       ))}
-                    {campoNumeroEnFila && (
-                      <div className="grid gap-0.5">
-                        <label htmlFor="fechaComprobanteProveedor" className={labelClass}>
-                          Fecha del comprobante <span className="text-red-500">*</span>
-                        </label>
-                        <input
-                          id="fechaComprobanteProveedor"
-                          type="date"
-                          value={fechaComprobante}
-                          onChange={(e) => setFechaComprobante(e.target.value)}
-                          className={conBordeError(inputClass, faltaFechaComprobante)}
-                          disabled={submitting}
-                        />
-                        <FaltaCampo show={faltaFechaComprobante} />
-                      </div>
-                    )}
-                    <div>
-                      <label className={labelClass}>
-                        {tl.singular} <span className="text-red-500">*</span>
-                      </label>
-                      {existente || (viajeInicial && !elegirTransportistaEnViaje) ? (
-                        <div className="rounded border border-black/10 bg-vialto-mist px-3 py-2 text-sm text-vialto-charcoal">
-                          {transportistaNombre}
-                        </div>
-                      ) : (
-                        /* Con buscador (nombre o CUIT). Desde un viaje: solo sus transportistas,
-                           con el rol en el nombre; si no, los activos. */
-                        <TransportistaSearchSelect
-                          transportistas={transportistasSelect}
-                          value={transportistaId}
-                          onChange={setTransportistaId}
-                          incluirInactivos={Boolean(viajeInicial)}
-                          inputClassName={inputClass}
-                          placeholderCerrado={`Elegí un ${tFrase}…`}
-                          placeholderBuscar={`Buscar ${tFrase}…`}
-                          emptyListChoiceLabel={`Elegí un ${tFrase}…`}
-                          aria-label={tl.singular}
-                        />
-                      )}
-                      {!existente && hasLiquidoProductoArca && !esMonotributo && (
-                        <label className="mt-1.5 inline-flex cursor-pointer items-center gap-1.5 self-start text-[11px] text-vialto-steel">
-                          <input
-                            type="checkbox"
-                            className="h-3.5 w-3.5 border-black/20"
-                            checked={numeroAutomatico}
-                            disabled={submitting}
-                            onChange={(e) => {
-                              const auto = e.target.checked;
-                              setNumeroAutomatico(auto);
-                              if (auto) {
-                                setCbteProveedorErrores({});
-                                const fecha = fechaEmision || cbteProveedor.fecha;
-                                if (fecha) setFechaComprobante(fecha);
-                              } else {
-                                if (fechaComprobante && !fechaEmision) setFechaEmision(fechaComprobante);
-                              }
-                            }}
-                          />
-                          Comprobante interno
-                        </label>
-                      )}
-                    </div>
                     {/* Con ARCA + comprobante interno (no monotributista): número interno y fecha al lado del transportista */}
                     {comprobanteInternoArca && (
                       <NumeroComprobanteField
@@ -1954,8 +1972,9 @@ export function CrearLiquidacionManualModal({
                   {/* Proveedor para contrato (opciones dinámicas configuradas por superadmin) */}
                   {opcionesProveedor && opcionesProveedor.length > 0 && (
                     <div>
-                      <label htmlFor="proveedorContrato" className={labelClass}>
+                      <label htmlFor="proveedorContrato" className={`${labelClass.replace("block", "flex")} items-center gap-1.5`}>
                         Proveedor para contrato
+                        <AyudaIcono texto="Nombre de la empresa que figura en el título del contrato PDF." />
                       </label>
                       <select
                         id="proveedorContrato"
@@ -1969,9 +1988,6 @@ export function CrearLiquidacionManualModal({
                           </option>
                         ))}
                       </select>
-                      <p className="mt-1 text-xs text-vialto-steel">
-                        Determina el nombre de la empresa que figurará en el título del contrato PDF.
-                      </p>
                     </div>
                   )}
 
@@ -2030,23 +2046,6 @@ export function CrearLiquidacionManualModal({
                       )}
                     </div>
                   )}
-
-                  <ConceptosLiquidacionLineasEditor
-                    getToken={getToken}
-                    lineas={conceptosLineas}
-                    autoFillBlockedConcepts={true}
-                    viajesDisponibles={selectedViajes.map((v) => ({
-                      id: v.id,
-                      numero: numeroVisibleViaje(v),
-                    }))}
-                    onChange={(next) => {
-                      setConceptosLineas(next);
-                      setConceptosIncomplete([]);
-                    }}
-                    disabled={submitting}
-                    incompleteIndices={conceptosIncomplete}
-                    mostrarEfectoNeto={false}
-                  />
 
                   {viajeInicial && (
                     <div>
@@ -2185,6 +2184,23 @@ export function CrearLiquidacionManualModal({
                       />
                     </div>
                   )}
+
+                  <ConceptosLiquidacionLineasEditor
+                    getToken={getToken}
+                    lineas={conceptosLineas}
+                    autoFillBlockedConcepts={true}
+                    viajesDisponibles={selectedViajes.map((v) => ({
+                      id: v.id,
+                      numero: numeroVisibleViaje(v),
+                    }))}
+                    onChange={(next) => {
+                      setConceptosLineas(next);
+                      setConceptosIncomplete([]);
+                    }}
+                    disabled={submitting}
+                    incompleteIndices={conceptosIncomplete}
+                    mostrarEfectoNeto={false}
+                  />
 
                   {bloqueadoUsd && (
                     <p
@@ -2526,7 +2542,7 @@ export function CrearLiquidacionManualModal({
                 <>
                   <button
                     type="button"
-                    disabled={submitting || !canSubmit}
+                    disabled={submitting}
                     onClick={(e) =>
                       void handleSubmit(
                         e as unknown as React.FormEvent,
@@ -2587,7 +2603,7 @@ export function CrearLiquidacionManualModal({
               ) : (
                 <button
                   type="button"
-                  disabled={submitting || !canSubmit}
+                  disabled={submitting}
                   onClick={(e) =>
                     void handleSubmit(
                       e as unknown as React.FormEvent,

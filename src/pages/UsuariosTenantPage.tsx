@@ -327,6 +327,8 @@ function CreateUserModal({
           <input
             id="cu-email"
             type="email"
+            // Es el email de OTRA persona: que el navegador no lo complete con el del que está logueado.
+            autoComplete="off"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="nombre@empresa.com"
@@ -345,6 +347,8 @@ function CreateUserModal({
           <input
             id="cu-password"
             type="password"
+            // "new-password": el navegador no pega la contraseña guardada de quien está logueado.
+            autoComplete="new-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Mínimo 8 caracteres"
@@ -586,9 +590,6 @@ export function UsuariosTenantPage() {
           <h1 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl tracking-wide">
             Usuarios
           </h1>
-          <p className="mt-2 text-vialto-steel">
-            Miembros de tu organización y sus roles de acceso.
-          </p>
         </div>
         {anyFiltroActivo && (
           <LimpiarFiltrosButton onClick={limpiarFiltros} soloDesktop />

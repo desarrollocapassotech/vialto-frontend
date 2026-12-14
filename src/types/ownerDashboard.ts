@@ -33,7 +33,15 @@ export type OwnerDashboardResponse = {
       montoTotal: number;
       /** Ausente en respuestas cacheadas o API antigua; el UI usa `montoTotal` como respaldo. */
       montosPorMoneda?: { ARS: number; USD: number };
-      items?: Array<{ id: string; numero: string }>;
+      items?: Array<{
+        id: string;
+        numero: string;
+        /** Ausentes en respuestas de la API anterior. */
+        clienteNombre?: string | null;
+        fechaVencimiento?: string | null;
+        saldo?: number;
+        moneda?: string;
+      }>;
     };
     viajesSinFactura: {
       cantidad: number;

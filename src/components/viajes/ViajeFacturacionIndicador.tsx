@@ -4,7 +4,6 @@ import { EstadoIcono } from '@/components/viajes/EstadoIcono';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@clerk/clerk-react';
 import {
-  glifoEstadoComprobante,
   facturacionEstadoAgregado,
   facturacionEstadoBadgeClass,
   facturacionEstadoLabel,
@@ -114,10 +113,8 @@ export function ViajeFacturacionIndicador({
       ) : variante === "icono" ? (
         <EstadoIcono
           icon={Receipt}
-          glifo={glifoEstadoComprobante(agregado)}
           colorClass={displayClass}
           title={`Factura: ${tooltip}`}
-          tachado={agregado === "anulado"}
           onClick={() => void handleClick()}
           disabled={cargando}
         />

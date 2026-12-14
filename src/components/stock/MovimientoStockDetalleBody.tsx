@@ -1,3 +1,4 @@
+import { fmtDateUtc } from '@/lib/fmtDateUtc';
 import { ImprimirRemitoButton } from '@/components/stock/ImprimirRemitoButton';
 import { etiquetaStockDocumentoExterno } from '@/lib/stockDocumentoExterno';
 import { formatInstantEsAr24h, formatMovimientoStockFechaFromIso } from '@/lib/viajeFechaHora';
@@ -86,7 +87,7 @@ export function MovimientoStockDetalleBody({
               Vencimiento
             </dt>
             <dd className="sm:col-span-2 text-vialto-charcoal">
-              {formatMovimientoStockFechaFromIso(row.fechaVencimiento)}
+              {fmtDateUtc(row.fechaVencimiento)}
             </dd>
           </div>
         )}

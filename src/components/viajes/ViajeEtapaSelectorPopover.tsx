@@ -134,7 +134,7 @@ export function ViajeEtapaSelectorPopover({
     ? "Viaje finalizado: solo modificable por administradores"
     : ayudaActual
       ? `${labelActual}\n${ayudaActual}\nClic para cambiar etapa`
-      : `Etapa: ${labelActual} — Clic para cambiar`;
+      : `Etapa: ${labelActual} · Clic para cambiar`;
 
   const triggerIcono = (
     <EstadoIcono

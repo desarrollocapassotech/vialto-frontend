@@ -54,6 +54,7 @@ import type {
   Vehiculo,
 } from "@/types/api";
 import { LimpiarFiltrosButton } from "@/components/listado/LimpiarFiltrosButton";
+import { BuscadorListado } from "@/components/listado/BuscadorListado";
 import {
   FiltroCargasSospechosas,
   PERIODOS_SOSPECHOSAS,
@@ -115,7 +116,7 @@ const BASE_COLUMNS: ListadoColumn<CargaCombustible>[] = [
     primary: true,
     cell: (r) => fmtFecha(r.fecha),
   },
-  { id: "chofer", header: "Conductor", cell: (r) => r.chofer?.nombre ?? "—" },
+  { id: "chofer", header: "Chofer", cell: (r) => r.chofer?.nombre ?? "—" },
   {
     id: "vehiculo",
     header: "Vehículo",
@@ -161,6 +162,9 @@ export function CombustibleTenantPage({
   const TabActivaIcon = tabActivaDef?.icon;
   const [limpiarFiltrosSlot, setLimpiarFiltrosSlot] =
     useState<HTMLDivElement | null>(null);
+  // La pestaña Asignación de vehículos pone acá su botón principal (misma línea del título).
+  const [accionesAsignacionSlot, setAccionesAsignacionSlot] =
+    useState<HTMLDivElement | null>(null);
 
   const [rows, setRows] = useState<CargaCombustible[] | null>(null);
   const [total, setTotal] = useState(0);
@@ -195,6 +199,7 @@ export function CombustibleTenantPage({
   const [choferId, setChoferId] = useState(initialChoferId);
   const [estacion, setEstacion] = useState(initialEstacion);
   const [formaPago, setFormaPago] = useState(initialFormaPago);
+  const [busqueda, setBusqueda] = useState(() => searchParams.get("q") ?? "");
   // Filtro rápido "Cargas sospechosas" por período. Va aparte de los filtros por columna,
   // como los filtros rápidos de Viajes: "Limpiar filtros" no lo toca.
   const [periodoSospechosas, setPeriodoSospechosas] = useState<PeriodoSospechosas | "">(
@@ -233,6 +238,7 @@ export function CombustibleTenantPage({
       setChoferId("");
       setEstacion("");
       setFormaPago("");
+      setBusqueda("");
       setPeriodoSospechosas("");
       setRows(null);
       setError(null);
@@ -261,6 +267,8 @@ export function CombustibleTenantPage({
         else qs.delete("estacion");
         if (formaPago) qs.set("formaPago", formaPago);
         else qs.delete("formaPago");
+        if (busqueda.trim()) qs.set("q", busqueda.trim());
+        else qs.delete("q");
         if (periodoSospechosas) qs.set("sospechosas", periodoSospechosas);
         else qs.delete("sospechosas");
         appendCombustibleSortQuery(qs, sortBy, sortDir);
@@ -275,6 +283,7 @@ export function CombustibleTenantPage({
     choferId,
     estacion,
     formaPago,
+    busqueda,
     periodoSospechosas,
     sortBy,
     sortDir,
@@ -333,12 +342,13 @@ export function CombustibleTenantPage({
     setChoferId("");
     setEstacion("");
     setFormaPago("");
+    setBusqueda("");
     setPage(1);
   }
 
   const rangoFechaPorDefecto = desde === "" && hasta === "";
   const hayFiltros = Boolean(
-    !rangoFechaPorDefecto || vehiculoId || choferId || estacion || formaPago,
+    !rangoFechaPorDefecto || vehiculoId || choferId || estacion || formaPago || busqueda.trim(),
   );
   const cantFiltros = [
     !rangoFechaPorDefecto,
@@ -346,6 +356,7 @@ export function CombustibleTenantPage({
     Boolean(choferId),
     Boolean(estacion),
     Boolean(formaPago),
+    Boolean(busqueda.trim()),
   ].filter(Boolean).length;
 
   function filtroParams(): URLSearchParams {
@@ -357,6 +368,7 @@ export function CombustibleTenantPage({
     if (choferId) qs.set("choferId", choferId);
     if (estacion) qs.set("estacion", estacion);
     if (formaPago) qs.set("formaPago", formaPago);
+    if (busqueda.trim()) qs.set("q", busqueda.trim());
     if (periodoSospechosas) qs.set("sospechoso", periodoSospechosas);
     appendCombustibleSortQuery(qs, sortBy, sortDir);
     return qs;
@@ -452,6 +464,7 @@ export function CombustibleTenantPage({
     choferId,
     estacion,
     formaPago,
+    busqueda,
     periodoSospechosas,
     sortBy,
     sortDir,
@@ -511,6 +524,7 @@ export function CombustibleTenantPage({
     choferId,
     estacion,
     formaPago,
+    busqueda,
     periodoSospechosas,
     getToken,
   ]);
@@ -716,6 +730,17 @@ export function CombustibleTenantPage({
             }}
           />
         )}
+        {tab === "cargas" && activeTenantId && (
+          <BuscadorListado
+            valor={busqueda}
+            onBuscar={(t) => {
+              setBusqueda(t);
+              resetPage();
+            }}
+            placeholder="Buscar patente, chofer o estación…"
+            className="w-full sm:w-72"
+          />
+        )}
         {/* La pestaña Asignación de vehículos portalea acá su "Limpiar filtros". */}
         <div ref={setLimpiarFiltrosSlot} className="empty:hidden" />
         {tab === "cargas" && activeTenantId && hayFiltros && (
@@ -725,6 +750,9 @@ export function CombustibleTenantPage({
             disabled={rows === null}
             soloDesktop
           />
+        )}
+        {tab === "asignaciones" && (
+          <div ref={setAccionesAsignacionSlot} className="ml-auto flex items-center gap-3 empty:hidden" />
         )}
         {tab === "cargas" && (
           <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
@@ -910,6 +938,7 @@ export function CombustibleTenantPage({
           vehiculos={vehiculos}
           isReadOnly={isReadOnly}
           limpiarFiltrosSlot={limpiarFiltrosSlot}
+          accionesSlot={accionesAsignacionSlot}
         />
       )}
 
@@ -974,7 +1003,7 @@ export function CombustibleTenantPage({
                 <th scope="col" className={`${listadoTablaThClass} align-top`}>
                   <ViajesListadoHeaderFiltro
                     orden={ordenColumna("chofer")}
-                    title="Conductor"
+                    title="Chofer"
                     filterActive={!!choferId}
                     filterSignature={choferId}
                     valor={etiquetaDeOpcion(choferOptions, choferId)}
@@ -991,9 +1020,9 @@ export function CombustibleTenantPage({
                       }}
                       options={choferOptions}
                       placeholder="Todos"
-                      searchPlaceholder="Buscar conductor…"
+                      searchPlaceholder="Buscar chofer…"
                       triggerClassName={choferId ? "text-vialto-fire" : ""}
-                      ariaLabel="Filtrar por conductor"
+                      ariaLabel="Filtrar por chofer"
                     />
                   </ViajesListadoHeaderFiltro>
                 </th>

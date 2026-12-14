@@ -1,4 +1,6 @@
-﻿import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { BuscadorListado } from "@/components/listado/BuscadorListado";
+import { useEffect, useState } from "react";
 import { Ban, Eye, History, Trash2 } from "lucide-react";
 import { ListadoDatos } from "@/components/listado/ListadoDatos";
 import { ListadoPagination } from "@/components/listado/ListadoPagination";
@@ -59,6 +61,7 @@ export function OrdenesTrabajoSection({
   const [tallerId, setTallerId] = useState("");
   const [desde, setDesde] = useState("");
   const [hasta, setHasta] = useState("");
+  const [busqueda, setBusqueda] = useState("");
   const [talleres, setTalleres] = useState<Taller[]>([]);
 
   const [aAnular, setAAnular] = useState<OrdenTrabajo | null>(null);
@@ -75,7 +78,7 @@ export function OrdenesTrabajoSection({
     let cancelado = false;
     setOrdenes(null);
     apiJson<{ items: OrdenTrabajo[]; meta: PaginatedMeta }>(
-      mantUrl("ordenes", tenantId, { page, pageSize, vehiculoId, tipo, tallerId, desde, hasta }),
+      mantUrl("ordenes", tenantId, { page, pageSize, vehiculoId, tipo, tallerId, desde, hasta, q: busqueda.trim() }),
       () => getToken(),
     )
       .then((data) => {
@@ -92,7 +95,7 @@ export function OrdenesTrabajoSection({
     return () => {
       cancelado = true;
     };
-  }, [getToken, tenantId, reloadKey, page, pageSize, vehiculoId, tipo, tallerId, desde, hasta]);
+  }, [getToken, tenantId, reloadKey, page, pageSize, vehiculoId, tipo, tallerId, desde, hasta, busqueda]);
 
   /** Cambiar un filtro vuelve a la página 1. */
   function filtro<T>(set: (v: T) => void) {
@@ -102,7 +105,7 @@ export function OrdenesTrabajoSection({
     };
   }
 
-  const hayFiltros = !!vehiculoId || !!tipo || !!tallerId || !!desde || !!hasta;
+  const hayFiltros = !!vehiculoId || !!tipo || !!tallerId || !!desde || !!hasta || !!busqueda.trim();
 
   function limpiarFiltros() {
     setVehiculoId("");
@@ -110,6 +113,7 @@ export function OrdenesTrabajoSection({
     setTallerId("");
     setDesde("");
     setHasta("");
+    setBusqueda("");
     setPage(1);
   }
 
@@ -137,6 +141,17 @@ export function OrdenesTrabajoSection({
 
   return (
     <div>
+      {/* Buscador junto al título, antes de "Limpiar filtros" (mismo lugar). */}
+      {limpiarFiltrosSlot &&
+        createPortal(
+          <BuscadorListado
+            valor={busqueda}
+            onBuscar={filtro(setBusqueda)}
+            placeholder="Buscar patente, taller o n° de orden…"
+            className="w-full sm:w-72"
+          />,
+          limpiarFiltrosSlot,
+        )}
       <LimpiarFiltrosPortal
         slot={limpiarFiltrosSlot}
         visible={hayFiltros}

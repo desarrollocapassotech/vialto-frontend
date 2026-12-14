@@ -91,7 +91,10 @@ export function TooltipsDelegados({
         return;
       }
       const r = el.getBoundingClientRect();
-      const abajo = r.top < 56;
+      // Va abajo si arriba no entra: alto estimado por renglones (~16px c/u + padding),
+      // así los tooltips largos (leyendas de varias líneas) no se cortan contra el borde.
+      const altoEstimado = label.split('\n').length * 18 + 16;
+      const abajo = r.top < Math.max(56, altoEstimado + MARGEN_PX);
       setTip({
         label,
         top: abajo ? r.bottom + MARGEN_PX : r.top - MARGEN_PX,

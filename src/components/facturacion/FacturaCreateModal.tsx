@@ -1537,7 +1537,7 @@ export function FacturaCreateModal({
               <div className="flex flex-wrap items-center gap-2">
                 <h2
                   id="factura-create-modal-title"
-                  className="text-base font-semibold text-vialto-charcoal"
+                  className="font-[family-name:var(--font-display)] text-xl tracking-wide text-vialto-charcoal"
                 >
                   {step === "autorizada" ? (
                     "Factura emitida"

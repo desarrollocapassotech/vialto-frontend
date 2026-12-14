@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/Button";
+import { AyudaIcono } from "@/components/ui/AyudaIcono";
 import { useTransportistaLabels } from "@/hooks/useTransportistaLabels";
 import { labelTransporteViaje, transportistaEnFrase } from "@/lib/transportistaLabel";
 import { ErrorPieModal } from "@/components/shared/ErrorPieModal";
@@ -353,7 +354,10 @@ export function ViajeCreateStep2Operacion({
                   </div>
                   {ivaTransportistaVisible && (
                     <div className="flex min-w-0 flex-col gap-1">
-                      <span className={fieldLabelClass}>% de IVA</span>
+                      <span className={`${fieldLabelClass} flex items-center gap-1`}>
+                        % de IVA
+                        <AyudaIcono texto="Dejalo en 0 si el transportista no suma IVA al cobrar." />
+                      </span>
                       <input
                         type="text"
                         inputMode="decimal"
@@ -363,9 +367,6 @@ export function ViajeCreateStep2Operacion({
                         placeholder="0"
                         className={`${inputClass} text-right tabular-nums`}
                       />
-                      <p className="text-xs text-vialto-steel">
-                        Dejalo en 0 si el transportista no suma IVA al cobrar.
-                      </p>
                     </div>
                   )}
                 </div>
@@ -378,9 +379,7 @@ export function ViajeCreateStep2Operacion({
                           {desglosePagoBruto != null ? (
                             fmtReadonlyMoney(desglosePagoBruto)
                           ) : (
-                            <span className="text-xs font-normal text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
-                              Pendiente
-                            </span>
+                            <span className="text-vialto-steel/50">$ 0,00</span>
                           )}
                         </span>
                       </div>
@@ -392,9 +391,7 @@ export function ViajeCreateStep2Operacion({
                           {desglosePagoNeto != null ? (
                             fmtReadonlyMoney(desglosePagoNeto)
                           ) : (
-                            <span className="text-xs font-normal text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
-                              Pendiente
-                            </span>
+                            <span className="text-vialto-steel/50">$ 0,00</span>
                           )}
                         </span>
                       </div>
@@ -406,9 +403,7 @@ export function ViajeCreateStep2Operacion({
                           {desgloseMontoIva != null ? (
                             fmtReadonlyMoney(desgloseMontoIva)
                           ) : (
-                            <span className="text-xs font-normal text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
-                              Pendiente
-                            </span>
+                            <span className="text-vialto-steel/50">$ 0,00</span>
                           )}
                         </span>
                       </div>
@@ -422,9 +417,7 @@ export function ViajeCreateStep2Operacion({
                         {desglosePagoBruto != null ? (
                           fmtReadonlyMoney(desglosePagoBruto)
                         ) : (
-                          <span className="text-xs font-normal text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
-                            Pendiente
-                          </span>
+                          <span className="text-vialto-steel/50">$ 0,00</span>
                         )}
                       </span>
                     </div>
@@ -456,7 +449,10 @@ export function ViajeCreateStep2Operacion({
                   </div>
                   {ivaTransportistaVisible && (
                     <div className="flex min-w-0 flex-col gap-1">
-                      <span className={fieldLabelClass}>% de IVA</span>
+                      <span className={`${fieldLabelClass} flex items-center gap-1`}>
+                        % de IVA
+                        <AyudaIcono texto="Dejalo en 0 si el transportista no suma IVA al cobrar." />
+                      </span>
                       <input
                         type="text"
                         inputMode="decimal"
@@ -466,9 +462,6 @@ export function ViajeCreateStep2Operacion({
                         placeholder="0"
                         className={`${inputClass} text-right tabular-nums`}
                       />
-                      <p className="text-xs text-vialto-steel">
-                        Dejalo en 0 si el transportista no suma IVA al cobrar.
-                      </p>
                     </div>
                   )}
                 </div>
@@ -481,9 +474,7 @@ export function ViajeCreateStep2Operacion({
                           {desglosePagoBruto != null ? (
                             fmtReadonlyMoney(desglosePagoBruto)
                           ) : (
-                            <span className="text-xs font-normal text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
-                              Pendiente
-                            </span>
+                            <span className="text-vialto-steel/50">$ 0,00</span>
                           )}
                         </span>
                       </div>
@@ -495,9 +486,7 @@ export function ViajeCreateStep2Operacion({
                           {desglosePagoNeto != null ? (
                             fmtReadonlyMoney(desglosePagoNeto)
                           ) : (
-                            <span className="text-xs font-normal text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
-                              Pendiente
-                            </span>
+                            <span className="text-vialto-steel/50">$ 0,00</span>
                           )}
                         </span>
                       </div>
@@ -509,9 +498,7 @@ export function ViajeCreateStep2Operacion({
                           {desgloseMontoIva != null ? (
                             fmtReadonlyMoney(desgloseMontoIva)
                           ) : (
-                            <span className="text-xs font-normal text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
-                              Pendiente
-                            </span>
+                            <span className="text-vialto-steel/50">$ 0,00</span>
                           )}
                         </span>
                       </div>

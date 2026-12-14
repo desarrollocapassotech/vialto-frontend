@@ -34,7 +34,7 @@ export function FiltrosRapidos<T extends string>({
   cargando = false,
 }: Props<T>) {
   return (
-    <FiltrosRapidosGrupo ariaLabel={ariaLabel}>
+    <FiltrosRapidosGrupo ariaLabel={ariaLabel} activo={value !== ""}>
       {opciones.map((o) => {
         const active = value === o.id;
         return (

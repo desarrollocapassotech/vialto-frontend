@@ -20,6 +20,7 @@ import { useIdFiscalLabel } from "@/hooks/useIdFiscalLabel";
 import { ListadoFiltroBuscador } from "@/components/listado/ListadoFiltroBuscador";
 import type { Cliente, PaginatedMeta } from "@/types/api";
 import { LimpiarFiltrosButton } from "@/components/listado/LimpiarFiltrosButton";
+import { BuscadorListado } from "@/components/listado/BuscadorListado";
 import { compararAlfabetico } from "@/lib/ordenAlfabetico";
 
 type ClientesPaginatedResponse = {
@@ -50,15 +51,17 @@ export function ClientesTenantPage() {
   const [filtroNombre, setFiltroNombre] = useState("");
   const [filtroIdFiscal, setFiltroIdFiscal] = useState("");
   const [filtroPais, setFiltroPais] = useState("");
+  const [busqueda, setBusqueda] = useState("");
 
   function limpiarFiltros() {
     setFiltroNombre("");
     setFiltroIdFiscal("");
     setFiltroPais("");
+    setBusqueda("");
     setPage(1);
   }
 
-  const anyFiltroActivo = !!filtroNombre || !!filtroIdFiscal || !!filtroPais;
+  const anyFiltroActivo = !!filtroNombre || !!filtroIdFiscal || !!filtroPais || !!busqueda.trim();
 
   const opcionesPais = useMemo(
     () =>
@@ -83,6 +86,7 @@ export function ClientesTenantPage() {
         if (filtroNombre.trim()) params.set("nombre", filtroNombre.trim());
         if (filtroIdFiscal.trim()) params.set("idFiscal", filtroIdFiscal.trim());
         if (filtroPais.trim()) params.set("pais", filtroPais.trim());
+        if (busqueda.trim()) params.set("q", busqueda.trim());
 
         const data = await apiJson<ClientesPaginatedResponse>(
           `/api/clientes/paginated?${params.toString()}`,
@@ -106,7 +110,7 @@ export function ClientesTenantPage() {
     return () => {
       cancelled = true;
     };
-  }, [getToken, isLoaded, isSignedIn, page, pageSize, filtroNombre, filtroIdFiscal, filtroPais]);
+  }, [getToken, isLoaded, isSignedIn, page, pageSize, filtroNombre, filtroIdFiscal, filtroPais, busqueda]);
 
   return (
     <div className="w-full">
@@ -117,6 +121,15 @@ export function ClientesTenantPage() {
             Clientes
           </h1>
         </div>
+        <BuscadorListado
+          valor={busqueda}
+          onBuscar={(t) => {
+            setBusqueda(t);
+            setPage(1);
+          }}
+          placeholder="Buscar nombre, CUIT o teléfono…"
+          className="w-full sm:w-72"
+        />
         {anyFiltroActivo && (
           <LimpiarFiltrosButton onClick={limpiarFiltros} soloDesktop />
         )}
@@ -246,7 +259,7 @@ export function ClientesTenantPage() {
           ...(idFiscalVisible ? [{
             id: "idFiscal",
             header: idFiscalLabel,
-            cell: (c: Cliente) => (c.idFiscal ? formatIdFiscal(c.idFiscal, c.pais) : "—"),
+            cell: (c: Cliente) => <span className="whitespace-nowrap">{c.idFiscal ? formatIdFiscal(c.idFiscal, c.pais) : "—"}</span>,
             tdClassName: `${listadoTablaTdClass} text-vialto-steel`,
           }] : []),
           ...(paisVisible ? [{

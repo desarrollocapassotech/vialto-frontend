@@ -31,7 +31,7 @@ export function DetalleConTooltip({
   );
 }
 
-/** Importe con IVA; el tooltip muestra sin IVA, IVA y con IVA. */
+/** Importe sin IVA (así las filas suman el Subtotal); el tooltip muestra sin IVA, IVA y con IVA. */
 export function MontoConIvaTooltip({
   base,
   ivaPct,
@@ -46,7 +46,7 @@ export function MontoConIvaTooltip({
   return (
     <div className="group relative shrink-0 text-right">
       <span className="cursor-help whitespace-nowrap font-medium tabular-nums text-vialto-charcoal underline decoration-dotted decoration-vialto-steel/60 underline-offset-4">
-        {formatMonto(conIva)}
+        {formatMonto(base)}
       </span>
       <div
         className={tooltipPanelClassBelow

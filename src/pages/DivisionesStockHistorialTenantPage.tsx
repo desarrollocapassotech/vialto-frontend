@@ -1,4 +1,5 @@
-﻿import { useAuth } from "@clerk/clerk-react";
+import { pageTitleClass } from "@/lib/listadoTabla";
+import { useAuth } from "@clerk/clerk-react";
 import { useCallback, useEffect, useState } from "react";
 import { SearchableEntitySelect } from "@/components/forms/SearchableEntitySelect";
 import { ListadoDatos } from "@/components/listado/ListadoDatos";
@@ -144,7 +145,7 @@ export function DivisionesStockHistorialTenantPage({
   return (
     <div className="w-full space-y-6">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-        <h1 className="text-2xl font-semibold text-vialto-charcoal">
+        <h1 className={pageTitleClass}>
           Historial de divisiones
         </h1>
         {(!!fechaDesde || !!fechaHasta || !!clienteId || !!depositoId || !!productoId) && (

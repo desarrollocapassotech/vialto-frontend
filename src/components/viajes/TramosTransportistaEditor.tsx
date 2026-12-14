@@ -1,3 +1,4 @@
+import { AyudaIcono } from "@/components/ui/AyudaIcono";
 import { CrudFieldLabel } from "@/components/crud/CrudFields";
 import { marcarModalModificado } from "@/lib/descarteModal";
 import {
@@ -71,13 +72,10 @@ export function TramosTransportistaEditor({
 
   return (
     <div className="space-y-2">
-      <p className="text-xs uppercase tracking-wider text-vialto-steel">Tramos de IVA</p>
-      {tramos.length === 0 && (
-        <p className="text-xs text-vialto-steel">
-          Sin tramos: el % de IVA se aplica a todo el precio. Agregá tramos si el
-          transportista cobra IVA solo sobre una parte del recorrido.
-        </p>
-      )}
+      <p className="flex items-center gap-1 text-xs uppercase tracking-wider text-vialto-steel">
+        Tramos de IVA
+        <AyudaIcono texto="Sin tramos, el % de IVA se aplica a todo el precio. Agregá tramos si el transportista cobra IVA solo sobre una parte del recorrido." />
+      </p>
       {tramos.map((tramo, index) => {
         const incompleto = marcarIncompletos && !tramoTransportistaCompleto(tramo);
         const base = round2(tramo.monto);

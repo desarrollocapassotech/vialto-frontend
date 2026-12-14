@@ -75,7 +75,6 @@ export function RemitoAdjuntoStock({
               <Receipt className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden />
               Generar remito
             </button>
-            <p className="w-full text-xs text-vialto-steel">PDF o imagen, máximo 10 MB</p>
           </div>
         ) : (
           <div className="flex flex-wrap items-center gap-2 rounded border border-black/10 bg-vialto-mist/30 px-3 py-2">

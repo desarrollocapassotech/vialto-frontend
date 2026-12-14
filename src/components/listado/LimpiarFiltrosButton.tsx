@@ -1,6 +1,5 @@
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
-import { useSlotLimpiarFiltros } from "./filtrosActivos";
 
 /**
  * Para secciones (pestañas) cuyos filtros viven en el componente hijo pero el título
@@ -21,10 +20,10 @@ export function LimpiarFiltrosPortal({
 }
 
 /**
- * "× Limpiar filtros" sutil. Si hay una grilla en pantalla, se dibuja al final de su fila
- * de badges de filtros aplicados (`FiltrosActivosBarra`), junto a lo que limpia; si no,
- * queda donde la página lo pone (al lado del título). Usa el handler de la página, así
- * limpia todos sus filtros (también los rápidos).
+ * "× Limpiar filtros" sutil, donde la página lo pone: en la línea del título, al lado del
+ * buscador (dic 2026, a pedido; antes se movía a la fila de badges de arriba de la grilla y
+ * quedaba suelto en otra línea). Usa el handler de la página, así limpia todos sus filtros
+ * (también los rápidos y el buscador).
  */
 export function LimpiarFiltrosButton({
   onClick,
@@ -39,13 +38,12 @@ export function LimpiarFiltrosButton({
   /** true = oculto en mobile (ahí se limpia desde el sheet de filtros). */
   soloDesktop?: boolean;
 }) {
-  const slot = useSlotLimpiarFiltros();
-  const boton = (
+  return (
     <button
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`${soloDesktop ? "hidden lg:inline-flex" : "inline-flex"} ${slot ? "h-7" : "h-10"} shrink-0 items-center gap-1 px-2 text-xs text-vialto-steel underline-offset-4 transition-colors hover:text-vialto-charcoal hover:underline disabled:pointer-events-none disabled:opacity-50`}
+      className={`${soloDesktop ? "hidden lg:inline-flex" : "inline-flex"} h-9 shrink-0 items-center gap-1 px-2 text-xs text-vialto-steel underline-offset-4 transition-colors hover:text-vialto-charcoal hover:underline disabled:pointer-events-none disabled:opacity-50`}
       aria-label={
         cantidad != null
           ? `Limpiar filtros (${cantidad} activo${cantidad !== 1 ? "s" : ""})`
@@ -56,5 +54,4 @@ export function LimpiarFiltrosButton({
       Limpiar filtros{cantidad != null ? ` (${cantidad})` : ""}
     </button>
   );
-  return slot ? createPortal(boton, slot) : boton;
 }

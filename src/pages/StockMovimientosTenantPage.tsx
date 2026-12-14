@@ -1,4 +1,5 @@
-﻿import { useAuth } from "@clerk/clerk-react";
+import { pageTitleClass } from "@/lib/listadoTabla";
+import { useAuth } from "@clerk/clerk-react";
 import { Download, Eye, FileText } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ListadoCard } from "@/components/listado/ListadoCard";
@@ -294,7 +295,7 @@ export function StockMovimientosTenantPage({
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
         {!platform && (
           <div className="min-w-0">
-            <h1 className="text-2xl font-semibold text-vialto-charcoal">
+            <h1 className={pageTitleClass}>
               Movimientos
             </h1>
           </div>

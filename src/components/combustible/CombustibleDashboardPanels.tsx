@@ -651,7 +651,7 @@ function SyncErrorViewModal({
   const datos: { label: string; valor: string }[] = [
     { label: "Fecha de la carga", valor: error.fechaCarga ? fmtFecha(error.fechaCarga) : "—" },
     { label: "Error registrado", valor: fmtFecha(error.reportadoEn) },
-    { label: "Conductor", valor: error.choferNombre || "—" },
+    { label: "Chofer", valor: error.choferNombre || "—" },
     { label: "Vehículo", valor: patenteOSinIdentificar(error.patente) },
     { label: "Kilometraje", valor: error.km != null ? `${fmtNum(error.km)} km` : "—" },
     { label: "Estación", valor: error.estacion ?? "—" },
@@ -705,7 +705,7 @@ function SyncErrorViewModal({
 
         <section>
           <p className="mb-2 text-xs uppercase tracking-[0.08em] text-vialto-steel">
-            Lo que intentó cargar el conductor
+            Lo que intentó cargar el chofer
           </p>
           <div className={viewModalGridClass}>
             {datos.map((d) => (
@@ -788,7 +788,7 @@ export function AlertasList({
               <TituloOrdenable title="Vehículo" orden={tabla.ordenColumna("vehiculo")} />
             </th>
             <th className="pb-2 text-left font-normal text-[11px] uppercase tracking-[0.15em] text-vialto-steel">
-              <TituloOrdenable title="Conductor" orden={tabla.ordenColumna("conductor")} />
+              <TituloOrdenable title="Chofer" orden={tabla.ordenColumna("conductor")} />
             </th>
             <th className="pb-2 text-right font-normal text-[11px] uppercase tracking-[0.15em] text-vialto-steel">
               <TituloOrdenable title="Litros" orden={tabla.ordenColumna("litros")} />
@@ -869,7 +869,7 @@ export function AlertasList({
                     <span className="text-xs text-vialto-steel">
                       {e.origen === "sincronizacion_offline" || !e.origen
                         ? "Carga no registrada"
-                        : "Error en la app del conductor"}
+                        : "Error en la app del chofer"}
                     </span>
                   </div>
                 </td>

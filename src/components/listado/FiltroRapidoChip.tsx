@@ -1,5 +1,5 @@
-﻿import { ChevronDown, Filter, type LucideIcon } from "lucide-react";
-import { useRef, type ReactNode } from "react";
+import { ChevronDown, Filter, X, type LucideIcon } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { TooltipsDelegados } from "@/components/ui/TooltipsDelegados";
 
 type Props = {
@@ -30,27 +30,64 @@ export function FiltrosRapidosIcono() {
 }
 
 /**
- * Cápsula blanca, siempre visible, que agrupa los chips de filtro rápido, con el mismo
- * estilo que el filtro de período del dashboard (`DashboardPeriodoSelector`): borde
- * suave, esquinas redondeadas, sombra leve, el embudo tenue adentro y los chips como un
- * control segmentado.
+ * Cápsula blanca que agrupa los chips de filtro rápido, con el mismo estilo que el filtro de
+ * período del dashboard (`DashboardPeriodoSelector`): borde suave, sombra leve y los chips como
+ * un control segmentado.
+ *
+ * Plegada por defecto (dic 2026, QA para usuarios no digitales: menos cosas a la vista): se ve
+ * solo el botón "Más filtros" y al tocarlo se abre la cápsula; el embudo de adentro la vuelve a
+ * cerrar. Con un filtro rápido aplicado (`activo`) queda abierta, para que se vea qué filtra.
  */
 export function FiltrosRapidosGrupo({
   ariaLabel,
   children,
+  activo = false,
 }: {
   ariaLabel: string;
   children: ReactNode;
+  /** Hay un chip aplicado: la cápsula se muestra abierta. */
+  activo?: boolean;
 }) {
   // Tooltip oscuro de la app para los `title` de adentro (ej. "No hay registros…").
   const ref = useRef<HTMLDivElement>(null);
+  const [abierto, setAbierto] = useState(activo);
+  useEffect(() => {
+    if (activo) setAbierto(true);
+  }, [activo]);
+
+  if (!abierto) {
+    return (
+      <button
+        type="button"
+        onClick={() => setAbierto(true)}
+        className="inline-flex h-9 shrink-0 items-center gap-2 border border-black/15 bg-white px-3 text-sm font-medium text-vialto-steel transition-colors hover:border-vialto-fire hover:text-vialto-charcoal"
+        aria-expanded={false}
+      >
+        <Filter className="h-4 w-4" strokeWidth={1.75} aria-hidden />
+        Más filtros
+      </button>
+    );
+  }
   return (
     <div
       ref={ref}
       className="flex min-w-0 max-w-full items-center gap-1 overflow-x-auto rounded-xl border border-black/10 bg-white p-1 shadow-sm"
     >
       <TooltipsDelegados contenedorRef={ref} />
-      <FiltrosRapidosIcono />
+      {activo ? (
+        <FiltrosRapidosIcono />
+      ) : (
+        <button
+          type="button"
+          onClick={() => setAbierto(false)}
+          className="flex shrink-0 items-center self-stretch px-2 text-vialto-steel/60 transition-colors hover:text-vialto-fire"
+          title="Ocultar filtros"
+          aria-label="Ocultar filtros"
+          aria-expanded
+        >
+          <X className="h-4 w-4" strokeWidth={2} aria-hidden />
+        </button>
+      )}
       <div role="tablist" aria-label={ariaLabel} className="flex gap-1">
         {children}
       </div>

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { X } from 'lucide-react';
 import { ProductoSearchableSelect } from '@/components/viajes/ProductoSearchableSelect';
 import { ProductoModal } from '@/components/stock/ProductoModal';
 import { PresentacionSearchableSelect } from '@/components/viajes/PresentacionSearchableSelect';
@@ -34,7 +35,11 @@ export type ViajeProductosListaProps = {
   mostrarUnidad?: boolean;
   mostrarPeso?: boolean;
   tenantId?: string;
+  labelCarga?: string;
+  labelClassName?: string;
 };
+
+const FILA_GRID = 'grid grid-cols-[minmax(0,1fr)_5rem_2.25rem] items-center gap-2';
 
 export function ViajeProductosLista({
   groupId,
@@ -49,6 +54,8 @@ export function ViajeProductosLista({
   mostrarUnidad = false,
   mostrarPeso = false,
   tenantId,
+  labelCarga,
+  labelClassName = 'text-xs font-medium uppercase tracking-[0.08em] text-vialto-steel',
 }: ViajeProductosListaProps) {
   const labels = useProductoLabels();
   const [showNuevo, setShowNuevo] = useState(false);
@@ -96,132 +103,158 @@ export function ViajeProductosLista({
   }
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-1.5">
+      {labelCarga &&
+        (value.length > 0 ? (
+          <div className={FILA_GRID}>
+            <span className={labelClassName}>{labelCarga}</span>
+            <span className={labelClassName}>Cantidad</span>
+            <span aria-hidden />
+          </div>
+        ) : (
+          <span className={labelClassName}>{labelCarga}</span>
+        ))}
       {value.map((item, i) => {
         const incompleta = error && !esCargaItemValida(item, mostrarUnidad);
         const duplicada = duplicados.has(i);
         const marcarFila = incompleta || duplicada;
         return (
-        <div key={`${groupId}-prod-${i}`} className="flex flex-col gap-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="min-w-0 flex-1 basis-[14rem]">
-              <ProductoSearchableSelect
-                id={`${groupId}-prod-${i}`}
-                value={item.productoId}
-                onChange={(id) => patchRow(i, { productoId: id })}
-                opciones={todasLasOpciones}
-                triggerClassName={conBordeError(triggerClassName, marcarFila)}
-                disabled={disabled}
-                onNuevoProducto={getToken ? () => { setNuevoParaIndex(i); setShowNuevo(true); } : undefined}
-              />
-            </div>
-            <label className="flex shrink-0 items-center gap-1.5">
-              <span className="text-xs uppercase tracking-[0.08em] text-vialto-steel">
-                Cantidad
-              </span>
+          <div key={`${groupId}-prod-${i}`} className="flex flex-col gap-1">
+            <div className={FILA_GRID}>
+              <div className="min-w-0">
+                <ProductoSearchableSelect
+                  id={`${groupId}-prod-${i}`}
+                  value={item.productoId}
+                  onChange={(id) => patchRow(i, { productoId: id })}
+                  opciones={todasLasOpciones}
+                  triggerClassName={conBordeError(triggerClassName, marcarFila)}
+                  disabled={disabled}
+                  onNuevoProducto={getToken ? () => { setNuevoParaIndex(i); setShowNuevo(true); } : undefined}
+                />
+              </div>
               <input
                 type="text"
                 inputMode="decimal"
                 autoComplete="off"
                 disabled={disabled}
                 placeholder="0"
-                value={item.cantidad != null ? String(item.cantidad) : ''}
+                value={
+                  item.cantidadStr !== undefined
+                    ? item.cantidadStr
+                    : item.cantidad != null
+                      ? String(item.cantidad).replace('.', ',')
+                      : ''
+                }
                 onChange={(e) => {
-                  const raw = e.target.value.trim();
-                  if (!raw) {
-                    patchRow(i, { cantidad: null });
+                  const raw = e.target.value;
+                  const trimmed = raw.trim();
+                  if (!trimmed) {
+                    patchRow(i, { cantidadStr: '', cantidad: null });
                     return;
                   }
-                  const n = Number(raw.replace(',', '.'));
-                  patchRow(i, { cantidad: Number.isFinite(n) ? n : null });
+                  if (!/^\d*([.,]\d*)?$/.test(trimmed)) return;
+                  // Se guarda el texto tal cual para poder escribir "1," antes del decimal.
+                  patchRow(i, {
+                    cantidadStr: raw.replace('.', ','),
+                    cantidad: parseDecimalViaje(trimmed),
+                  });
                 }}
-                className={`${triggerClassName} w-24 text-right tabular-nums`}
+                className={`${triggerClassName} w-full text-right tabular-nums`}
                 aria-label={`Cantidad de ${labelEnFrase(labels.singular)} ${i + 1}`}
               />
-            </label>
-            {mostrarUnidad && (
-              <div className="shrink-0 w-44">
-                <PresentacionSearchableSelect
-                  id={`${groupId}-pres-${i}`}
-                  value={item.presentacionId ?? ''}
-                  onChange={(presId) => {
-                    const pres = todasLasPresentaciones.find((p) => p.id === presId);
-                    patchRow(i, {
-                      presentacionId: presId || null,
-                      presentacion: pres ? { id: pres.id, nombre: pres.nombre } : null,
-                    });
-                  }}
-                  opciones={todasLasPresentaciones}
-                  triggerClassName={conBordeError(triggerClassName, marcarFila)}
-                  disabled={disabled}
-                  onNuevaPresentacion={
-                    getToken
-                      ? () => {
-                          setNuevaPresParaIndex(i);
-                          setShowNuevaPres(true);
+              <button
+                type="button"
+                disabled={disabled}
+                onClick={() => removeRow(i)}
+                title={`Quitar ${labelEnFrase(labels.singular)}`}
+                aria-label={`Quitar ${labelEnFrase(labels.singular)} ${i + 1}`}
+                className="inline-flex h-9 w-9 items-center justify-center border border-black/15 bg-white text-vialto-steel hover:bg-vialto-mist hover:text-vialto-charcoal disabled:opacity-50"
+              >
+                <X className="h-4 w-4" strokeWidth={1.75} aria-hidden />
+              </button>
+            </div>
+            {(mostrarUnidad || mostrarPeso) && (
+              <div className="flex flex-wrap items-center gap-2">
+                {mostrarUnidad && (
+                  <div className="min-w-0 flex-1 basis-[10rem]">
+                    <PresentacionSearchableSelect
+                      id={`${groupId}-pres-${i}`}
+                      value={item.presentacionId ?? ''}
+                      onChange={(presId) => {
+                        const pres = todasLasPresentaciones.find((p) => p.id === presId);
+                        patchRow(i, {
+                          presentacionId: presId || null,
+                          presentacion: pres ? { id: pres.id, nombre: pres.nombre } : null,
+                        });
+                      }}
+                      opciones={todasLasPresentaciones}
+                      triggerClassName={conBordeError(triggerClassName, marcarFila)}
+                      disabled={disabled}
+                      onNuevaPresentacion={
+                        getToken
+                          ? () => {
+                            setNuevaPresParaIndex(i);
+                            setShowNuevaPres(true);
+                          }
+                          : undefined
+                      }
+                    />
+                  </div>
+                )}
+                {mostrarPeso && (
+                  <label
+                    className="flex shrink-0 items-center gap-1.5"
+                    title="Peso total de esta carga, no por unidad. Ej.: 4 bolsas que pesan 0,5 tn entre todas → 0,5."
+                  >
+                    <span className="whitespace-nowrap text-xs uppercase tracking-[0.08em] text-vialto-steel">
+                      Peso total (tn)
+                    </span>
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      autoComplete="off"
+                      disabled={disabled}
+                      placeholder="0"
+                      value={
+                        item.pesoTnStr !== undefined
+                          ? item.pesoTnStr
+                          : item.pesoTn != null
+                            ? formatPesoTnInput(item.pesoTn)
+                            : ''
+                      }
+                      onChange={(e) => {
+                        const raw = e.target.value;
+                        const trimmed = raw.trim();
+                        if (!trimmed) {
+                          patchRow(i, { pesoTnStr: '', pesoTn: null });
+                          return;
                         }
-                      : undefined
-                  }
-                />
+                        if (!/^\d*([.,]\d*)?$/.test(trimmed)) return;
+                        patchRow(i, {
+                          // Coma decimal siempre, igual que "Toneladas" ("0.5" se ve "0,5").
+                          pesoTnStr: raw.replace('.', ','),
+                          pesoTn: parseDecimalViaje(trimmed),
+                        });
+                      }}
+                      className={`${triggerClassName} w-24 text-right tabular-nums`}
+                      aria-label={`Peso en toneladas de ${labelEnFrase(labels.singular)} ${i + 1}`}
+                    />
+                  </label>
+                )}
               </div>
             )}
-            {mostrarPeso && (
-              <label className="flex shrink-0 items-center gap-1.5">
-                <span className="text-xs uppercase tracking-[0.08em] text-vialto-steel">
-                  Peso (tn)
-                </span>
-                <input
-                  type="text"
-                  inputMode="decimal"
-                  autoComplete="off"
-                  disabled={disabled}
-                  placeholder="0"
-                  value={
-                    item.pesoTnStr !== undefined
-                      ? item.pesoTnStr
-                      : item.pesoTn != null
-                        ? formatPesoTnInput(item.pesoTn)
-                        : ''
-                  }
-                  onChange={(e) => {
-                    const raw = e.target.value;
-                    const trimmed = raw.trim();
-                    if (!trimmed) {
-                      patchRow(i, { pesoTnStr: '', pesoTn: null });
-                      return;
-                    }
-                    if (!/^\d*([.,]\d*)?$/.test(trimmed)) return;
-                    patchRow(i, {
-                      pesoTnStr: raw,
-                      pesoTn: parseDecimalViaje(trimmed),
-                    });
-                  }}
-                  className={`${triggerClassName} w-24 text-right tabular-nums`}
-                  aria-label={`Peso en toneladas de ${labelEnFrase(labels.singular)} ${i + 1}`}
-                />
-              </label>
-            )}
-            <button
-              type="button"
-              disabled={disabled}
-              onClick={() => removeRow(i)}
-              className="h-9 shrink-0 px-2 text-xs uppercase tracking-wider text-vialto-steel border border-black/15 bg-white hover:bg-vialto-mist disabled:opacity-50"
-            >
-              Quitar
-            </button>
+            <FaltaCampo show={incompleta} />
+            <FaltaCampo
+              show={!incompleta && duplicada}
+              texto={
+                item.productoId.trim()
+                  ? mostrarUnidad
+                    ? `Ya cargaste este ${labelEnFrase(labels.singular)} con la misma unidad.`
+                    : `Este ${labelEnFrase(labels.singular)} ya está cargado.`
+                  : 'Ya cargaste esta unidad.'
+              }
+            />
           </div>
-          <FaltaCampo show={incompleta} />
-          <FaltaCampo
-            show={!incompleta && duplicada}
-            texto={
-              item.productoId.trim()
-                ? mostrarUnidad
-                  ? `Ya cargaste este ${labelEnFrase(labels.singular)} con la misma unidad.`
-                  : `Este ${labelEnFrase(labels.singular)} ya está cargado.`
-                : 'Ya cargaste esta unidad.'
-            }
-          />
-        </div>
         );
       })}
       <button

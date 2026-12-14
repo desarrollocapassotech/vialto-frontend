@@ -33,7 +33,7 @@ export function ImputacionesCobroModal({ pago, movimientos, onVerCargo, onClose 
 
   return (
     <ViewModalShell
-      title={`${esCobro ? 'Cobro' : 'Pago'} del ${fmtDateUtc(pago.fecha)} — ${monto(pago.importe, pago.moneda)}`}
+      title={`${esCobro ? 'Cobro' : 'Pago'} del ${fmtDateUtc(pago.fecha)} · ${monto(pago.importe, pago.moneda)}`}
       onClose={onClose}
       maxWidthClass="sm:max-w-2xl"
       footer={

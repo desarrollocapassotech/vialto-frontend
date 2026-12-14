@@ -63,11 +63,11 @@ type Regla = {
   explicar: (m: RegExpMatchArray, ctx: Contexto) => Omit<ExplicacionErrorChofer, "estado">;
 };
 
-/** Cómo vuelve a mandar la carga el conductor, según si quedó en el celular o no (frase en minúscula, para encadenar). */
+/** Cómo vuelve a mandar la carga el chofer, según si quedó en el celular o no (frase en minúscula, para encadenar). */
 const pedirReenvio = ({ enCola }: Contexto, queCorregir = "el dato") =>
   enCola
-    ? `pedile al conductor que abra la carga marcada con error en la app, corrija ${queCorregir} y la reenvíe.`
-    : `pedile al conductor que vuelva a hacer la carga corrigiendo ${queCorregir}.`;
+    ? `pedile al chofer que abra la carga marcada con error en la app, corrija ${queCorregir} y la reenvíe.`
+    : `pedile al chofer que vuelva a hacer la carga corrigiendo ${queCorregir}.`;
 
 const REGLAS: Regla[] = [
   {
@@ -83,11 +83,11 @@ const REGLAS: Regla[] = [
           ? `${conductor} informó ${fmtKm(km)}, pero el ${fecha} alguien corrigió a mano el kilometraje de este vehículo a ${fmtKm(ref)}. El cuentakilómetros no puede ir para atrás, así que el sistema rechazó la carga.`
           : `${conductor} informó ${fmtKm(km)}, pero en la carga del ${fecha} este vehículo ya marcaba ${fmtKm(ref)}. El cuentakilómetros no puede ir para atrás, así que el sistema rechazó la carga.`,
         queHacer: [
-          "Confirmá con el conductor cuántos km marcaba el tablero (si sacó foto del tacómetro, revisala).",
+          "Confirmá con el chofer cuántos km marcaba el tablero (si sacó foto del tacómetro, revisala).",
           esCorreccion
             ? `Si la corrección manual del ${fecha} estaba mal, volvé a corregir el km del vehículo desde Combustible → Asignación de vehículos → "Editar km".`
             : `Si la carga del ${fecha} tenía el km mal, corregila primero.`,
-          `Si el conductor se equivocó al escribir el km: ${pedirReenvio(ctx, "el km")}`,
+          `Si el chofer se equivocó al escribir el km: ${pedirReenvio(ctx, "el km")}`,
         ],
       };
     },
@@ -106,7 +106,7 @@ const REGLAS: Regla[] = [
           ? `${conductor} informó ${fmtKm(km)} en una carga ${cuando}, pero el ${fecha} (después) alguien corrigió a mano el kilometraje de este vehículo a ${fmtKm(ref)}, que es menos. No puede haber más km antes que después, así que el sistema rechazó la carga.`
           : `${conductor} informó ${fmtKm(km)} en una carga ${cuando}, pero ya hay una carga posterior, del ${fecha}, con ${fmtKm(ref)}, que es menos. No puede haber más km antes que después, así que el sistema rechazó la carga.`,
         queHacer: [
-          "Lo más común: el conductor eligió mal la fecha de la carga, o se equivocó al escribir el km. Confirmalo con él (o con la foto del tacómetro).",
+          "Lo más común: el chofer eligió mal la fecha de la carga, o se equivocó al escribir el km. Confirmalo con él (o con la foto del tacómetro).",
           esCorreccion
             ? `Si la corrección manual del ${fecha} estaba mal, volvé a corregir el km del vehículo desde Combustible → Asignación de vehículos → "Editar km".`
             : `Si la que está mal es la carga del ${fecha}, corregila primero.`,
@@ -133,8 +133,8 @@ const REGLAS: Regla[] = [
       quePaso: `${ctx.conductor} cargó combustible para la patente ${patente}, pero esa patente no está dada de alta en la flota de la empresa.`,
       queHacer: [
         ctx.enCola
-          ? `Si es un vehículo nuevo, dalo de alta en Vehículos con la patente ${patente}. Después el conductor puede reenviar la carga desde la app sin cambiar nada.`
-          : `Si es un vehículo nuevo, dalo de alta en Vehículos con la patente ${patente} y pedile al conductor que vuelva a hacer la carga.`,
+          ? `Si es un vehículo nuevo, dalo de alta en Vehículos con la patente ${patente}. Después el chofer puede reenviar la carga desde la app sin cambiar nada.`
+          : `Si es un vehículo nuevo, dalo de alta en Vehículos con la patente ${patente} y pedile al chofer que vuelva a hacer la carga.`,
         `Si la patente está mal escrita: ${pedirReenvio(ctx, "la patente")}`,
       ],
     }),
@@ -143,7 +143,7 @@ const REGLAS: Regla[] = [
     patron: /^La foto del (tacómetro|ticket) ya está guardada/,
     explicar: ([, cual]) => ({
       titulo: "Foto ya guardada",
-      quePaso: `El conductor intentó reemplazar la foto del ${cual}, pero una vez guardada no se puede cambiar.`,
+      quePaso: `El chofer intentó reemplazar la foto del ${cual}, pero una vez guardada no se puede cambiar.`,
       queHacer: ["No hace falta hacer nada: la carga conserva la foto original."],
     }),
   },
@@ -151,15 +151,15 @@ const REGLAS: Regla[] = [
     patron: /^Carga no encontrada/,
     explicar: () => ({
       titulo: "Carga inexistente",
-      quePaso: "El conductor intentó modificar una carga que ya no existe (probablemente fue eliminada desde el panel).",
-      queHacer: ["Si la carga se borró por error, pedile al conductor que la cargue de nuevo."],
+      quePaso: "El chofer intentó modificar una carga que ya no existe (probablemente fue eliminada desde el panel).",
+      queHacer: ["Si la carga se borró por error, pedile al chofer que la cargue de nuevo."],
     }),
   },
   {
     patron: /^Solo podés editar tus propias cargas/,
     explicar: () => ({
-      titulo: "Carga de otro conductor",
-      quePaso: "El conductor intentó modificar una carga que registró otro conductor. La app solo permite editar las propias.",
+      titulo: "Carga de otro chofer",
+      quePaso: "El chofer intentó modificar una carga que registró otro chofer. La app solo permite editar las propias.",
       queHacer: ["Si hay que corregir esa carga, hacelo desde el panel."],
     }),
   },
@@ -168,7 +168,7 @@ const REGLAS: Regla[] = [
     explicar: ([, cual]) => ({
       titulo: `${cual} inexistente`,
       quePaso: `La carga hace referencia a un ${cual.toLowerCase()} que ya no existe en la empresa (puede haber sido eliminado).`,
-      queHacer: ["Revisá que el vehículo y el conductor sigan dados de alta."],
+      queHacer: ["Revisá que el vehículo y el chofer sigan dados de alta."],
     }),
   },
   {
@@ -176,7 +176,7 @@ const REGLAS: Regla[] = [
     explicar: () => ({
       titulo: "Foto no se pudo subir",
       quePaso: "La foto no llegó bien al sistema (vacía, demasiado pesada —más de 10 MB— o con un formato que no se reconoce).",
-      queHacer: ["Pedile al conductor que vuelva a sacar la foto. Si sigue fallando, avisá a soporte."],
+      queHacer: ["Pedile al chofer que vuelva a sacar la foto. Si sigue fallando, avisá a soporte."],
     }),
   },
   {
@@ -184,7 +184,7 @@ const REGLAS: Regla[] = [
     explicar: (_m, { conductor }) => ({
       titulo: "PIN incorrecto",
       quePaso: `Alguien intentó entrar a la app con el DNI de ${conductor} y un PIN equivocado.`,
-      queHacer: ["Si el conductor no recuerda su PIN, asignale uno nuevo desde Choferes."],
+      queHacer: ["Si el chofer no recuerda su PIN, asignale uno nuevo desde Choferes."],
     }),
   },
   {
@@ -192,13 +192,13 @@ const REGLAS: Regla[] = [
     explicar: (_m, { conductor }) => ({
       titulo: "Sin PIN configurado",
       quePaso: `${conductor} intentó entrar a la app, pero todavía no tiene un PIN asignado, así que no puede iniciar sesión.`,
-      queHacer: ["Asignale un PIN desde Choferes y pasáselo al conductor."],
+      queHacer: ["Asignale un PIN desde Choferes y pasáselo al chofer."],
     }),
   },
   {
     patron: /desactivado/,
     explicar: (_m, { conductor }) => ({
-      titulo: "Conductor desactivado",
+      titulo: "Chofer desactivado",
       quePaso: `${conductor} intentó usar la app, pero su usuario está desactivado en la empresa.`,
       queHacer: ["Si debería poder cargar, reactivalo desde Choferes."],
     }),
@@ -207,16 +207,16 @@ const REGLAS: Regla[] = [
     patron: /^Sesión vencida/,
     explicar: () => ({
       titulo: "Sesión vencida",
-      quePaso: "La sesión del conductor en la app venció (dura 30 días). Tiene que volver a entrar con su DNI y PIN.",
-      queHacer: ["No hace falta hacer nada; si el conductor no recuerda su PIN, asignale uno nuevo desde Choferes."],
+      quePaso: "La sesión del chofer en la app venció (dura 30 días). Tiene que volver a entrar con su DNI y PIN.",
+      queHacer: ["No hace falta hacer nada; si el chofer no recuerda su PIN, asignale uno nuevo desde Choferes."],
     }),
   },
   {
     patron: /^Error interno/,
     explicar: () => ({
       titulo: "Falla del sistema",
-      quePaso: "El sistema tuvo un error interno al procesar el pedido del conductor. No fue un error del conductor.",
-      queHacer: ["Avisá a soporte de Vialto con la fecha y el conductor de esta alerta."],
+      quePaso: "El sistema tuvo un error interno al procesar el pedido del chofer. No fue un error del chofer.",
+      queHacer: ["Avisá a soporte de Vialto con la fecha y el chofer de esta alerta."],
     }),
   },
 ];
@@ -244,13 +244,13 @@ function explicarValidacion(
     quePaso: `La carga llegó al sistema con datos faltantes o inválidos: ${traducido}`,
     queHacer: [
       `P${pedirReenvio(ctx, "los datos faltantes").slice(1)}`,
-      "Si el conductor dice que completó todo, puede ser una versión vieja de la app: que la cierre y la vuelva a abrir.",
+      "Si el chofer dice que completó todo, puede ser una versión vieja de la app: que la cierre y la vuelva a abrir.",
     ],
   };
 }
 
 export function explicarErrorChofer(e: CombustibleErrorSincronizacion): ExplicacionErrorChofer {
-  const conductor = e.choferNombre && e.choferNombre !== "—" ? e.choferNombre.trim() : "El conductor";
+  const conductor = e.choferNombre && e.choferNombre !== "—" ? e.choferNombre.trim() : "El chofer";
   const enCola = !e.origen || e.origen === "sincronizacion_offline";
   const ctx: Contexto = { e, conductor, fechaCarga: fmtFechaCorta(e.fechaCarga), enCola };
   const mensaje = e.mensaje?.trim() ?? "";
@@ -270,8 +270,8 @@ export function explicarErrorChofer(e: CombustibleErrorSincronizacion): Explicac
       : "El sistema rechazó la operación sin indicar un motivo.",
     estado,
     queHacer: [
-      "Consultá con el conductor qué estaba intentando hacer.",
-      "Si no se entiende el motivo, avisá a soporte de Vialto con la fecha y el conductor de esta alerta.",
+      "Consultá con el chofer qué estaba intentando hacer.",
+      "Si no se entiende el motivo, avisá a soporte de Vialto con la fecha y el chofer de esta alerta.",
     ],
   };
 }

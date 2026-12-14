@@ -79,12 +79,12 @@ export function StockActual({
       ) : stockTotal !== null ? (
         <>
           <span className="font-medium mr-1 text-vialto-charcoal">
-            Stock Total Global:
+            Ya hay en el depósito:
           </span>
-          {stockTotal} unidades
+          {stockTotal.toLocaleString("es-AR")} {stockTotal === 1 ? "unidad" : "unidades"}
         </>
       ) : (
-        <span className="italic">No hay stock previo registrado.</span>
+        <span className="italic">Todavía no hay de este producto.</span>
       )}
     </div>
   );

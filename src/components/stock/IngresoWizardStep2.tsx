@@ -33,7 +33,7 @@ export function IngresoWizardStep2({
   onVolver,
   onContinuar,
   isVisible,
-
+  embebido = false,
 }: {
   fechaMov: string;
   horaMov: string;
@@ -53,7 +53,62 @@ export function IngresoWizardStep2({
   onVolver: () => void;
   onContinuar: () => void;
   isVisible: (form: string, campo: string) => boolean;
+  /** Solo los campos, sin resumen ni botones: se dibuja dentro del paso 1. */
+  embebido?: boolean;
 }) {
+  const campos = (
+    <>
+        <div className="space-y-1">
+          <ViajeFechaHoraFields
+            mode="cargaOnly"
+            fechaCarga={fechaMov}
+            horaCarga={horaMov}
+            fechaDescarga=""
+            horaDescarga=""
+            onPatch={onFechaHoraPatch}
+            labelClassName={LABEL}
+            inputClassName={INPUT}
+            errorFechaCarga={fechaMovError}
+          />
+          <CrudFieldError message={fieldErrors.fechaMov} />
+        </div>
+
+        {isVisible("alta_ingreso", "numeroRemitoProveedor") && (
+          <div className="space-y-1">
+            <label className={LABEL}>N° de remito del proveedor</label>
+            <input
+              type="text"
+              value={numeroRemitoProveedor}
+              onChange={(e) => onNumeroRemitoProveedorChange(e.target.value)}
+              className={INPUT}
+            />
+          </div>
+        )}
+
+        {isVisible("alta_ingreso", "fotoFiles") && (
+          <FotosIngresoField
+            files={fotoFiles}
+            onChange={onFotosChange}
+            onPreview={onFotoPreview}
+            disabled={saving}
+            error={fieldErrors.fotosUrls}
+          />
+        )}
+
+        {isVisible("alta_ingreso", "observaciones") && (
+          <div className="space-y-1">
+            <label className={LABEL}>Observaciones</label>
+            <textarea
+              value={observaciones}
+              onChange={(e) => onObservacionesChange(e.target.value)}
+              rows={2}
+              className={STOCK_FORM_TEXTAREA}
+            />
+          </div>
+        )}
+    </>
+  );
+  if (embebido) return campos;
   return (
     <div className="space-y-6">
       {/* Resumen paso 1 */}

@@ -67,24 +67,31 @@ function fmtDate(iso: string | null | undefined) {
   return fmtDateUtc(iso);
 }
 
+function fmtNumeroNcInterna(nro: number | null | undefined): string {
+  if (nro == null) return "—";
+  return `NC-${String(nro).padStart(6, "0")}`;
+}
+
 interface Props {
   factura: Factura;
   viajes: Viaje[];
   tenantId?: string;
   clienteInicial?: Cliente | null;
+  sinArca?: boolean;
   onClose: () => void;
   onAnulada: (factura: Factura) => void;
 }
 
 /**
- * Pre-impresión + emisión de Nota de Crédito A/B contra ARCA para anular
- * una Factura A/B ya autorizada. El tipo NC (03/08) lo determina el original.
+ * Pre-impresión + emisión de Nota de Crédito para anular una factura (ARCA 03/08
+ * o comprobante interno cuando la empresa opera sin ARCA).
  */
 export function AnularFacturaModal({
   factura,
   viajes,
   tenantId,
   clienteInicial = null,
+  sinArca = false,
   onClose,
   onAnulada,
 }: Props) {
@@ -111,36 +118,47 @@ export function AnularFacturaModal({
   const configUrl = platform
     ? `/api/platform/arca/config?tenantId=${encodeURIComponent(tenantId!)}`
     : "/api/integracion-arca/config";
-  const anularUrl = platform
-    ? `/api/platform/arca/facturas/${encodeURIComponent(factura.id)}/anular?tenantId=${encodeURIComponent(tenantId!)}`
-    : `/api/integracion-arca/facturas/${encodeURIComponent(factura.id)}/anular`;
-  const pdfAnulacionUrl = platform
-    ? `/api/platform/arca/facturas/${encodeURIComponent(factura.id)}/pdf-anulacion?tenantId=${encodeURIComponent(tenantId!)}`
-    : `/api/integracion-arca/facturas/${encodeURIComponent(factura.id)}/pdf-anulacion`;
+  const anularUrl = sinArca
+    ? platform
+      ? `/api/platform/facturas/${encodeURIComponent(factura.id)}/anular?tenantId=${encodeURIComponent(tenantId!)}`
+      : `/api/facturacion/facturas/${encodeURIComponent(factura.id)}/anular`
+    : platform
+      ? `/api/platform/arca/facturas/${encodeURIComponent(factura.id)}/anular?tenantId=${encodeURIComponent(tenantId!)}`
+      : `/api/integracion-arca/facturas/${encodeURIComponent(factura.id)}/anular`;
+  const pdfAnulacionUrl = sinArca
+    ? platform
+      ? `/api/platform/facturas/${encodeURIComponent(factura.id)}/pdf-anulacion?tenantId=${encodeURIComponent(tenantId!)}`
+      : `/api/facturacion/facturas/${encodeURIComponent(factura.id)}/pdf-anulacion`
+    : platform
+      ? `/api/platform/arca/facturas/${encodeURIComponent(factura.id)}/pdf-anulacion?tenantId=${encodeURIComponent(tenantId!)}`
+      : `/api/integracion-arca/facturas/${encodeURIComponent(factura.id)}/pdf-anulacion`;
 
   const yaAnulada = factura.arcaEstado === "anulado";
   // Reintento si un intento previo quedó pendiente_cae / error (sigue el CAE original).
-  const puedeAnular =
-    factura.tipo === "cliente" &&
-    Boolean(factura.cae) &&
-    !yaAnulada &&
-    !factura.anulacionCae &&
-    (factura.arcaEstado === "autorizado" ||
-      factura.arcaEstado === "pendiente_cae" ||
-      factura.arcaEstado === "error");
+  const puedeAnular = sinArca
+    ? factura.tipo === "cliente" && !yaAnulada
+    : factura.tipo === "cliente" &&
+      Boolean(factura.cae) &&
+      !yaAnulada &&
+      !factura.anulacionCae &&
+      (factura.arcaEstado === "autorizado" ||
+        factura.arcaEstado === "pendiente_cae" ||
+        factura.arcaEstado === "error");
 
   useEffect(() => {
     let cancelled = false;
     setDatosReady(false);
     if (clienteInicial) setClienteDetalle(clienteInicial);
     void (async () => {
-      try {
-        const cfg = await apiJson<ArcaConfig | null>(configUrl, () =>
-          getToken(),
-        );
-        if (!cancelled) setArcaConfig(cfg);
-      } catch {
-        if (!cancelled) setArcaConfig(null);
+      if (!sinArca) {
+        try {
+          const cfg = await apiJson<ArcaConfig | null>(configUrl, () =>
+            getToken(),
+          );
+          if (!cancelled) setArcaConfig(cfg);
+        } catch {
+          if (!cancelled) setArcaConfig(null);
+        }
       }
       if (factura.clienteId) {
         try {
@@ -164,6 +182,7 @@ export function AnularFacturaModal({
     factura.clienteId,
     getToken,
     platform,
+    sinArca,
     tenantId,
   ]);
 
@@ -209,7 +228,11 @@ export function AnularFacturaModal({
       setFacturaResultado(updated);
       setStep("resultado");
       onAnulada(updated);
-      if (updated.arcaEstado === "anulado" && updated.anulacionCae) {
+      if (updated.arcaEstado === "anulado" && sinArca) {
+        showToast(
+          `Nota de Crédito ${fmtNumeroNcInterna(updated.anulacionCbteNro)} generada.`,
+        );
+      } else if (updated.arcaEstado === "anulado" && updated.anulacionCae) {
         showToast(
           `Nota de Crédito autorizada. CAE: ${updated.anulacionCae}`,
         );
@@ -277,10 +300,14 @@ export function AnularFacturaModal({
                 Esta factura ya está anulada
                 {factura.anulacionCae
                   ? ` (CAE NC: ${factura.anulacionCae}).`
-                  : "."}
+                  : sinArca && factura.anulacionCbteNro != null
+                    ? ` (${fmtNumeroNcInterna(factura.anulacionCbteNro)}).`
+                    : "."}
               </p>
               <div className="flex justify-end gap-3">
-                {(factura.notaCreditoUrl || factura.anulacionCae) && (
+                {(factura.notaCreditoUrl ||
+                  factura.anulacionCae ||
+                  (sinArca && factura.anulacionCbteNro != null)) && (
                   <button
                     type="button"
                     disabled={downloading}
@@ -314,19 +341,27 @@ export function AnularFacturaModal({
             onClick={(e) => e.stopPropagation()}
           >
             {busy && (
-              // Emitiendo la NC contra ARCA: se bloquea todo el modal, no solo el botón.
-              <BloqueoModal mensaje="Emitiendo la nota de crédito en ARCA… No cierres esta ventana." />
+              // Emitiendo la NC: se bloquea todo el modal, no solo el botón.
+              <BloqueoModal
+                mensaje={
+                  sinArca
+                    ? "Generando la nota de crédito… No cierres esta ventana."
+                    : "Emitiendo la nota de crédito en ARCA… No cierres esta ventana."
+                }
+              />
             )}
             <div className="flex items-center justify-between border-b border-black/10 px-6 py-4 shrink-0">
               <div>
                 <h2 className="inline-flex flex-wrap items-center gap-3 font-[family-name:var(--font-display)] text-xl tracking-wide text-vialto-charcoal">
                   Anular factura
                   {/* Ambiente de pruebas: badge junto al título, como en los demás modales. */}
-                  <AmbienteTestBadge ambiente={arcaConfig?.ambiente} />
+                  {!sinArca && <AmbienteTestBadge ambiente={arcaConfig?.ambiente} />}
                 </h2>
                 <p className="text-xs text-vialto-steel mt-0.5">
-                  Factura {factura.numero} · se emite{" "}
-                  {facturaNcLabel(ncTipo)}
+                  Factura {factura.numero} ·{" "}
+                  {sinArca
+                    ? "se genera Nota de Crédito"
+                    : `se emite ${facturaNcLabel(ncTipo)}`}
                 </p>
               </div>
               <button
@@ -347,12 +382,20 @@ export function AnularFacturaModal({
                   <DatosCabecera>
                     <Dato
                       label="Se emite"
-                      value={facturaNcLabel(ncTipo).replace(/ \(cód\. \d+\)$/, "")}
-                      sub={facturaNcLabel(ncTipo).match(/\(cód\. \d+\)$/)?.[0]}
+                      value={
+                        sinArca
+                          ? "Nota de Crédito"
+                          : facturaNcLabel(ncTipo).replace(/ \(cód\. \d+\)$/, "")
+                      }
+                      sub={
+                        sinArca
+                          ? undefined
+                          : facturaNcLabel(ncTipo).match(/\(cód\. \d+\)$/)?.[0]
+                      }
                     />
                     <Dato
                       label="Factura original"
-                      value={facturaLetraLabel(letraFactura)}
+                      value={sinArca ? "Factura" : facturaLetraLabel(letraFactura)}
                       sub={
                         factura.cbteNro != null
                           ? `N° ${nroComprobante(factura.ptoVenta, factura.cbteNro)}`
@@ -378,20 +421,22 @@ export function AnularFacturaModal({
                       sub2={clienteDetalle?.direccion ?? undefined}
                       className="col-span-2 sm:col-span-1"
                     />
-                    <Dato
-                      label="Emisor"
-                      value={arcaConfig?.razonSocial ?? "—"}
-                      sub={[
-                        arcaConfig?.cuitEmisor ? `CUIT ${arcaConfig.cuitEmisor}` : null,
-                        arcaConfig?.condicionIvaEmisor
-                          ? condicionIvaLabel(Number(arcaConfig.condicionIvaEmisor))
-                          : null,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                      sub2={arcaConfig?.domicilioEmisor ?? undefined}
-                      className="col-span-2 sm:col-span-1"
-                    />
+                    {!sinArca && (
+                      <Dato
+                        label="Emisor"
+                        value={arcaConfig?.razonSocial ?? "—"}
+                        sub={[
+                          arcaConfig?.cuitEmisor ? `CUIT ${arcaConfig.cuitEmisor}` : null,
+                          arcaConfig?.condicionIvaEmisor
+                            ? condicionIvaLabel(Number(arcaConfig.condicionIvaEmisor))
+                            : null,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
+                        sub2={arcaConfig?.domicilioEmisor ?? undefined}
+                        className="col-span-2 sm:col-span-1"
+                      />
+                    )}
                   </DatosCabecera>
 
                   <DetalleMontosCard titulo="Líneas a revertir">
@@ -445,19 +490,31 @@ export function AnularFacturaModal({
               {step === "resultado" && (
                 <div className="space-y-5">
                   {facturaResultado.arcaEstado === "anulado" &&
-                  facturaResultado.anulacionCae ? (
+                  (facturaResultado.anulacionCae || sinArca) ? (
                     <div className="border border-emerald-200 bg-emerald-50 px-4 py-3">
                       <p className="text-sm font-medium text-emerald-800">
-                        Nota de Crédito autorizada por ARCA
+                        {sinArca
+                          ? "Nota de Crédito generada"
+                          : "Nota de Crédito autorizada por ARCA"}
                       </p>
-                      <p className="text-xs text-emerald-700 mt-0.5">
-                        CAE: {facturaResultado.anulacionCae}
-                      </p>
-                      {facturaResultado.anulacionCaeFechaVto && (
-                        <p className="text-xs text-emerald-700">
-                          Vto. CAE:{" "}
-                          {fmtDate(facturaResultado.anulacionCaeFechaVto)}
-                        </p>
+                      {sinArca ? (
+                        facturaResultado.anulacionCbteNro != null && (
+                          <p className="text-xs text-emerald-700 mt-0.5">
+                            Número: {fmtNumeroNcInterna(facturaResultado.anulacionCbteNro)}
+                          </p>
+                        )
+                      ) : (
+                        <>
+                          <p className="text-xs text-emerald-700 mt-0.5">
+                            CAE: {facturaResultado.anulacionCae}
+                          </p>
+                          {facturaResultado.anulacionCaeFechaVto && (
+                            <p className="text-xs text-emerald-700">
+                              Vto. CAE:{" "}
+                              {fmtDate(facturaResultado.anulacionCaeFechaVto)}
+                            </p>
+                          )}
+                        </>
                       )}
                     </div>
                   ) : facturaResultado.arcaEstado === "pendiente_cae" ? (
@@ -487,7 +544,10 @@ export function AnularFacturaModal({
                     <p className="text-xs uppercase tracking-wider text-vialto-steel border-b border-black/10 pb-1">
                       Resumen
                     </p>
-                    <Row label="NC" value={facturaNcLabel(ncTipo)} />
+                    <Row
+                      label={sinArca ? "Comprobante" : "NC"}
+                      value={sinArca ? "Nota de Crédito" : facturaNcLabel(ncTipo)}
+                    />
                     <Row
                       label="Cliente"
                       value={clienteDetalle?.nombre ?? "—"}
@@ -498,8 +558,12 @@ export function AnularFacturaModal({
                     />
                     {facturaResultado.anulacionCbteNro != null && (
                       <Row
-                        label="Pto. venta / Nro. NC"
-                        value={`${facturaResultado.anulacionPtoVenta ?? "—"} / ${facturaResultado.anulacionCbteNro}`}
+                        label={sinArca ? "Número" : "Pto. venta / Nro. NC"}
+                        value={
+                          sinArca
+                            ? fmtNumeroNcInterna(facturaResultado.anulacionCbteNro)
+                            : `${facturaResultado.anulacionPtoVenta ?? "—"} / ${facturaResultado.anulacionCbteNro}`
+                        }
                       />
                     )}
                   </section>
@@ -507,7 +571,9 @@ export function AnularFacturaModal({
                   {error && <ArcaEmitErrorAlert error={error} />}
 
                   <div className="flex flex-wrap justify-end gap-3">
-                    {(facturaResultado.anulacionCae || facturaResultado.notaCreditoUrl) && (
+                    {(facturaResultado.anulacionCae ||
+                      facturaResultado.notaCreditoUrl ||
+                      (sinArca && facturaResultado.anulacionCbteNro != null)) && (
                       <button
                         type="button"
                         disabled={downloading}

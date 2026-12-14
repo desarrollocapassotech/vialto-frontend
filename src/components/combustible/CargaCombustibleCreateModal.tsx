@@ -1,5 +1,5 @@
 import { useAuth } from "@clerk/clerk-react";
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { apiJson } from "@/lib/api";
 import { friendlyError } from "@/lib/friendlyError";
 import { useToast } from "@/lib/toast";
@@ -14,6 +14,11 @@ import type { CargaCombustible } from "@/types/api";
 import { ErrorPieModal } from "@/components/shared/ErrorPieModal";
 import { useConfirmarDescarte } from "@/hooks/useConfirmarDescarte";
 import { marcarModalModificado } from "@/lib/descarteModal";
+import { AyudaIcono } from "@/components/ui/AyudaIcono";
+import { FaltaCampo } from "@/components/shared/FaltaCampo";
+import { conBordeError } from "@/lib/bordeError";
+import { hoyArgentinaIso } from "@/lib/facturaFechaEmision";
+import { X } from "lucide-react";
 
 function fmtVehiculoLabel(v: {
   patente: string;
@@ -45,6 +50,7 @@ interface SearchableSelectProps {
   onChange: (name: string, value: string) => void;
   name: string;
   placeholder: string;
+  falta?: boolean;
 }
 
 function SearchableSelect({
@@ -53,6 +59,7 @@ function SearchableSelect({
   onChange,
   name,
   placeholder,
+  falta = false,
 }: SearchableSelectProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
@@ -87,7 +94,7 @@ function SearchableSelect({
   return (
     <div className="relative" ref={wrapperRef}>
       <div
-        className="h-9 w-full border border-black/15 bg-white px-2 flex items-center justify-between cursor-pointer text-sm focus-within:border-vialto-fire"
+        className={`h-9 w-full border ${falta ? "border-red-400" : "border-black/15"} bg-white px-2 flex items-center justify-between cursor-pointer text-sm focus-within:border-vialto-fire`}
         onClick={() => setIsOpen(!isOpen)}
       >
         <span
@@ -177,13 +184,16 @@ export function CargaCombustibleCreateModal({
 
   const [loading, setLoading] = useState(false);
   const descarte = useConfirmarDescarte(onClose);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setErrorEstado] = useState<string | null>(null);
+  // Vacía y vuelve a poner el error en el próximo frame, así el aviso zumba en cada intento.
+  const setError = useCallback((msg: string | null) => {
+    setErrorEstado(null);
+    if (msg) requestAnimationFrame(() => setErrorEstado(msg));
+  }, []);
+  const [marcarFaltantes, setMarcarFaltantes] = useState(false);
 
   const [formData, setFormData] = useState({
-    fecha: (() => {
-      const d = new Date();
-      return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split("T")[0];
-    })(),
+    fecha: hoyArgentinaIso(),
     vehiculoId: "",
     choferId: "",
     estacion: "",
@@ -232,6 +242,26 @@ export function CargaCombustibleCreateModal({
   
   const kmError = formErrors.km;
 
+  // Obligatorios vacíos: se marcan en rojo recién después del primer intento de guardar.
+  const faltan = {
+    fecha: !formData.fecha,
+    estacion: !formData.estacion,
+    vehiculoId: !formData.vehiculoId,
+    litros: !(Number(formData.litros) > 0),
+    importe: !(Number(formData.importe) > 0),
+    precioPorLitro: !(Number(precioMostrado) > 0),
+    km: !formData.km.trim(),
+    formaPago: !formData.formaPago,
+  };
+  const hayFaltantes = Object.values(faltan).some(Boolean);
+  const falta = (campo: keyof typeof faltan) => marcarFaltantes && faltan[campo];
+  useEffect(() => {
+    if (marcarFaltantes && !hayFaltantes) {
+      setMarcarFaltantes(false);
+      setErrorEstado(null);
+    }
+  }, [marcarFaltantes, hayFaltantes]);
+
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
   ) => {
@@ -256,6 +286,12 @@ export function CargaCombustibleCreateModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (hayFaltantes) {
+      setMarcarFaltantes(true);
+      setError("Completá los campos marcados en rojo.");
+      return;
+    }
 
     // Red de seguridad: no enviar si hay errores de validación en pantalla.
     if (importeError || kmError) {
@@ -323,7 +359,7 @@ export function CargaCombustibleCreateModal({
 
   const choferesOptions = useMemo(() => {
     return [
-      { value: "", label: "Sin conductor asignado" },
+      { value: "", label: "Sin chofer" },
       ...choferes.map((ch) => ({
         value: ch.id,
         label: ch.nombre,
@@ -339,15 +375,24 @@ export function CargaCombustibleCreateModal({
       aria-labelledby="nueva-carga-sa-titulo"
     >
       <div className="relative w-full max-w-2xl border border-black/15 bg-white p-6 shadow-xl my-auto">
-        <h2
-          id="nueva-carga-sa-titulo"
-          className="text-xl font-semibold text-vialto-charcoal mb-6 border-b border-black/10 pb-3"
-        >
-          Registrar nueva carga
-        </h2>
+        <div className="mb-6 flex items-center justify-between gap-3 border-b border-black/10 pb-3">
+          <h2
+            id="nueva-carga-sa-titulo"
+            className="font-[family-name:var(--font-display)] text-xl tracking-wide uppercase text-vialto-charcoal"
+          >
+            Nueva carga
+          </h2>
+          <button
+            type="button"
+            onClick={descarte.solicitarCierre}
+            aria-label="Cerrar"
+            className="inline-flex h-9 w-9 items-center justify-center border border-black/15 text-vialto-steel hover:bg-vialto-mist hover:text-vialto-charcoal"
+          >
+            <X className="h-4 w-4" strokeWidth={1.75} aria-hidden />
+          </button>
+        </div>
 
-
-        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+        <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div>
               <label className={labelClass}>
@@ -356,11 +401,11 @@ export function CargaCombustibleCreateModal({
               <input
                 type="date"
                 name="fecha"
-                required
                 value={formData.fecha}
                 onChange={handleChange}
-                className={inputClass}
+                className={conBordeError(inputClass, falta("fecha"))}
               />
+              <FaltaCampo show={falta("fecha")} />
             </div>
 
             <div>
@@ -369,13 +414,12 @@ export function CargaCombustibleCreateModal({
               </label>
               <select
                 name="estacion"
-                required
                 value={formData.estacion}
                 onChange={handleChange}
-                className={inputClass}
+                className={conBordeError(inputClass, falta("estacion"))}
               >
                 <option value="" disabled>
-                  Seleccione estación...
+                  Elegí la estación…
                 </option>
                 {SERVICE_STATIONS.map((station) => (
                   <option key={station} value={station}>
@@ -383,6 +427,7 @@ export function CargaCombustibleCreateModal({
                   </option>
                 ))}
               </select>
+              <FaltaCampo show={falta("estacion")} />
             </div>
 
             <div>
@@ -394,18 +439,20 @@ export function CargaCombustibleCreateModal({
                 options={vehiculosOptions}
                 value={formData.vehiculoId}
                 onChange={handleSelectChange}
-                placeholder="Seleccione un vehículo..."
+                placeholder="Elegí un vehículo…"
+                falta={falta("vehiculoId")}
               />
+              <FaltaCampo show={falta("vehiculoId")} />
             </div>
 
             <div>
-              <label className={labelClass}>Conductor</label>
+              <label className={labelClass}>Chofer</label>
               <SearchableSelect
                 name="choferId"
                 options={choferesOptions}
                 value={formData.choferId}
                 onChange={handleSelectChange}
-                placeholder="Sin conductor asignado"
+                placeholder="Sin chofer"
               />
             </div>
 
@@ -418,29 +465,29 @@ export function CargaCombustibleCreateModal({
                 step="0.01"
                 min="0.1"
                 name="litros"
-                required
                 value={formData.litros}
                 onChange={handleChange}
-                className={inputClass}
+                className={conBordeError(inputClass, falta("litros"))}
                 placeholder="0.00"
               />
+              <FaltaCampo show={falta("litros")} />
             </div>
 
             <div>
               <label className={labelClass}>
-                Monto Total <span className="text-red-500">*</span>
+                Monto total <span className="text-red-500">*</span>
               </label>
               <input
                 type="number"
                 step="0.01"
                 min="0"
                 name="importe"
-                required
                 value={formData.importe}
                 onChange={handleChange}
-                className={inputClass}
+                className={conBordeError(inputClass, falta("importe"))}
                 placeholder="0.00"
               />
+              <FaltaCampo show={falta("importe")} />
               {importeError && (
                 <p className="mt-1 text-xs font-semibold text-red-600">
                   ⚠️ {importeError}
@@ -450,8 +497,9 @@ export function CargaCombustibleCreateModal({
 
             <div>
               <div className="mb-1 flex items-center justify-between">
-                <label className="text-xs font-semibold uppercase tracking-wider text-vialto-steel">
-                  Precio por Litro <span className="text-red-500">*</span>
+                <label className="flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-vialto-steel">
+                  Precio por litro <span className="text-red-500">*</span>
+                  <AyudaIcono texto="Se calcula solo con los litros y el monto. Tildá Editar para cargarlo a mano." />
                 </label>
                 <label className="flex items-center gap-1.5 text-xs font-normal normal-case tracking-normal text-vialto-steel cursor-pointer">
                   <input
@@ -460,7 +508,7 @@ export function CargaCombustibleCreateModal({
                     onChange={(e) => handlePrecioManualToggle(e.target.checked)}
                     className="accent-vialto-charcoal"
                   />
-                  Editar manualmente
+                  Editar
                 </label>
               </div>
               <input
@@ -468,18 +516,13 @@ export function CargaCombustibleCreateModal({
                 step="0.01"
                 min="0"
                 name="precioPorLitro"
-                required
                 disabled={!precioManual}
                 value={precioMostrado}
                 onChange={handleChange}
-                className={`${inputClass} disabled:cursor-not-allowed disabled:bg-black/5 disabled:text-vialto-steel`}
+                className={`${conBordeError(inputClass, precioManual && falta("precioPorLitro"))} disabled:cursor-not-allowed disabled:bg-black/5 disabled:text-vialto-steel`}
                 placeholder="0.00"
               />
-              {!precioManual && (
-                <p className="mt-1 text-xs italic text-vialto-steel">
-                  Se calcula automáticamente
-                </p>
-              )}
+              <FaltaCampo show={precioManual && falta("precioPorLitro")} />
             </div>
 
             <div>
@@ -490,12 +533,12 @@ export function CargaCombustibleCreateModal({
                 type="text"
                 inputMode="numeric"
                 name="km"
-                required
                 value={formData.km}
                 onChange={handleChange}
-                className={inputClass}
+                className={conBordeError(inputClass, falta("km"))}
                 placeholder="Ej: 450.000"
               />
+              <FaltaCampo show={falta("km")} />
               {kmError && (
                 <p className="mt-1 text-xs font-semibold text-red-600">
                   ⚠️ {kmError}
@@ -509,13 +552,12 @@ export function CargaCombustibleCreateModal({
               </label>
               <select
                 name="formaPago"
-                required
                 value={formData.formaPago}
                 onChange={handleChange}
-                className={inputClass}
+                className={conBordeError(inputClass, falta("formaPago"))}
               >
                 <option value="" disabled>
-                  Seleccione método...
+                  Elegí la forma de pago…
                 </option>
                 <option value="cuenta_corriente">
                   {FORMA_PAGO_LABELS.cuenta_corriente}
@@ -523,6 +565,7 @@ export function CargaCombustibleCreateModal({
                 <option value="efectivo">{FORMA_PAGO_LABELS.efectivo}</option>
                 <option value="tarjeta">{FORMA_PAGO_LABELS.tarjeta}</option>
               </select>
+              <FaltaCampo show={falta("formaPago")} />
             </div>
           </div>
 
@@ -539,9 +582,9 @@ export function CargaCombustibleCreateModal({
             <button
               type="submit"
               disabled={loading || Boolean(importeError) || Boolean(kmError)}
-              className="inline-flex h-10 items-center px-6 bg-vialto-fire text-sm font-medium uppercase tracking-wider text-white hover:bg-orange-600 transition-colors disabled:bg-gray-300 disabled:text-gray-500"
+              className="inline-flex h-10 items-center px-6 bg-vialto-charcoal text-sm font-medium uppercase tracking-wider text-white hover:bg-vialto-charcoal/90 transition-colors disabled:opacity-50"
             >
-              {loading ? "Guardando..." : "Guardar Carga"}
+              {loading ? "Guardando…" : "Guardar"}
             </button>
           </div>
         </form>

@@ -17,6 +17,7 @@ import {
 } from "@/lib/listadoTabla";
 import type { PaginatedMeta, Vehiculo } from "@/types/api";
 import { LimpiarFiltrosButton } from "@/components/listado/LimpiarFiltrosButton";
+import { BuscadorListado } from "@/components/listado/BuscadorListado";
 import { ListadoFiltroBuscador } from "@/components/listado/ListadoFiltroBuscador";
 
 type VehiculosPaginatedResponse = {
@@ -55,6 +56,7 @@ export function VehiculosTenantPage() {
   const [filtroTipo, setFiltroTipo] = useState("");
   const [filtroMarca, setFiltroMarca] = useState("");
   const [filtroModelo, setFiltroModelo] = useState("");
+  const [busqueda, setBusqueda] = useState("");
   const [filtroActivo, setFiltroActivo] = useState<
     "todos" | "activos" | "inactivos"
   >("todos");
@@ -70,6 +72,7 @@ export function VehiculosTenantPage() {
     if (filtroTipo) params.set("tipo", filtroTipo);
     if (filtroMarca) params.set("marca", filtroMarca);
     if (filtroModelo) params.set("modelo", filtroModelo);
+    if (busqueda.trim()) params.set("q", busqueda.trim());
 
     const data = await apiJson<VehiculosPaginatedResponse>(
       `/api/vehiculos/paginated?${params.toString()}`,
@@ -88,6 +91,7 @@ export function VehiculosTenantPage() {
     filtroMarca,
     filtroModelo,
     filtroActivo,
+    busqueda,
   ]);
 
   useEffect(() => {
@@ -119,8 +123,9 @@ export function VehiculosTenantPage() {
     if (filtroMarca) n += 1;
     if (filtroModelo) n += 1;
     if (filtroActivo !== "todos") n += 1;
+    if (busqueda.trim()) n += 1;
     return n;
-  }, [filtroPatente, filtroTipo, filtroMarca, filtroModelo, filtroActivo]);
+  }, [filtroPatente, filtroTipo, filtroMarca, filtroModelo, filtroActivo, busqueda]);
 
   function limpiarFiltros() {
     setFiltroPatente("");
@@ -128,6 +133,7 @@ export function VehiculosTenantPage() {
     setFiltroMarca("");
     setFiltroModelo("");
     setFiltroActivo("todos");
+    setBusqueda("");
     setPage(1);
   }
 
@@ -163,6 +169,15 @@ export function VehiculosTenantPage() {
             Vehículos
           </h1>
         </div>
+        <BuscadorListado
+          valor={busqueda}
+          onBuscar={(t) => {
+            setBusqueda(t);
+            setPage(1);
+          }}
+          placeholder="Buscar patente, marca o modelo…"
+          className="w-full sm:w-72"
+        />
         {activeFilterCount > 0 && (
           <LimpiarFiltrosButton onClick={limpiarFiltros} soloDesktop />
         )}

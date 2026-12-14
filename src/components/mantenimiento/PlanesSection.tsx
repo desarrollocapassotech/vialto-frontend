@@ -1,6 +1,7 @@
-﻿import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Eye, Power, PowerOff, Trash2, Truck } from "lucide-react";
+import { BuscadorListado } from "@/components/listado/BuscadorListado";
 import { ListadoDatos } from "@/components/listado/ListadoDatos";
 import { LimpiarFiltrosPortal } from "@/components/listado/LimpiarFiltrosButton";
 import { ViajesListadoHeaderFiltro } from "@/components/viajes/ViajesListadoHeaderFiltro";
@@ -11,6 +12,7 @@ import { PlanModal, type PlanModalEstado } from "@/components/mantenimiento/Plan
 import { AsignarVehiculosModal } from "@/components/mantenimiento/AsignarVehiculosModal";
 import { PlantillasPlanModal } from "@/components/mantenimiento/PlantillasPlanModal";
 import { apiJson } from "@/lib/api";
+import { coincideBusqueda } from "@/lib/busquedaTexto";
 import { friendlyError } from "@/lib/friendlyError";
 import { listadoTablaHeadRowClass, listadoTablaAccionesTdClass, listadoTablaThClass } from "@/lib/listadoTabla";
 import { mantUrl } from "@/lib/mantenimientoApi";
@@ -53,7 +55,8 @@ export function PlanesSection({
   const [planes, setPlanes] = useState<PlanMantenimiento[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [categoria, setCategoria] = useState("");
-  const [estado, setEstado] = useState<"activos" | "inactivos" | "">("activos");
+  const [estado, setEstado] = useState<"activos" | "inactivos" | "">("");
+  const [busqueda, setBusqueda] = useState("");
 
   const [modal, setModal] = useState<PlanModalEstado | null>(null);
   const [modalKey, setModalKey] = useState(0);
@@ -93,15 +96,16 @@ export function PlanesSection({
     };
   }, [getToken, tenantId, reloadKey, soloLectura]);
 
-  const hayFiltros = !!categoria || estado !== "activos";
+  const hayFiltros = !!busqueda || !!categoria || estado !== "";
   const filtrados = useMemo(() => {
     if (!planes) return null;
     return planes.filter(
       (p) =>
         (!categoria || p.categoria === categoria) &&
-        (estado === "" || (estado === "activos" ? p.activo : !p.activo)),
+        (estado === "" || (estado === "activos" ? p.activo : !p.activo)) &&
+        coincideBusqueda(busqueda, [p.nombre]),
     );
-  }, [planes, categoria, estado]);
+  }, [planes, categoria, estado, busqueda]);
 
   async function cambiarActivo(p: PlanMantenimiento) {
     try {
@@ -156,12 +160,24 @@ export function PlanesSection({
     <div>
       {/* Con planes, junto al título va solo "Nuevo plan"; los sugeridos se ofrecen en el estado vacío. */}
       {accionesSlot && !soloLectura && planes?.length !== 0 && createPortal(btnNuevoPlan, accionesSlot)}
+      {limpiarFiltrosSlot &&
+        planes?.length !== 0 &&
+        createPortal(
+          <BuscadorListado
+            valor={busqueda}
+            onBuscar={setBusqueda}
+            placeholder="Buscar plan por nombre…"
+            className="w-full sm:w-72"
+          />,
+          limpiarFiltrosSlot,
+        )}
       <LimpiarFiltrosPortal
         slot={limpiarFiltrosSlot}
         visible={hayFiltros}
         onClick={() => {
+          setBusqueda("");
           setCategoria("");
-          setEstado("activos");
+          setEstado("");
         }}
         soloDesktop
       />
@@ -215,20 +231,20 @@ export function PlanesSection({
               <th scope="col" className={`${listadoTablaThClass} align-top`}>
                 <ViajesListadoHeaderFiltro
                   title="Estado"
-                  filterActive={estado !== "activos"}
+                  filterActive={estado !== ""}
                   filterSignature={estado}
-                  valor={estado === "inactivos" ? "Inactivos" : "Todos los estados"}
-                  onClear={() => setEstado("activos")}
+                  valor={estado === "activos" ? "Activos" : estado === "inactivos" ? "Inactivos" : null}
+                  onClear={() => setEstado("")}
                 >
                   <select
                     value={estado}
                     onChange={(e) => setEstado(e.target.value as typeof estado)}
                     aria-label="Filtrar por estado"
-                    className={`${FILTRO_INPUT} ${estado !== "activos" ? "text-vialto-fire" : ""}`}
+                    className={`${FILTRO_INPUT} ${estado !== "" ? "text-vialto-fire" : ""}`}
                   >
+                    <option value="">Todos</option>
                     <option value="activos">Activos</option>
                     <option value="inactivos">Inactivos</option>
-                    <option value="">Todos</option>
                   </select>
                 </ViajesListadoHeaderFiltro>
               </th>

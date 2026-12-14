@@ -149,6 +149,12 @@ export function CargaCombustibleEditModal({
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (Object.keys(formErrors).length > 0) return;
+    // Sin validación nativa del navegador (noValidate): un campo que se borró se avisa en el pie.
+    if (!fecha || !estacion || !formaPago || !(Number(litros) > 0) || !(Number(importe) > 0) || !String(km).trim()) {
+      setError(null);
+      requestAnimationFrame(() => setError("Completá fecha, estación, litros, monto, kilómetros y forma de pago."));
+      return;
+    }
 
     setSaving(true);
     setError(null);
@@ -220,7 +226,7 @@ export function CargaCombustibleEditModal({
         </div>
       }
     >
-      <form id="edit-carga-form" onSubmit={handleSubmit} className="space-y-4">
+      <form id="edit-carga-form" noValidate onSubmit={handleSubmit} className="space-y-4">
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="flex flex-col">
@@ -236,7 +242,6 @@ export function CargaCombustibleEditModal({
               name="fecha"
               value={fecha}
               onChange={(e) => setFecha(e.target.value)}
-              required
               className="rounded border border-black/20 p-2 text-sm focus:border-vialto-charcoal focus:outline-none focus:ring-1 focus:ring-vialto-charcoal"
             />
           </div>
@@ -246,7 +251,7 @@ export function CargaCombustibleEditModal({
               htmlFor="choferId"
               className="mb-1 text-xs font-medium uppercase tracking-wider text-vialto-steel"
             >
-              Conductor
+              Chofer
             </label>
             <select
               id="choferId"
@@ -259,7 +264,7 @@ export function CargaCombustibleEditModal({
               {choferSeleccionado &&
                 !choferes.find((c) => c.id === choferSeleccionado) && (
                   <option value={choferSeleccionado}>
-                    {carga.chofer?.nombre ?? "Conductor actual"}
+                    {carga.chofer?.nombre ?? "Chofer actual"}
                   </option>
                 )}
               {ordenarAlfabetico(choferes, (c) => c.nombre).map((c) => (
@@ -311,7 +316,6 @@ export function CargaCombustibleEditModal({
               name="estacion"
               value={estacion}
               onChange={(e) => setEstacion(e.target.value)}
-              required
               className="rounded border border-black/20 bg-white p-2 text-sm focus:border-vialto-charcoal focus:outline-none focus:ring-1 focus:ring-vialto-charcoal"
             >
               <option value="" disabled>
@@ -343,7 +347,6 @@ export function CargaCombustibleEditModal({
               name="litros"
               value={litros}
               onChange={(e) => setLitros(e.target.value)}
-              required
               className="rounded border border-black/20 p-2 text-sm focus:border-vialto-charcoal focus:outline-none focus:ring-1 focus:ring-vialto-charcoal"
             />
           </div>
@@ -362,7 +365,6 @@ export function CargaCombustibleEditModal({
               name="importe"
               value={importe}
               onChange={(e) => setImporte(e.target.value)}
-              required
               className="rounded border border-black/20 p-2 text-sm focus:border-vialto-charcoal focus:outline-none focus:ring-1 focus:ring-vialto-charcoal"
             />
             {formErrors.importe && (
@@ -398,7 +400,6 @@ export function CargaCombustibleEditModal({
               value={precioMostrado}
               onChange={(e) => setPrecioPorLitro(e.target.value)}
               disabled={!precioManual}
-              required
               className="rounded border border-black/20 bg-white p-2 text-sm focus:border-vialto-charcoal focus:outline-none focus:ring-1 focus:ring-vialto-charcoal disabled:cursor-not-allowed disabled:bg-black/5 disabled:text-vialto-steel"
             />
             {!precioManual && (
@@ -421,7 +422,6 @@ export function CargaCombustibleEditModal({
               name="km"
               value={km}
               onChange={(e) => setKm(e.target.value)}
-              required
               className="rounded border border-black/20 p-2 text-sm focus:border-vialto-charcoal focus:outline-none focus:ring-1 focus:ring-vialto-charcoal"
             />
             {formErrors.km && (
@@ -443,7 +443,6 @@ export function CargaCombustibleEditModal({
               name="formaPago"
               value={formaPago}
               onChange={(e) => setFormaPago(e.target.value)}
-              required
               className="rounded border border-black/20 bg-white p-2 text-sm focus:border-vialto-charcoal focus:outline-none focus:ring-1 focus:ring-vialto-charcoal"
             >
               <option value="" disabled>

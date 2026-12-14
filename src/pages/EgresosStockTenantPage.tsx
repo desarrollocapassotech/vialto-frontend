@@ -1,4 +1,5 @@
-﻿import { useAuth, useUser } from '@clerk/clerk-react';
+import { pageTitleClass } from "@/lib/listadoTabla";
+import { useAuth, useUser } from '@clerk/clerk-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useToast } from '@/lib/toast';
 import { Link } from 'react-router-dom';
@@ -52,7 +53,7 @@ function buildQs(params: Record<string, string | number>, tenantId?: string): st
 }
 
 const STEPS: { label: string }[] = [
-  { label: 'Empresa' },
+  { label: 'Cliente' },
   { label: 'Productos' },
   { label: 'Entrega' },
 ];
@@ -182,6 +183,10 @@ export function EgresosStockTenantPage({
   const [allStockLoading, setAllStockLoading] = useState(true);
 
   const [step, setStep] = useState<WizardStep>(1);
+  // Al cambiar de paso, arriba de todo (si no, el paso nuevo arranca scrolleado por la mitad).
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [step]);
 
   const [clienteId, setClienteId] = useState('');
   const [depositoId, setDepositoId] = useState('');
@@ -265,6 +270,12 @@ export function EgresosStockTenantPage({
   }, [clienteId, depositoId]);
 
   function updateRow(key: string, patch: Partial<EgresoRow>) {
+    // Al elegir un producto con una sola presentación (con stock), queda elegida.
+    if (patch.productoId && !patch.presentacionId) {
+      const pps =
+        productosParaEgreso.find((p) => p.id === patch.productoId)?.productoPresentaciones ?? [];
+      if (pps.length === 1) patch = { ...patch, presentacionId: pps[0].id };
+    }
     setRows((prev) => prev.map((r) => (r._key === key ? { ...r, ...patch } : r)));
   }
 
@@ -296,10 +307,23 @@ export function EgresosStockTenantPage({
     setStep(1);
   }
 
+  // Cliente y depósito: al completarlos dejan de estar en rojo sin esperar otro intento.
+  useEffect(() => {
+    setFieldErrors((prev) => {
+      const quitar = (['clienteId', 'depositoId'] as const).filter(
+        (k) => prev[k] && (k === 'clienteId' ? clienteId : depositoId),
+      );
+      if (quitar.length === 0) return prev;
+      const next = { ...prev };
+      for (const k of quitar) delete next[k];
+      return next;
+    });
+  }, [clienteId, depositoId]);
+
   function handleContinuar1() {
     const errs: Record<string, string> = {};
-    if (!clienteId) errs.clienteId = 'Seleccioná una empresa/cliente.';
-    if (!depositoId) errs.depositoId = 'Seleccioná un depósito.';
+    if (!clienteId) errs.clienteId = 'Falta completar';
+    if (!depositoId) errs.depositoId = 'Falta completar';
     if (Object.keys(errs).length > 0) {
       setFieldErrors(errs);
       return;
@@ -327,12 +351,12 @@ export function EgresosStockTenantPage({
   function validateProductRows(): Record<string, string> {
     const ferrs: Record<string, string> = {};
     rows.forEach((row, idx) => {
-      if (!row.productoId) ferrs[`row_${idx}_productoId`] = 'Seleccioná un producto.';
+      if (!row.productoId) ferrs[`row_${idx}_productoId`] = 'Falta completar';
       else if (!productosParaEgreso.some((p) => p.id === row.productoId)) {
         ferrs[`row_${idx}_productoId`] = 'El producto no tiene stock para este cliente y depósito.';
       }
       if (!row.presentacionId)
-        ferrs[`row_${idx}_presentacionId`] = 'Seleccioná una presentación.';
+        ferrs[`row_${idx}_presentacionId`] = 'Falta completar';
 
       const unidadesPorBulto = unidadesPorBultoDeFila(row);
       const lotesUsados = new Set<string>();
@@ -342,7 +366,7 @@ export function EgresosStockTenantPage({
         const sueltasKey = egresoFieldKey(idx, loteIdx, 'sueltas');
 
         if (!loteEgresoSeleccionValida(linea.lote)) {
-          ferrs[loteKey] = 'Seleccioná un lote o Sin lote.';
+          ferrs[loteKey] = 'Falta completar';
         } else if (lotesUsados.has(linea.lote)) {
           ferrs[loteKey] = 'Este lote ya fue seleccionado en otra línea del mismo producto.';
         } else {
@@ -353,7 +377,7 @@ export function EgresosStockTenantPage({
         const s = parseFloat(linea.sueltas) || 0;
         if (b <= 0 && s <= 0) {
           // Regla OR: al menos uno de los dos; el mensaje se muestra en ambos campos.
-          const msg = 'Ingresá bultos o sueltas (al menos uno mayor a 0).';
+          const msg = 'Poné cuántos bultos o sueltas';
           ferrs[bultosKey] = msg;
           ferrs[sueltasKey] = msg;
         } else if (loteEgresoSeleccionValida(linea.lote) && linea.loteStock) {
@@ -391,7 +415,7 @@ export function EgresosStockTenantPage({
     const ferrs = validateProductRows();
     if (Object.keys(ferrs).length > 0) {
       setFieldErrors(ferrs);
-      setFormError('Revisá los campos marcados en rojo.');
+      setFormError('Completá los campos marcados en rojo.');
       return;
     }
     if (hayPendienteFraccionar()) {
@@ -408,7 +432,7 @@ export function EgresosStockTenantPage({
 
   function handleContinuar3() {
     if (!fechaMov.trim()) {
-      setFechaMovError('Ingresá la fecha del movimiento.');
+      setFechaMovError('Falta completar');
       return;
     }
     const docErr = validarStockDocumentoExterno(documentoExternoModo, documentoExternoNumero);
@@ -521,11 +545,7 @@ export function EgresosStockTenantPage({
     <div className="max-w-2xl mx-auto space-y-8">
       {!platform && (
         <div>
-          <h1 className="text-2xl font-semibold text-vialto-charcoal">Egresos / despacho</h1>
-          <p className="mt-1 text-sm text-vialto-steel">
-            Registrá salida de mercadería. Se genera un número de remito interno y el stock se
-            descuenta automáticamente al guardar.
-          </p>
+          <h1 className={pageTitleClass}>Egresos / despacho</h1>
         </div>
       )}
 
@@ -556,7 +576,9 @@ export function EgresosStockTenantPage({
             const depositosParaCliente = new Set(
               allStockItems.filter((s) => s.clienteId === id).map((s) => s.depositoId),
             );
-            if (depositoId && !depositosParaCliente.has(depositoId)) setDepositoId('');
+            // Si el cliente tiene stock en un solo depósito, queda elegido.
+            if (depositosParaCliente.size === 1) setDepositoId([...depositosParaCliente][0]);
+            else if (depositoId && !depositosParaCliente.has(depositoId)) setDepositoId('');
           }}
           clientesLoading={clientesLoading || allStockLoading}
           depositos={depositosFiltrados}

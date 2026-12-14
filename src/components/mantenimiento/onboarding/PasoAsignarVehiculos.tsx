@@ -1,4 +1,4 @@
-﻿import { CargandoVialto } from "@/components/shared/CargandoVialto";
+import { CargandoVialto } from "@/components/shared/CargandoVialto";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -40,7 +40,7 @@ export function PasoAsignarVehiculos({
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmando, setConfirmando] = useState(false);
-  const [eligiendo, setEligiendo] = useState<PlanMantenimiento | null>(null);
+  const [eligiendo, setEligiendo] = useState<{ plan: PlanMantenimiento; inicial: Set<string> } | null>(null);
 
   // Documentación: a todos por defecto. Mecánicos: sin elegir (o los del tipo del plan, si tiene).
   useEffect(() => {
@@ -115,7 +115,7 @@ export function PasoAsignarVehiculos({
           <p className="mt-2 text-sm text-vialto-steel">
             Todavía no tenés vehículos cargados.{" "}
             <Link to="/base-de-datos?tab=vehiculos" className="font-medium text-vialto-fire hover:underline">
-              Cargalos en Base de datos → Vehículos
+              Cargalos en Agenda → Vehículos
             </Link>{" "}
             y después asignales los planes desde la pestaña Planes.
           </p>
@@ -157,7 +157,7 @@ export function PasoAsignarVehiculos({
                     const v = ev.target.value;
                     if (v === "todos") elegir(p.id, new Set(vehiculos.map((x) => x.id)));
                     else if (v === "ninguno") elegir(p.id, new Set());
-                    else if (v === "elegir") setEligiendo(p);
+                    else if (v === "elegir") setEligiendo({ plan: p, inicial: new Set() });
                   }}
                   aria-label={`Vehículos de ${p.nombre}`}
                   className={`h-10 w-60 border bg-white px-3 text-sm ${modo === "ninguno" ? "border-amber-300 text-amber-800" : "border-black/15"}`}
@@ -170,7 +170,7 @@ export function PasoAsignarVehiculos({
                 {modo === "elegidos" && (
                   <button
                     type="button"
-                    onClick={() => setEligiendo(p)}
+                    onClick={() => setEligiendo({ plan: p, inicial: e })}
                     className="text-xs text-vialto-steel hover:text-vialto-charcoal hover:underline"
                   >
                     Cambiar
@@ -184,10 +184,10 @@ export function PasoAsignarVehiculos({
 
       {eligiendo && (
         <ElegirVehiculosModal
-          titulo={`Vehículos de "${eligiendo.nombre}"`}
+          titulo={`Vehículos de "${eligiendo.plan.nombre}"`}
           vehiculos={vehiculos}
-          inicial={elecciones[eligiendo.id] ?? new Set()}
-          onAceptar={(ids) => elegir(eligiendo.id, ids)}
+          inicial={eligiendo.inicial}
+          onAceptar={(ids) => elegir(eligiendo.plan.id, ids)}
           onClose={() => setEligiendo(null)}
         />
       )}

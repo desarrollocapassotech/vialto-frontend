@@ -48,7 +48,9 @@ export function FiltroCargasSospechosas({
   }, [menuAbierto]);
 
   const activo = PERIODOS_SOSPECHOSAS.find((p) => p.id === value);
-  const label = activo ? `Cargas sospechosas · ${activo.label}` : "Cargas sospechosas";
+  // Sin período elegido el número es el de este mes: el texto lo dice, así un 0 no contradice
+  // los triángulos de meses anteriores que se ven en la grilla.
+  const label = activo ? `Cargas sospechosas · ${activo.label}` : "Sospechosas este mes";
   // Sin período elegido, el chip muestra las de este mes (lo que hace palpitar el embudo).
   const count = conteos?.[activo?.id ?? "este_mes"];
 

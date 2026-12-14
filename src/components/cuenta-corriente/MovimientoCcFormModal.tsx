@@ -324,7 +324,7 @@ export function MovimientoCcFormModal({
           : esCliente
             ? 'Registrar cobro'
             : 'Registrar pago'
-      } — ${contraparteNombre}`}
+      } · ${contraparteNombre}`}
       onClose={descarte.solicitarCierre}
       descarte={descarte}
       // Más ancho y alto: líneas de la venta/compra o lista de facturas a imputar del cobro/pago.

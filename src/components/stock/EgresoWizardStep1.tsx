@@ -3,6 +3,8 @@ import { ClienteSearchSelect } from '@/components/forms/MaestroSearchSelects';
 import { STOCK_FORM_INPUT as INPUT, STOCK_FORM_LABEL as LABEL } from '@/lib/stockFormLayout';
 import type { Cliente, Deposito } from '@/types/api';
 import { ordenarAlfabetico } from '@/lib/ordenAlfabetico';
+import { AyudaIcono } from '@/components/ui/AyudaIcono';
+import { conBordeError } from '@/lib/bordeError';
 
 export function EgresoWizardStep1({
   clientes,
@@ -32,20 +34,17 @@ export function EgresoWizardStep1({
   return (
     <div className="space-y-6">
       <div className="bg-white rounded-lg border border-black/10 p-6 space-y-6">
-        <p className="text-sm text-vialto-steel">
-          Solo se muestran los clientes y depósitos que tienen stock disponible para egresar.
-        </p>
-
         <div className="space-y-1">
-          <label className={LABEL}>
-            Empresa / Cliente <span className="text-red-500">*</span>
+          <label className={`${LABEL} flex items-center gap-1`}>
+            Cliente <span className="text-red-500">*</span>
+            <AyudaIcono texto="Solo aparecen los clientes que tienen mercadería en el depósito." />
           </label>
           <ClienteSearchSelect
             clientes={clientes}
             value={clienteId}
             onChange={onClienteChange}
             loading={clientesLoading}
-            inputClassName={INPUT}
+            inputClassName={conBordeError(INPUT, Boolean(fieldErrors.clienteId))}
             onNuevo={onNuevoCliente}
           />
           <CrudFieldError message={fieldErrors.clienteId} />
@@ -62,7 +61,7 @@ export function EgresoWizardStep1({
             className={`${INPUT} disabled:opacity-50 ${fieldErrors.depositoId ? 'border-red-400' : ''}`}
           >
             <option value="">
-              {!clienteId ? 'Primero elegí una empresa…' : 'Elegí un depósito…'}
+              {!clienteId ? 'Primero elegí un cliente…' : 'Elegí un depósito…'}
             </option>
             {ordenarAlfabetico(depositos, (d) => d.nombre).map((d) => (
               <option key={d.id} value={d.id}>

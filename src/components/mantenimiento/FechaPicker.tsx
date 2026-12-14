@@ -73,6 +73,7 @@ export function FechaPicker({
   onChange,
   placeholder = "Seleccioná una fecha…",
   error,
+  max,
   allowClear = false,
   "aria-label": ariaLabel,
 }: {
@@ -80,6 +81,8 @@ export function FechaPicker({
   onChange: (next: string) => void;
   placeholder?: string;
   error?: string;
+  /** Fecha máxima seleccionable en formato `YYYY-MM-DD` (las posteriores quedan bloqueadas). */
+  max?: string;
   /** Muestra el botón "Limpiar" en el panel (campos opcionales). */
   allowClear?: boolean;
   "aria-label"?: string;
@@ -212,18 +215,22 @@ export function FechaPicker({
               ? esMismoDia(f, seleccionado)
               : false;
             const esHoy = esMismoDia(f, hoy);
+            const deshabilitado = Boolean(max && toIso(f) > max);
             return (
               <button
                 key={i}
                 type="button"
-                onClick={() => elegirDia(f)}
+                disabled={deshabilitado}
+                onClick={() => !deshabilitado && elegirDia(f)}
                 className={`flex h-9 w-9 items-center justify-center text-sm sm:h-8 sm:w-8 sm:text-xs ${
-                  esSeleccionado
-                    ? "bg-vialto-fire text-white"
-                    : delMesActual
-                      ? "text-vialto-charcoal hover:bg-vialto-mist"
-                      : "text-vialto-steel/40 hover:bg-vialto-mist"
-                } ${esHoy && !esSeleccionado ? "border border-vialto-fire" : ""}`}
+                  deshabilitado
+                    ? "cursor-default text-vialto-steel/25"
+                    : esSeleccionado
+                      ? "bg-vialto-fire text-white"
+                      : delMesActual
+                        ? "text-vialto-charcoal hover:bg-vialto-mist"
+                        : "text-vialto-steel/40 hover:bg-vialto-mist"
+                } ${esHoy && !esSeleccionado && !deshabilitado ? "border border-vialto-fire" : ""}`}
               >
                 {f.d}
               </button>

@@ -18,6 +18,7 @@ import { ListadoPagination } from "@/components/listado/ListadoPagination";
 import { ViajesListadoHeaderFiltro } from "@/components/viajes/ViajesListadoHeaderFiltro";
 import type { Chofer, PaginatedMeta } from "@/types/api";
 import { LimpiarFiltrosButton } from "@/components/listado/LimpiarFiltrosButton";
+import { BuscadorListado } from "@/components/listado/BuscadorListado";
 import { ListadoFiltroBuscador } from "@/components/listado/ListadoFiltroBuscador";
 
 type ChoferesPaginatedResponse = {
@@ -45,6 +46,7 @@ export function ChoferesTenantPage() {
   // Estados de los filtros de columna
   const [filtroNombre, setFiltroNombre] = useState("");
   const [filtroDni, setFiltroDni] = useState("");
+  const [busqueda, setBusqueda] = useState("");
   const [filtroActivo, setFiltroActivo] = useState<
     "todos" | "activos" | "inactivos"
   >("todos");
@@ -53,11 +55,12 @@ export function ChoferesTenantPage() {
     setFiltroNombre("");
     setFiltroDni("");
     setFiltroActivo("todos");
+    setBusqueda("");
     setPage(1);
   }
 
   const anyFiltroActivo =
-    !!filtroNombre || !!filtroDni || filtroActivo !== "todos";
+    !!filtroNombre || !!filtroDni || filtroActivo !== "todos" || !!busqueda.trim();
 
   const load = useCallback(async () => {
     if (!isLoaded || !isSignedIn) return;
@@ -74,13 +77,14 @@ export function ChoferesTenantPage() {
     if (filtroActivo !== "todos") {
       params.set("filtroActivo", filtroActivo);
     }
+    if (busqueda.trim()) params.set("q", busqueda.trim());
     const data = await apiJson<ChoferesPaginatedResponse>(
       `/api/choferes/paginated?${params.toString()}`,
       () => getToken(),
     );
     setRows(data.items);
     setServerMeta(data.meta);
-  }, [getToken, isLoaded, isSignedIn, page, pageSize, filtroNombre, filtroDni, filtroActivo]);
+  }, [getToken, isLoaded, isSignedIn, page, pageSize, filtroNombre, filtroDni, filtroActivo, busqueda]);
 
   useEffect(() => {
     if (!isLoaded || !isSignedIn) return;
@@ -139,6 +143,15 @@ export function ChoferesTenantPage() {
             Choferes
           </h1>
         </div>
+        <BuscadorListado
+          valor={busqueda}
+          onBuscar={(t) => {
+            setBusqueda(t);
+            setPage(1);
+          }}
+          placeholder="Buscar nombre, DNI o teléfono…"
+          className="w-full sm:w-72"
+        />
         {anyFiltroActivo && (
           <LimpiarFiltrosButton onClick={limpiarFiltros} soloDesktop />
         )}

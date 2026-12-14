@@ -1,7 +1,7 @@
 import { useAuth } from '@clerk/clerk-react';
 import { useEffect, useRef, useState } from 'react';
 import { apiJson } from '@/lib/api';
-import { formatMovimientoStockFechaFromIso } from '@/lib/viajeFechaHora';
+import { fmtDateUtc } from '@/lib/fmtDateUtc';
 import {
   buildLotesUrl,
   compareLotesFefo,
@@ -22,11 +22,10 @@ function etiquetaLoteOption(
   cantidad1: number,
   cantidad2: number,
 ): string {
-  const vto = fechaVencimiento
-    ? formatMovimientoStockFechaFromIso(fechaVencimiento)
-    : null;
+  // Solo el día (fmtDateUtc): con hora mostraba otro día que el campo Vencimiento.
+  const vto = fechaVencimiento ? fmtDateUtc(fechaVencimiento) : null;
   const vtoLabel = vto && vto !== '—' ? vto : '—';
-  return `${lote} - ${vtoLabel} - ${cantidad1} Bultos | ${cantidad2} Sueltos`;
+  return `${lote} · vence ${vtoLabel} · ${cantidad1} bultos, ${cantidad2} sueltas`;
 }
 
 export function LoteSelect({
@@ -46,6 +45,7 @@ export function LoteSelect({
   error,
   refreshKey,
   excludedLotes = [],
+  autoElegirUnico = false,
 }: {
   productoId: string;
   clienteId: string;
@@ -68,6 +68,8 @@ export function LoteSelect({
   refreshKey?: number;
   /** Lotes ya elegidos en otras líneas del mismo producto (no se listan salvo el valor actual). */
   excludedLotes?: string[];
+  /** Si queda una sola opción con stock y no hay nada elegido, la elige sola. */
+  autoElegirUnico?: boolean;
 }) {
   const { getToken } = useAuth();
   const [data, setData] = useState<LotesDisponiblesResponse>({ lotes: [], sinLote: null });
@@ -134,6 +136,19 @@ export function LoteSelect({
   function handleChange(selectedLote: string) {
     onLoteChange(selectedLote, stockForValue(selectedLote));
   }
+
+  const excludedSet = new Set(excludedLotes.filter((l) => l && l !== value));
+  const opcionesDisponibles = [
+    ...(data.sinLote && !requiereLote && !excludedSet.has(STOCK_SIN_LOTE_VALUE)
+      ? [STOCK_SIN_LOTE_VALUE]
+      : []),
+    ...data.lotes.map((l) => l.lote).filter((l) => !excludedSet.has(l)),
+  ];
+  const unicaOpcion = opcionesDisponibles.length === 1 ? opcionesDisponibles[0] : '';
+  useEffect(() => {
+    if (autoElegirUnico && ready && !isLoading && !value && unicaOpcion) handleChange(unicaOpcion);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoElegirUnico, ready, isLoading, value, unicaOpcion]);
 
   const sinLoteLabel = data.sinLote
     ? `Sin lote (${data.sinLote.cantidad1} bulto${data.sinLote.cantidad1 !== 1 ? 's' : ''}${

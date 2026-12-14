@@ -1,10 +1,11 @@
+import { AyudaIcono } from "@/components/ui/AyudaIcono";
 import { useEffect, type ReactNode } from "react";
 import { transportistaEnFrase, transportistaLabels } from "@/lib/transportistaLabel";
 import { useAuth, useUser } from "@clerk/clerk-react";
 import { puedeGestionarComoAdminEmpresa } from "@/lib/roleLabels";
 import { abrirAdjuntoEnPestana } from "@/lib/abrirAdjunto";
 import { useAbrirAdjunto } from "@/hooks/useAbrirAdjunto";
-import { verPdfLiquidacion } from "@/lib/liquidacionContratoPdf";
+import { descargarPdfLiquidacion } from "@/lib/liquidacionContratoPdf";
 import { verPdfFacturaArca } from "@/lib/facturaPdfArca";
 import { ComprobanteAdjuntoClip } from "@/components/shared/ComprobanteAdjuntoClip";
 import { Banknote, Copy, Receipt } from "lucide-react";
@@ -763,7 +764,7 @@ export function ViajeViewModal({
     // Sin ARCA el comprobante es el adjunto: el PDF que arma Vialto va aparte.
     const verPdfLiq =
       !tieneLiqArca && l.cbteNro == null
-        ? () => void verPdfLiquidacion(l.id, () => getToken(), tenantId || undefined)
+        ? () => void descargarPdfLiquidacion(l.id, () => getToken(), tenantId || undefined)
         : undefined;
     return {
       liquidacion: {
@@ -928,9 +929,7 @@ export function ViajeViewModal({
         <span className="inline-flex items-center gap-3">
           <span>Viaje #{numeroVisibleViaje(viaje)}</span>
           {viajeUsaNumeroInterno(viaje) && (
-            <span className="text-xs font-normal normal-case tracking-normal text-vialto-steel">
-              (número interno generado automáticamente)
-            </span>
+            <AyudaIcono texto="Número interno: lo generó el sistema automáticamente." />
           )}
           {isVisible("detalle_viaje", "etapa") && (
             <span
@@ -1094,7 +1093,7 @@ export function ViajeViewModal({
                 {ver("detalleCarga") && viaje.detalleCarga && (
                   <div className="min-w-0">
                     <p className="text-[10px] font-[family-name:var(--font-ui)] uppercase tracking-[0.18em] text-vialto-steel">
-                      Detalle de carga
+                      Detalle de la mercadería
                     </p>
                     <p className="mt-0.5 whitespace-pre-line text-sm">{viaje.detalleCarga}</p>
                   </div>

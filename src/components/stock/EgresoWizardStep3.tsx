@@ -266,10 +266,6 @@ export function EgresoWizardStep3({
             Productos{' '}
             <span className="ml-1 text-sm font-normal text-vialto-steel">({rows.length})</span>
           </h2>
-          <p className="text-xs text-vialto-steel mt-0.5">
-            Solo se listan productos con stock en el cliente y depósito elegidos. Elegí producto y
-            presentación; luego uno o más lotes de origen con las cantidades a extraer de cada uno.
-          </p>
         </div>
 
         {!productosLoading && productos.length === 0 && (
@@ -288,7 +284,7 @@ export function EgresoWizardStep3({
               : producto.nombre
             : '—';
           const presentacionLabel = selectedPP
-            ? `${selectedPP.presentacion?.nombre ?? selectedPP.presentacionId} — ${selectedPP.unidadesPorBulto} uds/bulto`
+            ? `${selectedPP.presentacion?.nombre ?? selectedPP.presentacionId} (${selectedPP.unidadesPorBulto} por bulto)`
             : '—';
           const lastLoteLinea = row.loteLineas[row.loteLineas.length - 1];
           const canAddLote =
@@ -377,16 +373,11 @@ export function EgresoWizardStep3({
                     </option>
                     {ordenarAlfabetico(pps, (pp) => pp.presentacion?.nombre ?? pp.presentacionId).map((pp) => (
                       <option key={pp.id} value={pp.id}>
-                        {pp.presentacion?.nombre ?? pp.presentacionId} —{' '}
-                        {pp.unidadesPorBulto} uds/bulto
+                        {pp.presentacion?.nombre ?? pp.presentacionId} ({pp.unidadesPorBulto}{' '}
+                        {pp.unidadesPorBulto === 1 ? 'unidad' : 'unidades'} por bulto)
                       </option>
                     ))}
                   </select>
-                  {selectedPP && (
-                    <p className="text-xs text-vialto-steel">
-                      {selectedPP.unidadesPorBulto} unidades por bulto
-                    </p>
-                  )}
                   <CrudFieldError message={fieldErrors[`row_${idx}_presentacionId`]} />
                 </div>
               </div>
@@ -439,7 +430,7 @@ export function EgresoWizardStep3({
                       title={
                         row.loteLineas.length > 1
                           ? `Lote ${loteIdx + 1}`
-                          : 'Extracción por lote'
+                          : 'De qué lote sale'
                       }
                       onRemove={
                         row.loteLineas.length > 1
@@ -486,7 +477,7 @@ export function EgresoWizardStep3({
                       : 'border-dashed border-black/15 text-vialto-steel/50 cursor-not-allowed'
                   }`}
                 >
-                  + Añadir otro lote
+                  + Sacar también de otro lote
                 </button>
 
                 {selectedPP && calcularKgRow(row, productos) > 0 && (
@@ -518,7 +509,7 @@ export function EgresoWizardStep3({
               }
               className={`w-full py-3 rounded text-sm font-medium transition-colors ${
                 canAdd
-                  ? 'bg-vialto-charcoal text-white hover:bg-vialto-charcoal/90'
+                  ? 'border border-black/30 bg-white text-vialto-charcoal hover:bg-vialto-mist/60'
                   : 'border border-dashed border-black/20 text-vialto-steel/50 cursor-not-allowed'
               }`}
             >

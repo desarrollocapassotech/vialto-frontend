@@ -3,6 +3,8 @@ import type { Producto, Viaje } from '@/types/api';
 export type ViajeProductoItem = {
   productoId: string;
   cantidad?: number | null;
+  /** Texto del input de cantidad mientras se edita (permite escribir "1,5"). */
+  cantidadStr?: string;
   pesoKg?: number | null;
   pesoTn?: number | null;
   /** Texto del input de peso mientras se edita (permite escribir decimales con coma como "0,7"). */

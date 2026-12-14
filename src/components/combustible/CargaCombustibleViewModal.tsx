@@ -236,7 +236,7 @@ export function CargaCombustibleViewModal({
                 </p>
               )}
             </div>
-            {[{ label: "Conductor", value: choferNombre }].map((c, i) => (
+            {[{ label: "Chofer", value: choferNombre }].map((c, i) => (
               <div key={i}>
                 <p className="text-xs uppercase tracking-[0.08em] text-vialto-steel">
                   {c.label}

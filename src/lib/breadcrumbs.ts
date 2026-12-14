@@ -34,7 +34,7 @@ function homeCrumb(ctx: BreadcrumbRoleCtx): Crumb {
 }
 
 function baseDeDatosCrumb(search: URLSearchParams, tab: string): Crumb {
-  return { label: "Base de datos", to: withTenantId(search, "/base-de-datos", { tab }) };
+  return { label: "Agenda", to: withTenantId(search, "/base-de-datos", { tab }) };
 }
 
 /** Entradas "nuevo"/"editar" de una entidad del tab de Base de datos. */
@@ -84,12 +84,12 @@ const ENTRIES: Entry[] = [
   { pattern: "/cuenta-corriente", build: (_p, ctx) => [homeCrumb(ctx), { label: "Cuenta corriente" }] },
 
   // Base de datos
-  { pattern: "/base-de-datos", build: (_p, ctx) => [homeCrumb(ctx), { label: "Base de datos" }] },
+  { pattern: "/base-de-datos", build: (_p, ctx) => [homeCrumb(ctx), { label: "Agenda" }] },
   {
     pattern: "/importar",
     build: (_p, ctx) => [
       homeCrumb(ctx),
-      { label: "Base de datos", to: "/base-de-datos" },
+      { label: "Agenda", to: "/base-de-datos" },
       { label: "Importar datos" },
     ],
   },

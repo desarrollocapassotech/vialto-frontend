@@ -6,7 +6,7 @@ import {
   egresoSueltasAlcanzables,
   loteEgresoSeleccionValida,
 } from '@/lib/stockLote';
-import { formatMovimientoStockFechaFromIso } from '@/lib/viajeFechaHora';
+import { fmtDateUtc } from '@/lib/fmtDateUtc';
 import {
   STOCK_FORM_INPUT as INPUT,
   STOCK_FORM_INPUT_READONLY as INPUT_READONLY,
@@ -60,11 +60,8 @@ function etiquetaDisponibleLote(
   stock: LoteStockDisponible,
   labels: { bultos: string; sueltas: string },
 ): string {
-  const origen = lote === STOCK_SIN_LOTE_VALUE ? 'sin lote' : `lote ${lote}`;
-  const partes: string[] = [];
-  partes.push(`${stock.bultos} ${labels.bultos}`);
-  partes.push(`${stock.sueltas} ${labels.sueltas}`);
-  return `Disponible en ${origen}: ${partes.join(' y ')}`;
+  const donde = lote === STOCK_SIN_LOTE_VALUE ? 'sin lote' : 'en este lote';
+  return `Hay ${donde}: ${stock.bultos} ${labels.bultos} y ${stock.sueltas} ${labels.sueltas}`;
 }
 
 /** Bloque modular: Lote → stock del lote → cantidades a extraer (preparado para multi-lote). */
@@ -89,7 +86,7 @@ export function EgresoProductoLoteBloque({
   loteRefreshKey,
   onFraccionar,
   excludedLotes = [],
-  title = 'Extracción por lote',
+  title = 'Lote',
   onRemove,
 }: Props) {
   const listoParaLote = Boolean(productoId && presentacionId && clienteId && depositoId);
@@ -101,8 +98,9 @@ export function EgresoProductoLoteBloque({
     unidadesPorBulto,
     bultos,
   );
-  const ofreceFraccionar = puedeFraccionar && Boolean(onFraccionar);
   const sueltasPedidas = parseFloat(sueltas) || 0;
+  // "Desarmar bultos" aparece recién cuando se piden más sueltas de las que hay.
+  const ofreceFraccionar = puedeFraccionar && Boolean(onFraccionar) && sueltasPedidas > 0;
   const sueltasInsuficientes =
     loteStock !== null && sueltasPedidas > loteStock.sueltas;
   const maxSueltasAlcanzables =
@@ -117,7 +115,7 @@ export function EgresoProductoLoteBloque({
     lote === STOCK_SIN_LOTE_VALUE
       ? '—'
       : fechaVencimiento
-        ? formatMovimientoStockFechaFromIso(fechaVencimiento)
+        ? fmtDateUtc(fechaVencimiento)
         : loteElegido
           ? '—'
           : '';
@@ -138,7 +136,7 @@ export function EgresoProductoLoteBloque({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="space-y-1">
           <label className={LABEL}>
-            Lote de origen <span className="text-red-500">*</span>
+            Lote <span className="text-red-500">*</span>
           </label>
           <LoteSelect
             productoId={productoId}
@@ -157,6 +155,7 @@ export function EgresoProductoLoteBloque({
             tenantId={tenantId}
             refreshKey={loteRefreshKey}
             excludedLotes={excludedLotes}
+            autoElegirUnico
             className={`${INPUT} ${fieldErrors.lote ? 'border-red-400' : ''}`}
             disabled={!listoParaLote}
             required
@@ -193,7 +192,7 @@ export function EgresoProductoLoteBloque({
 
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1">
-          <label className={LABEL}>{labels.bultos} a extraer</label>
+          <label className={LABEL}>{labels.bultos} que salen</label>
           <input
             type="number"
             inputMode="decimal"
@@ -211,7 +210,7 @@ export function EgresoProductoLoteBloque({
         </div>
 
         <div className="space-y-1">
-          <label className={LABEL}>{labels.sueltas} a extraer</label>
+          <label className={LABEL}>{labels.sueltas} que salen</label>
           <div className="flex flex-col gap-2 sm:flex-row">
             <input
               type="number"
@@ -241,9 +240,9 @@ export function EgresoProductoLoteBloque({
             <p className="text-xs text-vialto-steel">
               {sueltasInsuficientes
                 ? maxSueltasAlcanzables !== null && sueltasPedidas > maxSueltasAlcanzables
-                  ? `Pediste ${sueltasPedidas} ${labels.sueltas}; como máximo hay ${maxSueltasAlcanzables} disponibles desarmando los ${labels.bultos} restantes.`
-                  : `Pediste ${sueltasPedidas} ${labels.sueltas} y hay ${loteStock!.sueltas} disponibles; desarmá ${labels.bultos} del lote sin salir del egreso.`
-                : `No hay ${labels.sueltas} sueltas; podés desarmar ${labels.bultos} del lote sin salir del egreso.`}
+                  ? `Como mucho podés sacar ${maxSueltasAlcanzables} ${labels.sueltas}.`
+                  : `Hay ${loteStock!.sueltas} ${labels.sueltas}. Tocá "${fraccionarLabel}" para sacar más.`
+                : `Tocá "${fraccionarLabel}" para sacar ${labels.sueltas}.`}
             </p>
           )}
           <CrudFieldError message={sueltasFieldError} />

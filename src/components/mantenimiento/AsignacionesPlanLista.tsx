@@ -1,4 +1,4 @@
-﻿import { CargandoVialto } from "@/components/shared/CargandoVialto";
+import { CargandoVialto } from "@/components/shared/CargandoVialto";
 import { useEffect, useState } from "react";
 import { Pencil, Power, PowerOff, Trash2 } from "lucide-react";
 import { FechaPicker } from "@/components/mantenimiento/FechaPicker";
@@ -172,7 +172,7 @@ export function AsignacionesPlanLista({
                     <div className="grid gap-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <div className="w-40">
-                          <FechaPicker value={fecha} onChange={setFecha} allowClear aria-label="Fecha del último service" />
+                          <FechaPicker value={fecha} onChange={setFecha} max={hoyArgentinaIso()} allowClear aria-label="Fecha del último service" />
                         </div>
                         <input
                           type="text"
