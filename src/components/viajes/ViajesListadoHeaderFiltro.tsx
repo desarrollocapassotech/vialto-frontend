@@ -66,10 +66,10 @@ type Props = {
   /** Algo más en la misma línea, después del título (ej. el "?" de ayuda). */
   extra?: ReactNode;
   /**
-   * Sin embudo: la columna solo ordena (ej. "Etapa", dic 2026). Si el filtro llega aplicado
-   * por otro lado (URL, filtros rápidos), igual se ve su badge arriba de la grilla con su ✕.
+   * Embudo a la derecha del título en vez de a la izquierda. Para "Etapa" de Viajes: a la
+   * izquierda correría los nombres y dejarían de estar alineados sobre sus íconos.
    */
-  sinEmbudo?: boolean;
+  embudoAlFinal?: boolean;
 };
 
 export type OrdenColumna = {
@@ -187,7 +187,7 @@ export function ViajesListadoHeaderFiltro({
   valor,
   tituloVisible,
   extra,
-  sinEmbudo = false,
+  embudoAlFinal = false,
 }: Props) {
   const [abierto, setAbierto] = useState(false);
   // Badge "Título: valor ×" arriba de la grilla mientras el filtro está aplicado.
@@ -313,7 +313,7 @@ export function ViajesListadoHeaderFiltro({
       className={`flex ${alignRight ? 'w-full justify-end' : minWidthClass}`}
     >
       <div className="flex items-center gap-1.5">
-        {!sinEmbudo && botonFiltro}
+        {!embudoAlFinal && botonFiltro}
         {orden ? (
           <TituloOrdenable
             title={title}
@@ -332,7 +332,8 @@ export function ViajesListadoHeaderFiltro({
             {tituloVisible ?? title}
           </span>
         )}
-        {filterActive && onClear && !sinEmbudo ? (
+        {embudoAlFinal && <span className="ml-1 inline-flex">{botonFiltro}</span>}
+        {filterActive && onClear ? (
           <BotonQuitar
             label={`Quitar filtro: ${title}`}
             onClick={() => {

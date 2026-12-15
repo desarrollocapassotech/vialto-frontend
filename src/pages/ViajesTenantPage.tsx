@@ -3137,7 +3137,7 @@ export function ViajesTenantPage({
               }}
             />
           }
-          sinEmbudo
+          embudoAlFinal
           filterActive={
             !!estadoFiltro.trim() ||
             !!facturacionFiltro.trim() ||
