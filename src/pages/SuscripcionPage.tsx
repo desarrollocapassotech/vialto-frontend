@@ -59,7 +59,7 @@ export function SuscripcionPage() {
           {PRECIO_COMBUSTIBLE}
           <span className="text-base font-normal text-vialto-steel"> /mes</span>
         </p>
-        <p className="mt-1 text-sm text-vialto-steel">Sin costo de implementación. Sin permanencia.</p>
+        <p className="mt-1 text-sm text-vialto-steel">Sin costo de implementación. Solo el abono mensual.</p>
 
         <ul className="mt-5 grid gap-2">
           {INCLUYE.map((t) => (
