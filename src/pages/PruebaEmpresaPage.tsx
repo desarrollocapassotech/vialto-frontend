@@ -28,7 +28,10 @@ type RespuestaAlta = { orgId: string; trialEndsAt: string; eventId: string };
 export function PruebaEmpresaPage() {
   const clerk = useClerk();
   const navigate = useNavigate();
-  const { isLoaded: listaLista, userMemberships } = useOrganizationList({ userMemberships: true });
+  const { isLoaded: listaLista, userMemberships, userInvitations } = useOrganizationList({
+    userMemberships: true,
+    userInvitations: true,
+  });
   const [empresa, setEmpresa] = useState("");
   const [celular, setCelular] = useState("");
   const [loading, setLoading] = useState(false);
@@ -50,9 +53,11 @@ export function PruebaEmpresaPage() {
   if (!clerk.user) return <Navigate to="/prueba" replace />;
 
   const membresias = userMemberships?.data ?? [];
-  if (membresias.length > 0 && !loading) {
-    // Ya pertenece a una empresa: no se crea otra.
-    return <Navigate to="/tasks/choose-organization" replace />;
+  const invitaciones = userInvitations?.data ?? [];
+  if ((membresias.length > 0 || invitaciones.length > 0) && !loading) {
+    // El mail ya está en Vialto (por ejemplo, entró con Google a una cuenta que existe).
+    // No se crea otra empresa y tampoco se listan empresas en el alta de la prueba.
+    return <CuentaYaRegistrada onOtroMail={() => void clerk.signOut({ redirectUrl: "/#/prueba" })} />;
   }
 
   async function onSubmit() {
@@ -156,6 +161,31 @@ export function PruebaEmpresaPage() {
         />
         <AuthBotonPrincipal cargando={loading}>Empezar prueba</AuthBotonPrincipal>
       </form>
+    </AuthLayout>
+  );
+}
+
+function CuentaYaRegistrada({ onOtroMail }: { onOtroMail: () => void }) {
+  return (
+    <AuthLayout
+      titulo="Ya tenés cuenta en Vialto"
+      subtitulo="Este mail ya está registrado. Para la prueba gratis usá otro mail, o entrá a tu cuenta."
+    >
+      <div className="grid gap-3">
+        <button
+          type="button"
+          onClick={onOtroMail}
+          className="mt-2 inline-flex h-12 w-full items-center justify-center bg-vialto-fire font-[family-name:var(--font-ui)] text-base font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-vialto-bright"
+        >
+          Usar otro mail
+        </button>
+        <Link
+          to="/tasks/choose-organization"
+          className="text-center text-sm font-semibold text-vialto-fire underline"
+        >
+          Entrar a mi cuenta
+        </Link>
+      </div>
     </AuthLayout>
   );
 }
