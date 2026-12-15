@@ -304,6 +304,20 @@ export function CombustibleTenantPage({
     );
   }, [searchParams, setSearchParams]);
 
+  // `?nuevaCarga=1` (link de los mails y del arranque de la prueba gratis): abre el alta directo.
+  useEffect(() => {
+    if (searchParams.get("nuevaCarga") !== "1") return;
+    if (activeTenantId && !isReadOnly) setIsCreateOpen(true);
+    setSearchParams(
+      (p) => {
+        const next = new URLSearchParams(p);
+        next.delete("nuevaCarga");
+        return next;
+      },
+      { replace: true },
+    );
+  }, [searchParams, setSearchParams, activeTenantId, isReadOnly]);
+
   function resetPage() {
     setPage(1);
   }

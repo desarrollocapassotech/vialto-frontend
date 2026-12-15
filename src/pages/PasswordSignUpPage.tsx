@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Lock, Mail, ShieldCheck, User } from 'lucide-react';
+import { esNavegadorDeApp, trackLead } from '@/lib/pruebaGratis';
 import { AuthLayout } from '@/components/auth/AuthLayout';
 import {
   AuthAviso,
@@ -26,7 +27,15 @@ function getClerkErrorMessage(error: unknown): string {
   return 'No se pudo crear la cuenta. Revisá los datos e intentá de nuevo.';
 }
 
-export function PasswordSignUpPage() {
+/**
+ * Registro. Con `modo="prueba"` (alta de la prueba gratis de Combustible) cambia el texto,
+ * mide el inicio del registro y al terminar sigue a /prueba/empresa (nombre de la empresa y celular).
+ */
+export function PasswordSignUpPage({ modo }: { modo?: 'prueba' } = {}) {
+  const prueba = modo === 'prueba';
+  // En el navegador de Instagram/Facebook Google rechaza el login: solo mail y código.
+  const sinGoogle = esNavegadorDeApp();
+  const destino = prueba ? '/prueba/empresa' : '/';
   const navigate = useNavigate();
   const { isLoaded, signUp, setActive } = useSignUp();
   const [firstName, setFirstName] = useState('');
@@ -48,6 +57,7 @@ export function PasswordSignUpPage() {
 
     setLoading(true);
     setError(null);
+    if (prueba) trackLead();
     try {
       await signUp.create({ firstName: firstName.trim(), lastName: lastName.trim(), emailAddress: email.trim(), password });
       await signUp.prepareEmailAddressVerification({ strategy: 'email_code' });
@@ -69,7 +79,7 @@ export function PasswordSignUpPage() {
       const result = await signUp.attemptEmailAddressVerification({ code: code.trim() });
       if (result.status === 'complete' && result.createdSessionId) {
         await setActive({ session: result.createdSessionId });
-        navigate('/', { replace: true });
+        navigate(destino, { replace: true });
       } else {
         setError('No se pudo completar la verificación.');
       }
@@ -84,11 +94,12 @@ export function PasswordSignUpPage() {
     if (!isLoaded) return;
     setError(null);
     setGoogleLoading(true);
+    if (prueba) trackLead();
     try {
       await signUp.authenticateWithRedirect({
         strategy: 'oauth_google',
         redirectUrl: '/#/sso-callback',
-        redirectUrlComplete: '/#/',
+        redirectUrlComplete: `/#${destino}`,
       });
     } catch (e) {
       setError(getClerkErrorMessage(e));
@@ -98,13 +109,15 @@ export function PasswordSignUpPage() {
 
   return (
     <AuthLayout
-      titulo={pendingVerification ? 'Verificá tu email' : 'Crear cuenta'}
+      titulo={pendingVerification ? 'Verificá tu email' : prueba ? 'Probá 14 días gratis' : 'Crear cuenta'}
       subtitulo={
         pendingVerification ? (
           <>
             Te enviamos un código a <span className="font-medium text-vialto-charcoal">{email}</span>.
             Ingresalo para activar tu cuenta.
           </>
+        ) : prueba ? (
+          'Sin tarjeta. En un minuto ves el consumo de tus camiones.'
         ) : (
           'Empezá a gestionar viajes, facturación y flota en minutos.'
         )
@@ -122,11 +135,15 @@ export function PasswordSignUpPage() {
 
       {!pendingVerification ? (
         <>
-          <AuthBotonGoogle onClick={() => void onGoogleSignUp()} cargando={googleLoading}>
-            {googleLoading ? 'Redirigiendo a Google…' : 'Registrarse con Google'}
-          </AuthBotonGoogle>
+          {!sinGoogle && (
+            <>
+              <AuthBotonGoogle onClick={() => void onGoogleSignUp()} cargando={googleLoading}>
+                {googleLoading ? 'Redirigiendo a Google…' : prueba ? 'Seguir con Google' : 'Registrarse con Google'}
+              </AuthBotonGoogle>
 
-          <AuthSeparador texto="o con tu email" />
+              <AuthSeparador texto="o con tu email" />
+            </>
+          )}
 
           <form
             className="grid gap-4"

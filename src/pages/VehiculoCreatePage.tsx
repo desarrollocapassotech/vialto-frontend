@@ -142,6 +142,11 @@ export function VehiculoCreatePage() {
       // ---> FEEDBACK DE ÉXITO
       showToast("Vehículo creado exitosamente", "success");
 
+      // Arranque de la prueba gratis: después del camión, directo a cargar combustible.
+      if (searchParams.get("volver") === "combustible" && !tenantId) {
+        navigate("/combustible?nuevaCarga=1", { replace: true });
+        return;
+      }
       navigate(
         `/base-de-datos?tab=vehiculos${tenantId ? `&tenantId=${encodeURIComponent(tenantId)}` : ""}`,
         { replace: true },
