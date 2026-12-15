@@ -79,6 +79,7 @@ const ENTRIES: Entry[] = [
     build: (_p, ctx) => [homeCrumb(ctx), { label: "Notificaciones por email" }],
   },
   { pattern: "/notificaciones", build: (_p, ctx) => [homeCrumb(ctx), { label: "Notificaciones" }] },
+  { pattern: "/suscripcion", build: (_p, ctx) => [homeCrumb(ctx), { label: "Suscripción" }] },
 
   // Cuenta corriente (con una cuenta abierta, la página agrega su nombre con useBreadcrumbOverride)
   { pattern: "/cuenta-corriente", build: (_p, ctx) => [homeCrumb(ctx), { label: "Cuenta corriente" }] },

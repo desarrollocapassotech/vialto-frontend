@@ -458,6 +458,12 @@ export interface Tenant {
   dashboardHabilitado?: boolean;
   /** Bloques del dashboard en orden ([] = set recomendado por módulos). Leer con `bloquesEfectivos` (`lib/dashboardBloques.ts`). */
   dashboardBloques?: string[];
+  /** Suscripción: TRIAL (prueba gratis), ACTIVE (default, empresas cargadas a mano), PAST_DUE, CANCELED. */
+  estadoSuscripcion?: "TRIAL" | "ACTIVE" | "PAST_DUE" | "CANCELED";
+  /** Fin de la prueba gratis (solo TRIAL). */
+  trialEndsAt?: string | null;
+  /** 'autoservicio' = se dio de alta sola desde la landing de la prueba. */
+  origenAlta?: string | null;
   /** Default true. false = origen/destino de Viajes en texto libre, sin buscador de ciudades ni validación en el import. */
   recomendacionCiudadesHabilitada?: boolean;
   /** Default false (se oculta "Marcar como cobrada" en Facturas). true = habilitada; solo lo cambia superadmin. */
@@ -1320,4 +1326,20 @@ export interface StockOperacion {
   createdByNombre?: string | null;
   createdAt: string;
   movimientos: StockOperacionLinea[];
+}
+
+/** `GET /api/autoservicio/estado` — prueba gratis de Combustible. */
+export interface PruebaEstado {
+  estadoSuscripcion: "TRIAL" | "ACTIVE" | "PAST_DUE" | "CANCELED";
+  trialEndsAt: string | null;
+  diasRestantes: number | null;
+  trialExtendido: boolean;
+  soloLectura: boolean;
+  activado: boolean;
+  onboarding: {
+    camionesReales: number;
+    cargasReales: number;
+    cargasParaActivar: number;
+    tieneDatosEjemplo: boolean;
+  };
 }

@@ -69,6 +69,9 @@ import { ConceptosConfigTenantPage } from "@/pages/ConceptosConfigTenatPage";
 import { ConfiguracionNotificacionesTenantPage } from "@/pages/ConfiguracionNotificacionesTenantPage";
 import { SuperadminNotificacionesPage } from "@/pages/SuperadminNotificacionesPage";
 import { NotificacionesPage } from "@/pages/NotificacionesPage";
+import { PruebaPage } from "@/pages/PruebaPage";
+import { PruebaEmpresaPage } from "@/pages/PruebaEmpresaPage";
+import { SuscripcionPage } from "@/pages/SuscripcionPage";
 
 function RequireAuth() {
   const { isLoaded, isSignedIn } = useAuth();
@@ -303,6 +306,10 @@ export default function App() {
         }
       />
       <Route path="/sign-up/*" element={<PasswordSignUpPage />} />
+      {/* Prueba gratis de Combustible (landing vialto.uno/combustible). Fuera de RequireAuth:
+          sin empresa la sesión de Clerk queda pendiente y cuenta como no iniciada. */}
+      <Route path="/prueba" element={<PruebaPage />} />
+      <Route path="/prueba/empresa" element={<PruebaEmpresaPage />} />
       <Route path="/tasks/setup-mfa" element={<TaskSetupMFAPage />} />
       <Route
         path="/tasks/choose-organization"
@@ -318,6 +325,7 @@ export default function App() {
             </MaestroDataProvider>
           }
         >
+          <Route path="suscripcion" element={<SuscripcionPage />} />
           <Route element={<RequireNotStockOnlyRole />}>
             <Route index element={<HomePage />} />
             <Route path="viajes" element={<ViajesPage />} />

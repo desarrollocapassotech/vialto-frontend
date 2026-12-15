@@ -5,6 +5,11 @@ interface ImportMetaEnv {
   /** Origen del backend sin barra final (ej. https://api.midominio.com). En dev, si no está, se usa localhost:8080. */
   readonly VITE_API_URL?: string;
   readonly VITE_SENTRY_DSN?: string;
+  /** Medición de la prueba gratis (solo en /prueba). Sin valor no se carga nada. */
+  readonly VITE_META_PIXEL_ID?: string;
+  readonly VITE_GA4_ID?: string;
+  readonly VITE_LINKEDIN_PARTNER_ID?: string;
+  readonly VITE_LINKEDIN_CONVERSION_ID?: string;
 }
 
 interface ImportMeta {

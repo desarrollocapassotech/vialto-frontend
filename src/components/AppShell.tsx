@@ -39,6 +39,7 @@ import {
 } from "lucide-react";
 import { Breadcrumbs } from "./shared/Breadcrumbs";
 import { NotificationBell } from "./NotificationBell";
+import { PruebaAviso } from "./prueba/PruebaAviso";
 import { useEnsureTenantOrganization } from "@/hooks/useEnsureTenantOrganization";
 import { BreadcrumbOverrideProvider } from "@/hooks/useBreadcrumbOverride";
 import { useMaestroData } from "@/hooks/useMaestroData";
@@ -1001,6 +1002,7 @@ export function AppShell() {
                     stockViewer={stockViewer}
                     stockOperator={stockOperator}
                   />
+                  {!superadmin && <PruebaAviso />}
                   <Outlet />
                 </>
               )}

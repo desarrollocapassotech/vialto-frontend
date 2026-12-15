@@ -1,5 +1,6 @@
 import { useOrganizationList, useClerk } from '@clerk/clerk-react';
-import { useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { vieneDePrueba } from '@/lib/pruebaGratis';
 import { useState } from 'react';
 import { CargandoVialto } from '@/components/shared/CargandoVialto';
 
@@ -56,6 +57,11 @@ export function TaskChooseOrganizationPage() {
   const invitations = userInvitations?.data ?? [];
   const hasOptions = memberships.length > 0 || invitations.length > 0;
 
+  // Llegó por la prueba gratis y todavía no creó la empresa: directo al último paso.
+  if (!hasOptions && vieneDePrueba()) {
+    return <Navigate to="/prueba/empresa" replace />;
+  }
+
   return (
     <div className="min-h-screen flex items-center justify-center bg-vialto-charcoal px-4">
       <div className="w-full max-w-md bg-vialto-graphite border border-white/10 shadow-xl p-6">
@@ -97,9 +103,15 @@ export function TaskChooseOrganizationPage() {
             <p className="text-white/70 text-sm leading-relaxed">
               Comunicate con el administrador de Vialto para que te asigne la empresa correspondiente.
             </p>
+            <Link
+              to="/prueba/empresa"
+              className="mt-2 inline-block w-full h-10 bg-vialto-fire hover:bg-vialto-bright text-sm uppercase tracking-wider text-white leading-10"
+            >
+              Probar Combustible 14 días gratis
+            </Link>
             <a
               href="mailto:vialto.logistica@gmail.com?subject=Solicitud%20de%20acceso%20a%20empresa&body=Hola%2C%20necesito%20que%20me%20asignen%20una%20empresa%20en%20Vialto."
-              className="mt-2 inline-block w-full h-10 bg-vialto-fire hover:bg-vialto-bright text-sm uppercase tracking-wider text-white leading-10"
+              className="inline-block w-full h-10 border border-white/20 hover:bg-white/[0.06] text-sm uppercase tracking-wider text-white/80 leading-10"
             >
               Enviar email al administrador
             </a>
