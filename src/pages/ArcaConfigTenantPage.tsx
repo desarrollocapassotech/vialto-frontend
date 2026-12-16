@@ -41,10 +41,6 @@ function arcaDateToIso(arca: string) {
   return `${y}-${m}-${d}`;
 }
 
-function fmtDate(iso: string) {
-  return iso.slice(0, 10).split("-").reverse().join("/");
-}
-
 type FormValues = {
   cuitEmisor: string;
   razonSocial: string;
@@ -489,19 +485,21 @@ export function ArcaConfigTenantPage({
     <div className="w-full">
       {!embeddedInSuperadmin && (
         <>
+          {/* Dentro de Configuración, el título es el de la subsección (dic 2026). */}
           <h1 className="font-[family-name:var(--font-display)] text-4xl tracking-wide text-vialto-charcoal">
-            Configuración ARCA / AFIP
+            {seccion === "ambiente"
+              ? "Ambiente y certificados"
+              : seccion === "general"
+                ? "Datos de facturación"
+                : "Configuración ARCA / AFIP"}
             <AyudaTarjeta id="arca-config" className="ml-1.5" />
           </h1>
           <p className="mt-2 text-vialto-steel">
-            Datos para la emisión de comprobantes electrónicos.
+            {seccion === "ambiente"
+              ? "Si emitís de prueba o con validez fiscal, y el certificado de ARCA."
+              : "Datos para la emisión de comprobantes electrónicos."}
           </p>
         </>
-      )}
-      {existing && (
-        <p className="mt-1 text-xs text-vialto-steel/70">
-          Última actualización: {fmtDate(existing.updatedAt)}
-        </p>
       )}
 
       {!seccion && (

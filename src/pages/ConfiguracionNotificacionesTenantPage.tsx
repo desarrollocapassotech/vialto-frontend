@@ -266,7 +266,7 @@ export function ConfiguracionNotificacionesTenantPage({
     <div className="w-full">
       {!embeddedInSuperadmin && (
         <h1 className="font-[family-name:var(--font-display)] text-4xl tracking-wide text-vialto-charcoal">
-          Notificaciones por email
+          Notificaciones
           <AyudaTarjeta id="notificaciones-ajustes" className="ml-1.5" />
         </h1>
       )}
