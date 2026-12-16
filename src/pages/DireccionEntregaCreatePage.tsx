@@ -72,6 +72,7 @@ export function DireccionEntregaCreatePage() {
   return (
     <CrudPageLayout
       title="Crear dirección / ruta"
+      ayuda="direccion-entrega-crear"
     >
       <form
         className="max-w-lg grid gap-4"

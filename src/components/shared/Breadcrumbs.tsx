@@ -35,7 +35,7 @@ export function Breadcrumbs({
 
   return (
     <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1">
-    <nav aria-label="Ruta de navegación" className="flex flex-wrap items-center gap-1 text-sm">
+    <nav data-ayuda-fuera aria-label="Ruta de navegación" className="flex flex-wrap items-center gap-1 text-sm">
       {crumbs.map((crumb, i) => {
         const isLast = i === crumbs.length - 1;
         return (

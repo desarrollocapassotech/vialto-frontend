@@ -203,3 +203,22 @@
   to { stroke-dashoffset: -54; }
 }
 
+
+/* Ayuda del "?" (AyudaTarjeta + RecorridoAyuda): recuadro sobre lo que se explica y entrada de cada paso. */
+.vialto-ayuda-foco {
+  outline: 3px solid var(--color-vialto-fire);
+  box-shadow: 0 0 0 200vmax color-mix(in srgb, var(--color-vialto-charcoal) 55%, transparent);
+  pointer-events: none;
+}
+.vialto-ayuda-paso {
+  animation: vialto-ayuda-paso 200ms ease-out both;
+}
+@keyframes vialto-ayuda-paso {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vialto-ayuda-paso {
+    animation: none;
+  }
+}

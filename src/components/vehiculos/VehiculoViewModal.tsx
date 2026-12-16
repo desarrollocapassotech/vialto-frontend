@@ -137,6 +137,7 @@ export function VehiculoViewModal({
   return (
     <ViewModalShell
       title={titulo}
+      ayuda="vehiculo-ver"
       onClose={onClose}
       footer={
         <>

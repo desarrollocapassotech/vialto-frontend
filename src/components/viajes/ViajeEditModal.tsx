@@ -1,5 +1,6 @@
 import { DireccionesSugeridasProvider } from "@/hooks/useDireccionesSugeridas";
 import { AyudaIcono } from "@/components/ui/AyudaIcono";
+import { AyudaTarjeta } from "@/components/ayuda/AyudaTarjeta";
 import { useTransportistaLabels } from "@/hooks/useTransportistaLabels";
 import { labelTransporteViaje, transportistaEnFrase } from "@/lib/transportistaLabel";
 import { resolverPaisFijoViaje } from "@/lib/paisFijoViaje";
@@ -736,13 +737,14 @@ export function ViajeEditModal({
           onClick={(e) => e.stopPropagation()}
         >
           <header className="flex shrink-0 items-start justify-between gap-4 border-b border-black/10 px-4 py-4 sm:px-6">
-            <div className="min-w-0">
+            <div className="flex min-w-0 items-center gap-1">
               <h2
                 id="viaje-edit-modal-title"
                 className="truncate text-base font-semibold text-vialto-charcoal"
               >
                 Editar viaje {numeroVisibleViaje(draft)}
               </h2>
+              <AyudaTarjeta id="viaje-editar" />
             </div>
             <button
               type="button"

@@ -39,6 +39,7 @@ import {
 } from "lucide-react";
 import { Breadcrumbs } from "./shared/Breadcrumbs";
 import { NotificationBell } from "./NotificationBell";
+import { RecorridoAyuda } from "./ayuda/RecorridoAyuda";
 import { PruebaAviso } from "./prueba/PruebaAviso";
 import { useEnsureTenantOrganization } from "@/hooks/useEnsureTenantOrganization";
 import { BreadcrumbOverrideProvider } from "@/hooks/useBreadcrumbOverride";
@@ -1010,6 +1011,8 @@ export function AppShell() {
           </main>
         </div>
       </div>
+
+      <RecorridoAyuda />
 
       {navTooltip &&
         createPortal(

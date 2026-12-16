@@ -19,6 +19,7 @@ import { FaltaCampo } from "@/components/shared/FaltaCampo";
 import { conBordeError } from "@/lib/bordeError";
 import { hoyArgentinaIso } from "@/lib/facturaFechaEmision";
 import { X } from "lucide-react";
+import { AyudaTarjeta } from "@/components/ayuda/AyudaTarjeta";
 
 function fmtVehiculoLabel(v: {
   patente: string;
@@ -381,6 +382,7 @@ export function CargaCombustibleCreateModal({
             className="font-[family-name:var(--font-display)] text-xl tracking-wide uppercase text-vialto-charcoal"
           >
             Nueva carga
+            <AyudaTarjeta id="combustible-carga-nueva" className="ml-1.5" />
           </h2>
           <button
             type="button"

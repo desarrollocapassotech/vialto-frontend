@@ -90,7 +90,7 @@ export function PlantillasPlanModal({
   );
 
   return (
-    <ViewModalShell title="Planes sugeridos" onClose={onClose} footer={footer} maxWidthClass="sm:max-w-4xl" scrollBody>
+    <ViewModalShell title="Planes sugeridos" ayuda="mantenimiento-planes-sugeridos" onClose={onClose} footer={footer} maxWidthClass="sm:max-w-4xl" scrollBody>
       <p className="mb-4 text-sm text-vialto-steel">
         Planes habituales para flotas de transporte. Cargá los que te sirvan; después los podés editar y los asignás a tus
         vehículos.

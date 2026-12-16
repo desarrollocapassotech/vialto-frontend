@@ -316,6 +316,7 @@ export function MovimientoCcFormModal({
 
   return (
     <ViewModalShell
+      ayuda={esCargo ? 'cuenta-corriente-cargo' : 'cuenta-corriente-cobro'}
       title={`${
         esCargo
           ? esCliente

@@ -18,6 +18,7 @@ import { ViajesListadoHeaderFiltro } from "@/components/viajes/ViajesListadoHead
 import type { Deposito, PaginatedMeta } from "@/types/api";
 import { LimpiarFiltrosButton } from "@/components/listado/LimpiarFiltrosButton";
 import { compararAlfabetico } from "@/lib/ordenAlfabetico";
+import { AyudaTarjeta } from "@/components/ayuda/AyudaTarjeta";
 
 type DepositoFormState = {
   nombre: string;
@@ -313,6 +314,7 @@ export function DepositosPage({
         <div className="min-w-0">
           <h1 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl tracking-wide">
             Depósitos
+            <AyudaTarjeta id="depositos" className="ml-1.5" />
           </h1>
         </div>
         {(!isPlatform || activeTenantId) && anyFiltroActivo && (

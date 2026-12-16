@@ -56,6 +56,7 @@ export function StockProductoDetalleModal({
   return (
     <ViewModalShell
       title={productoNombre}
+      ayuda="stock-producto-detalle"
       onClose={onClose}
       maxWidthClass="sm:max-w-2xl"
       footer={

@@ -1,6 +1,7 @@
 import { useAuth } from "@clerk/clerk-react";
 import { useState, useEffect } from "react";
 import { Spinner } from "@/components/ui/Spinner";
+import { AyudaTarjeta } from "@/components/ayuda/AyudaTarjeta";
 import type { Viaje, Chofer } from "@/types/api";
 import { viajePermiteGenerarMicCrt } from "@/lib/viajesIndicadores";
 import { viajeUsaFlotaPropia } from "@/lib/viajesGananciaBruta";
@@ -459,6 +460,7 @@ export function ExportarViajeModal({
                 className="text-sm font-semibold text-vialto-charcoal"
               >
                 Exportar
+                <AyudaTarjeta id="viaje-exportar" className="ml-1.5" />
               </h2>
               <p className="mt-0.5 text-xs text-vialto-steel">
                 Viaje #{numeroVisibleViaje(viaje)}

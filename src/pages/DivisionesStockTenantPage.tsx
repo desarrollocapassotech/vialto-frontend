@@ -31,6 +31,7 @@ import type {
 import { fechaHoraToIso, isoToFechaHora } from "@/lib/viajeFechaHora";
 import { useFieldConfig } from "@/hooks/useFieldConfig";
 import { ordenarAlfabetico } from "@/lib/ordenAlfabetico";
+import { AyudaTarjeta } from "@/components/ayuda/AyudaTarjeta";
 
 type PaginatedProductos = { items: Producto[]; meta: unknown };
 
@@ -351,6 +352,7 @@ export function DivisionesStockTenantPage({
           <div>
             <h1 className={pageTitleClass}>
               División de bultos
+              <AyudaTarjeta id="stock-division" className="ml-1.5" />
             </h1>
           </div>
           <Link

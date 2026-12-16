@@ -63,6 +63,7 @@ export function StockOperacionViewModal({
   return (
     <ViewModalShell
       title={titulo}
+      ayuda="stock-movimiento-ver"
       onClose={onClose}
       scrollBody
       maxWidthClass="sm:max-w-3xl"

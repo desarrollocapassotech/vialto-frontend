@@ -16,6 +16,7 @@ import {
   type ProductoLabels,
 } from "@/lib/productoLabel";
 import { ErrorPieModal } from "@/components/shared/ErrorPieModal";
+import { AyudaTarjeta } from "@/components/ayuda/AyudaTarjeta";
 
 const INPUT_CLASS = "h-9 w-full border border-black/15 bg-white px-2 text-sm";
 const LABEL_CLASS = "text-xs uppercase tracking-[0.08em] text-vialto-steel";
@@ -255,6 +256,10 @@ export function ProductoModal({
                   ? `Crear ${labelEnFrase(labels.singular)}`
                   : "Nuevo producto"
                 : (productoInicial?.nombre ?? labels.singular)}
+              <AyudaTarjeta
+                id={readOnly ? "stock-producto-ver" : "stock-producto"}
+                className="ml-1.5"
+              />
             </h2>
             <button
               type="button"

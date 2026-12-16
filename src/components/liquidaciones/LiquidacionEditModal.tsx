@@ -616,6 +616,7 @@ export function LiquidacionEditModal({
 
   return (
     <ViewModalShell
+      ayuda="liquidacion-editar"
       title="Editar liquidación"
       onClose={saving ? () => {} : solicitarCierre}
       descarte={descarte}

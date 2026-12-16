@@ -226,6 +226,7 @@ export function ClienteEditPage() {
   return (
     <CrudPageLayout
       title="Editar cliente"
+      ayuda="cliente-editar"
     >
       {initialLoading || paisFijoLoading ? (
         <CargandoVialto mensaje="Cargando el cliente…" />

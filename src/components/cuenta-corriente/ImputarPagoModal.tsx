@@ -248,6 +248,7 @@ export function ImputarPagoModal({ cargo, pagosDisponibles, onClose, onDone }: P
 
   return (
     <ViewModalShell
+      ayuda="cuenta-corriente-imputar"
       // Al lado del título, el comprobante de la venta/compra que se imputa.
       title={`${esCliente ? 'Imputar cobro' : 'Imputar pago'}${
         cargo.numeroComprobante?.trim() ? ` — ${cargo.numeroComprobante.trim()}` : ''

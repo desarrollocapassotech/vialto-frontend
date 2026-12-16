@@ -45,6 +45,7 @@ export function ClienteViewModal({
   return (
     <ViewModalShell
       title={cliente.nombre}
+      ayuda="cliente-ver"
       onClose={onClose}
       footer={
         <>

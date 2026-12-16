@@ -133,6 +133,7 @@ export function DestinatarioEditPage() {
   return (
     <CrudPageLayout
       title="Editar destinatario"
+      ayuda="destinatario-editar"
     >
       {initialLoading ? (
         <CargandoVialto mensaje="Cargando el destinatario…" />

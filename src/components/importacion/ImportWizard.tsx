@@ -39,6 +39,7 @@ import type {
   ImportCampoUnicoConflicto,
 } from "@/types/api";
 import { ordenarAlfabetico } from "@/lib/ordenAlfabetico";
+import { AyudaTarjeta } from "@/components/ayuda/AyudaTarjeta";
 
 interface ImportWizardProps {
   tenantId: string;
@@ -1518,6 +1519,7 @@ function EtapaModulo({
     <div className="flex flex-col gap-4">
       <h3 className="font-[family-name:var(--font-ui)] text-sm font-semibold uppercase tracking-[0.14em] text-vialto-charcoal">
         {labelModulo(wizard.moduloActual ?? "")}
+        <AyudaTarjeta id="importar-hoja" className="ml-1.5" />
       </h3>
       {wizard.loading && !p && <Spinner />}
       {p && (
@@ -2032,10 +2034,11 @@ function EtapaModulo({
 
       {p && ciudadesModalOpen && (
         <div className={modalEditOverlayClass}>
-          <div className={modalEditPanelClass}>
+          <div className={modalEditPanelClass} data-ayuda-raiz>
             <div className="flex items-center justify-between border-b border-black/10 px-6 py-4">
               <h2 className="font-[family-name:var(--font-display)] text-xl tracking-wide text-vialto-charcoal">
                 Ciudades a confirmar
+                <AyudaTarjeta id="importar-ciudades" className="ml-1.5" />
               </h2>
               <button
                 type="button"

@@ -207,6 +207,7 @@ export function ChoferEditPage() {
   return (
     <CrudPageLayout
       title="Editar chofer"
+      ayuda="chofer-editar"
     >
       {initialLoading ? (
         <CargandoVialto mensaje="Cargando el chofer…" />

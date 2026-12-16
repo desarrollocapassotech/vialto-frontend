@@ -138,6 +138,7 @@ export function DireccionEntregaEditPage() {
   return (
     <CrudPageLayout
       title="Editar dirección / ruta"
+      ayuda="direccion-entrega-editar"
     >
       {initialLoading ? (
         <CargandoVialto mensaje="Cargando la dirección de entrega…" />

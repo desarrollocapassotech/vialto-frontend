@@ -45,6 +45,7 @@ import { ArcaEmitErrorAlert } from "@/components/ui/ArcaErrorMessage";
 import { modalOverlayClass } from "@/lib/modalLayers";
 import { useToast } from "@/lib/toast";
 import type { ArcaConfig, Cliente, Factura, Viaje } from "@/types/api";
+import { AyudaTarjeta } from "@/components/ayuda/AyudaTarjeta";
 
 type Step = "revision" | "resultado";
 
@@ -337,6 +338,7 @@ export function AnularFacturaModal({
       {renderPortal(
         <div className={modalOverlayClass}>
           <div
+            data-ayuda-raiz
             className="relative w-full max-w-4xl bg-white shadow-xl border border-black/20 flex flex-col max-h-[90dvh] sm:rounded"
             onClick={(e) => e.stopPropagation()}
           >
@@ -356,6 +358,7 @@ export function AnularFacturaModal({
                   Anular factura
                   {/* Ambiente de pruebas: badge junto al título, como en los demás modales. */}
                   {!sinArca && <AmbienteTestBadge ambiente={arcaConfig?.ambiente} />}
+                  <AyudaTarjeta id="factura-anular" />
                 </h2>
                 <p className="text-xs text-vialto-steel mt-0.5">
                   Factura {factura.numero} ·{" "}

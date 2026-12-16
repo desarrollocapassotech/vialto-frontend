@@ -8,6 +8,7 @@ import { fmtTipoVehiculo } from "@/lib/combustibleLabels";
 import type { AsignacionVehiculo, Chofer, ConEmpresa, Vehiculo } from "@/types/api";
 import { ErrorPieModal } from "@/components/shared/ErrorPieModal";
 import { useConfirmarDescarte } from "@/hooks/useConfirmarDescarte";
+import { AyudaTarjeta } from "@/components/ayuda/AyudaTarjeta";
 
 function fmtVehiculoLabel(v: {
   patente: string;
@@ -98,6 +99,7 @@ export function AsignarVehiculoModal({
           className="text-lg font-semibold text-vialto-charcoal"
         >
           {chofer ? `Asignar vehículo a ${chofer.nombre}` : "Asignar vehículo"}
+          <AyudaTarjeta id="combustible-asignar-vehiculo" className="ml-1.5" />
         </h2>
         <p className="mt-1 text-sm text-vialto-steel">
           Si el chofer ya tenía un vehículo asignado, esa asignación queda cerrada

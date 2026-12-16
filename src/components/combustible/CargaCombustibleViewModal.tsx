@@ -182,6 +182,7 @@ export function CargaCombustibleViewModal({
   return (
     <ViewModalShell
       title="Detalle de Carga de Combustible"
+      ayuda="combustible-carga-ver"
       onClose={onClose}
       maxWidthClass="sm:max-w-4xl"
       footer={

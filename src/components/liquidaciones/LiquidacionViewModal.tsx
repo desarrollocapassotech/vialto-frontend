@@ -610,6 +610,7 @@ export function LiquidacionViewModal({
   return (
     <>
       <ViewModalShell
+        ayuda="liquidacion-ver"
         title={
           <span className="inline-flex items-center gap-3">
             <span>Detalle de liquidación</span>

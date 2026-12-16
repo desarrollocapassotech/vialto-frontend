@@ -17,6 +17,7 @@ import { ViajesListadoHeaderFiltro } from "@/components/viajes/ViajesListadoHead
 import type { Destinatario, PaginatedMeta } from "@/types/api";
 import { LimpiarFiltrosButton } from "@/components/listado/LimpiarFiltrosButton";
 import { compararAlfabetico } from "@/lib/ordenAlfabetico";
+import { AyudaTarjeta } from "@/components/ayuda/AyudaTarjeta";
 
 export function DestinatariosTenantPage() {
   const { getToken, isLoaded, isSignedIn } = useAuth();
@@ -139,6 +140,7 @@ export function DestinatariosTenantPage() {
         <div className="min-w-0">
           <h1 className="font-[family-name:var(--font-display)] text-4xl tracking-wide">
             Destinatarios
+            <AyudaTarjeta id="destinatarios" className="ml-1.5" />
           </h1>
           <p className="mt-2 text-vialto-steel">
             Empresas o personas que reciben mercadería en egresos de stock.

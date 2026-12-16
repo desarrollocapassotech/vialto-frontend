@@ -236,7 +236,7 @@ export function PlanModal({
   );
 
   return (
-    <ViewModalShell title={titulo} onClose={descarte.solicitarCierre} descarte={descarte} footer={footer} maxWidthClass="sm:max-w-3xl" scrollBody>
+    <ViewModalShell title={titulo} ayuda={modo === "ver" ? "mantenimiento-plan-ver" : "mantenimiento-plan"} onClose={descarte.solicitarCierre} descarte={descarte} footer={footer} maxWidthClass="sm:max-w-3xl" scrollBody>
       {cargando ? (
         <CargandoVialto mensaje="Cargando el plan…" chico />
       ) : modo === "ver" && plan ? (

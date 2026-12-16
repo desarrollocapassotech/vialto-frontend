@@ -70,6 +70,7 @@ export function DestinatarioCreatePage() {
   return (
     <CrudPageLayout
       title="Crear destinatario"
+      ayuda="destinatario-crear"
     >
       <form
         className="max-w-lg grid gap-4"

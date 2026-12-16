@@ -286,7 +286,7 @@ export function TransportistaEditPage() {
   const warningText = warningParts.join(" y/o ");
 
   return (
-    <CrudPageLayout title="Editar proveedor">
+    <CrudPageLayout title="Editar proveedor" ayuda="proveedor-editar">
       {initialLoading || paisFijoLoading ? (
         <CargandoVialto mensaje="Cargando el proveedor…" />
       ) : (

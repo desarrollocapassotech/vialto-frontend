@@ -95,6 +95,7 @@ export function ChoferViewModal({
   return (
     <ViewModalShell
       title={titulo}
+      ayuda="chofer-ver"
       onClose={onClose}
       footer={
         <>

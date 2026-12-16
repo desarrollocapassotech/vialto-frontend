@@ -8,6 +8,7 @@ import { ApiError, apiJson } from "@/lib/api";
 import { friendlyError } from "@/lib/friendlyError";
 import { useToast } from "@/lib/toast";
 import type { Presentacion, Producto, ProductoPresentacion } from "@/types/api";
+import { AyudaTarjeta } from "@/components/ayuda/AyudaTarjeta";
 
 const INPUT = "h-9 w-full border border-black/15 bg-white px-2 text-sm";
 const LABEL =
@@ -168,6 +169,7 @@ export function AsignarPresentacionProductoModal({
                 className="font-[family-name:var(--font-display)] text-xl tracking-wide"
               >
                 Nueva presentación
+                <AyudaTarjeta id="stock-nueva-presentacion" className="ml-1.5" />
               </h2>
               <p className="mt-1 text-sm text-vialto-steel">
                 Para{" "}

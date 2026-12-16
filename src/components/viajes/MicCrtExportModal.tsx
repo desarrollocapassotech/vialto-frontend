@@ -1,6 +1,7 @@
 ﻿import { CargandoVialto } from "@/components/shared/CargandoVialto";
 import { useAuth } from '@clerk/clerk-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { AyudaTarjeta } from '@/components/ayuda/AyudaTarjeta';
 import type { Viaje } from '@/types/api';
 import { ErrorPieModal } from '@/components/shared/ErrorPieModal';
 import type { MicCrtActor, MicCrtExportPayload, MicCrtPrefillResponse } from '@/types/micCrtDocumento';
@@ -432,6 +433,7 @@ export function MicCrtExportModal({ viaje, onClose, tenantId, onGenerated, onVia
           <div className="min-w-0">
             <h2 id="mic-crt-title" className="text-sm font-semibold text-vialto-charcoal">
               Documento aduanero MIC / CRT
+              <AyudaTarjeta id="viaje-mic-crt" className="ml-1.5" />
             </h2>
             <p className="mt-0.5 text-xs text-vialto-steel">Viaje #{numeroVisibleViaje(viaje)}</p>
           </div>

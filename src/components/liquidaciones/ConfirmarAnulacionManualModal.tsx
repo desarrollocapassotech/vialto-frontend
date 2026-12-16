@@ -6,6 +6,7 @@ import { modalOverlayClass } from "@/lib/modalLayers";
 import { useConfirmarDescarte } from "@/hooks/useConfirmarDescarte";
 import { uploadComprobante } from "@/lib/comprobanteUpload";
 import { hoyArgentinaIso } from "@/lib/facturaFechaEmision";
+import { AyudaTarjeta } from "@/components/ayuda/AyudaTarjeta";
 
 const btnGhost =
   "inline-flex min-h-11 items-center text-xs uppercase tracking-wider px-3 py-2 border border-black/20 hover:bg-vialto-mist disabled:opacity-50 disabled:pointer-events-none md:min-h-0 md:py-1.5";
@@ -150,6 +151,7 @@ export function ConfirmarAnulacionManualModal({
       >
         <h2 id={titleId} className="text-sm font-semibold text-vialto-charcoal">
           Confirmar anulación
+          <AyudaTarjeta id="liquidacion-anulacion-manual" className="ml-1.5" />
         </h2>
         <p id={descId} className="mt-2 text-sm text-vialto-steel">
           Adjuntá el comprobante pre-impreso con el que se anuló este CVLP fuera del
