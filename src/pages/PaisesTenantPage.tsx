@@ -13,6 +13,7 @@ import {
 } from "@/lib/listadoTabla";
 import { Eye, Pencil, Trash2 } from "lucide-react";
 import type { Pais } from "@/types/api";
+import { AyudaTarjeta } from "@/components/ayuda/AyudaTarjeta";
 
 export function PaisesTenantPage() {
   const { getToken, isLoaded, isSignedIn } = useAuth();
@@ -85,6 +86,7 @@ export function PaisesTenantPage() {
         <div className="min-w-0">
           <h1 className="font-[family-name:var(--font-display)] text-4xl tracking-wide">
             Países
+            <AyudaTarjeta id="paises" className="ml-1.5" />
           </h1>
           <p className="mt-2 text-vialto-steel">
             Los países disponibles para origen y destino en tus viajes.

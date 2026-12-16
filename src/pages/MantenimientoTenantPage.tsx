@@ -22,6 +22,7 @@ import { isOrgMember } from "@/lib/roleLabels";
 import { planesMantenimientoHabilitados } from "@/lib/tenantModules";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";
 import type { PlanMantenimiento, PrecargaOrden } from "@/types/mantenimiento";
+import { AyudaTarjeta } from "@/components/ayuda/AyudaTarjeta";
 
 type Tab = "vencimientos" | "ordenes" | "planes";
 
@@ -121,7 +122,21 @@ export function MantenimientoTenantPage({
   return (
     <div className="w-full">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-        <h1 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl tracking-wide">Mantenimiento</h1>
+        <h1 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl tracking-wide">
+          Mantenimiento
+          {vista === "pestanas" && (
+            <AyudaTarjeta
+              id={
+                activeTab === "vencimientos"
+                  ? "mantenimiento-vencimientos"
+                  : activeTab === "ordenes"
+                    ? "mantenimiento-ordenes"
+                    : "mantenimiento-planes"
+              }
+              className="ml-1.5"
+            />
+          )}
+        </h1>
         {/* Cada sección portalea acá sus filtros rápidos y su "Limpiar filtros" (como en Viajes). */}
         <div ref={setLimpiarFiltrosSlot} className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2 empty:hidden" />
         {/* Acciones del título: la pestaña Planes pone las suyas por portal. */}

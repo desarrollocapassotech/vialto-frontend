@@ -25,6 +25,7 @@ import { ViajesListadoHeaderFiltro } from "@/components/viajes/ViajesListadoHead
 import type { PlatformUser } from "@/types/api";
 import { LimpiarFiltrosButton } from "@/components/listado/LimpiarFiltrosButton";
 import { compararAlfabetico } from "@/lib/ordenAlfabetico";
+import { AyudaTarjeta } from "@/components/ayuda/AyudaTarjeta";
 
 type TenantUser = Pick<
   PlatformUser,
@@ -104,6 +105,7 @@ function UsuarioModal({
     return (
       <ViewModalShell
         title={nombre}
+        ayuda="usuario-rol"
         onClose={descarte.solicitarCierre}
         descarte={descarte}
         maxWidthClass="sm:max-w-sm"
@@ -169,6 +171,7 @@ function UsuarioModal({
   return (
     <ViewModalShell
       title={nombre}
+      ayuda="usuario-ver"
       onClose={onClose}
       maxWidthClass="sm:max-w-2xl"
       footer={
@@ -274,6 +277,7 @@ function CreateUserModal({
   return (
     <ViewModalShell
       title="Crear usuario"
+      ayuda="usuario-crear"
       onClose={descarte.solicitarCierre}
       descarte={descarte}
       maxWidthClass="sm:max-w-sm"
@@ -589,6 +593,7 @@ export function UsuariosTenantPage() {
         <div className="min-w-0">
           <h1 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl tracking-wide">
             Usuarios
+            <AyudaTarjeta id="usuarios" className="ml-1.5" />
           </h1>
         </div>
         {anyFiltroActivo && (

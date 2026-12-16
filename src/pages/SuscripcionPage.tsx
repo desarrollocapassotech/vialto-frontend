@@ -4,6 +4,7 @@ import { Check } from "lucide-react";
 import { usePruebaEstado } from "@/hooks/usePruebaEstado";
 import { apiJson } from "@/lib/api";
 import { PRECIO_COMBUSTIBLE } from "@/lib/pruebaGratis";
+import { AyudaTarjeta } from "@/components/ayuda/AyudaTarjeta";
 
 const INCLUYE = [
   "Cargas ilimitadas, desde la web o la app del chofer",
@@ -40,6 +41,7 @@ export function SuscripcionPage() {
     <div className="mx-auto max-w-md">
       <h1 className="font-[family-name:var(--font-display)] text-3xl tracking-wide text-vialto-charcoal">
         Suscripción
+        <AyudaTarjeta id="suscripcion" className="ml-1.5" />
       </h1>
       {estado?.soloLectura ? (
         <p className="mt-1 text-sm text-vialto-steel">

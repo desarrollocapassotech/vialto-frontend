@@ -111,6 +111,7 @@ import {
   textoImporteFacturaSeleccion,
 } from "@/lib/viajesFlota";
 import type { ArcaConfig, Cliente, Factura, Viaje } from "@/types/api";
+import { AyudaTarjeta } from "@/components/ayuda/AyudaTarjeta";
 
 const compactInputClass =
   "h-8 w-full border border-black/15 bg-white px-2 text-sm";
@@ -1551,6 +1552,10 @@ export function FacturaCreateModal({
                           : ""}
                     </>
                   )}
+                  <AyudaTarjeta
+                    id={step === "autorizada" ? "factura-emitida" : "factura-nueva"}
+                    className="ml-1.5"
+                  />
                 </h2>
                 {/* Mismo distintivo que "Nueva liquidación": ambiente de ARCA del tenant (o el de la factura ya emitida). */}
                 {unifiedArca && (
@@ -1656,8 +1661,8 @@ export function FacturaCreateModal({
                                 onClose();
                                 navigate(
                                   platform
-                                    ? "/superadmin/arca"
-                                    : "/configuracion/arca",
+                                    ? "/superadmin/configuracion?tab=arca"
+                                    : "/configuracion?tab=arca",
                                 );
                               }}
                               className="w-full h-9 border border-black/20 text-xs uppercase tracking-wider text-vialto-steel hover:bg-vialto-mist"

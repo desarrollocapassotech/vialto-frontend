@@ -162,6 +162,7 @@ export function ChoferCreatePage() {
   return (
     <CrudPageLayout
       title="Crear chofer"
+      ayuda="chofer-crear"
     >
       <form
         className="mt-6 grid gap-4"

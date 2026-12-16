@@ -1,6 +1,7 @@
 import { hoyArgentinaIso } from "@/lib/facturaFechaEmision";
 import { fmtDateUtc } from "@/lib/fmtDateUtc";
 import { useState } from "react";
+import { AyudaTarjeta } from "@/components/ayuda/AyudaTarjeta";
 import { useAuth } from "@clerk/clerk-react";
 import { apiJson } from "@/lib/api";
 import { Spinner } from "@/components/ui/Spinner";
@@ -134,6 +135,7 @@ export function RegistrarPagoTransportistaModal({
           className="text-sm font-semibold text-vialto-charcoal"
         >
           Registrar pago — Viaje {numeroVisibleViaje(viajeActual)}
+          <AyudaTarjeta id="viaje-pago-transportista" className="ml-1.5" />
         </h2>
 
         {saldo && saldo.totalAcordado > 0 && (

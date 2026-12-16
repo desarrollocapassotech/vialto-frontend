@@ -105,7 +105,7 @@ export function NotificationBell() {
             <span className="text-sm font-semibold">Notificaciones</span>
             <button
               type="button"
-              onClick={() => irA("/configuracion/notificaciones")}
+              onClick={() => irA("/configuracion?tab=notificaciones")}
               aria-label="Ajustes de notificaciones"
               title="Ajustes"
               className="inline-flex h-7 w-7 items-center justify-center rounded text-vialto-steel hover:bg-vialto-mist hover:text-vialto-charcoal"

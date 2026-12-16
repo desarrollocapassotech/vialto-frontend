@@ -32,6 +32,7 @@ import type {
 } from "@/types/api";
 import { useHistorialStockFiltros } from "@/hooks/useHistorialStockFiltros";
 import { LimpiarFiltrosButton } from "@/components/listado/LimpiarFiltrosButton";
+import { AyudaTarjeta } from "@/components/ayuda/AyudaTarjeta";
 
 type EgresosPaginatedResponse = {
   items: StockOperacion[];
@@ -163,6 +164,7 @@ export function EgresosStockHistorialTenantPage({
           {!embeddedInSuperadmin && (
             <h1 className={pageTitleClass}>
               Historial de egresos
+              <AyudaTarjeta id="stock-egresos-historial" className="ml-1.5" />
             </h1>
           )}
         </div>

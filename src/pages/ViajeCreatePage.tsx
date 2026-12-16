@@ -1286,6 +1286,13 @@ export function ViajeCreatePage() {
       <DireccionesSugeridasProvider tenantId={tenantId || undefined}>
       <CrudPageLayout
         title="Crear viaje"
+        ayuda={
+          step === 1
+            ? "viaje-nuevo-clientes"
+            : step === 2
+              ? "viaje-nuevo-operacion"
+              : "viaje-nuevo-cierre"
+        }
         contentClassName="w-full min-w-0"
         headerCenter={
           loadingRefs ? undefined : (

@@ -17,6 +17,7 @@ import { type TipoContraparte } from '@/lib/cuentaCorriente';
 import type { Cliente, Transportista } from '@/types/api';
 import { ViewModalShell } from '@/components/ui/ViewModalShell';
 import { SearchableSelect } from '@/components/ui/SearchableSelect';
+import { AyudaTarjeta } from '@/components/ayuda/AyudaTarjeta';
 
 type QuickCreate = 'cliente' | 'transportista' | null;
 
@@ -168,7 +169,12 @@ export function CuentaCorrienteTenantPage({ tenantId, soloLectura = false, modul
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           {/* Embebida en superadmin, el título lo pone la página de superadmin. */}
-          {!tenantId && <h1 className={pageTitleClass}>Cuenta corriente</h1>}
+          {!tenantId && (
+            <h1 className={pageTitleClass}>
+              Cuenta corriente
+              <AyudaTarjeta id={contraparteId ? 'cuenta-corriente-cuenta' : 'cuenta-corriente'} className="ml-1.5" />
+            </h1>
+          )}
           {/* Al lado del título, como en Viajes: filtros rápidos de la cuenta ("Sin imputar") o el switch "Solo con saldo" del listado. */}
           <div ref={setFiltrosRapidosSlot} className="flex min-w-0 items-center gap-2 empty:hidden" />
           <div ref={setBuscadorSlot} className="w-full empty:hidden sm:w-72" />

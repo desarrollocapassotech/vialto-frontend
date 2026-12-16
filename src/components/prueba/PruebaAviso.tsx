@@ -91,7 +91,8 @@ export function PruebaAviso() {
   }
 
   return (
-    <div className="mb-4 border-l-4 border-vialto-fire bg-white shadow-sm">
+    // data-ayuda-fuera: la ayuda del "?" no busca partes de la pantalla dentro de este aviso.
+    <div data-ayuda-fuera className="mb-4 border-l-4 border-vialto-fire bg-white shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
         <p className="text-sm text-vialto-charcoal">
           {estado.soloLectura ? (

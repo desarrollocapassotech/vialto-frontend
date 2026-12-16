@@ -1,6 +1,7 @@
 import { hoyArgentinaIso } from "@/lib/facturaFechaEmision";
 import { fmtDateUtc } from "@/lib/fmtDateUtc";
 import { useState } from 'react';
+import { AyudaTarjeta } from '@/components/ayuda/AyudaTarjeta';
 import { useAuth, useUser } from '@clerk/clerk-react';
 import { apiJson } from '@/lib/api';
 import { Spinner } from '@/components/ui/Spinner';
@@ -121,6 +122,7 @@ export function AgregarGastoModal({ open, viaje, onSuccess, onClose, tenantId }:
           className="text-sm font-semibold text-vialto-charcoal"
         >
           Agregar gasto — Viaje {numeroVisibleViaje(viajeActual)}
+          <AyudaTarjeta id="viaje-gasto" className="ml-1.5" />
         </h2>
         <p className="mt-1 text-xs text-vialto-steel">
           El gasto se suma al total del viaje.

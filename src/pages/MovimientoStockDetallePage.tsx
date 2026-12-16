@@ -13,6 +13,7 @@ import {
   movimientoStockTipoLabel,
 } from '@/lib/stockMovimientoTipo';
 import type { MovimientoStock } from '@/types/api';
+import { AyudaTarjeta } from '@/components/ayuda/AyudaTarjeta';
 
 export function MovimientoStockDetallePage() {
   const { id } = useParams<{ id: string }>();
@@ -103,7 +104,10 @@ export function MovimientoStockDetallePage() {
   return (
     <div className="max-w-xl space-y-6">
       <div>
-        <h1 className={pageTitleClass}>Movimiento de stock</h1>
+        <h1 className={pageTitleClass}>
+          Movimiento de stock
+          <AyudaTarjeta id="stock-movimiento-detalle" className="ml-1.5" />
+        </h1>
         <p className="mt-1">
           <span className={movimientoStockTipoBadgeClass(row.tipo)}>
             {movimientoStockTipoLabel(row.tipo)}

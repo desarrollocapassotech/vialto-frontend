@@ -130,6 +130,7 @@ export function ImportarAfipModal({ lado, onClose, onImportado }: Props) {
 
   return (
     <ViewModalShell
+      ayuda="cuenta-corriente-importar-afip"
       title={`Importar ${nombre} desde AFIP`}
       onClose={descarte.solicitarCierre}
       descarte={descarte}

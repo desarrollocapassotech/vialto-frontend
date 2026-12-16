@@ -419,6 +419,7 @@ export function MovimientoCcDetalleModal({
 
   return (
     <ViewModalShell
+      ayuda="cuenta-corriente-movimiento"
       title={titulo}
       onClose={descarte.solicitarCierre}
       descarte={descarte}

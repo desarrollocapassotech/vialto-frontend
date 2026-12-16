@@ -99,6 +99,7 @@ import type {
   PaginatedMeta,
   Viaje,
 } from "@/types/api";
+import { AyudaTarjeta } from "@/components/ayuda/AyudaTarjeta";
 
 type FacturasPaginatedResponse = {
   items: Factura[];
@@ -1530,6 +1531,7 @@ export function FacturacionTenantPage({
         {!embeddedInSuperadmin && (
           <h1 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl tracking-wide">
             Facturas
+            <AyudaTarjeta id="facturas" className="ml-1.5" />
           </h1>
         )}
         <FiltrosRapidos
@@ -1576,7 +1578,7 @@ export function FacturacionTenantPage({
             to={
               embeddedInSuperadmin
                 ? undefined
-                : "/configuracion/arca?tab=ambiente"
+                : "/configuracion?tab=ambiente"
             }
           />
         )}

@@ -66,18 +66,8 @@ const ENTRIES: Entry[] = [
   // Facturación
   { pattern: "/facturacion", build: (_p, ctx) => [homeCrumb(ctx), { label: "Facturas" }] },
   { pattern: "/liquidaciones", build: (_p, ctx) => [homeCrumb(ctx), { label: "Liquidaciones" }] },
-  {
-    pattern: "/configuracion/arca",
-    build: (_p, ctx) => [homeCrumb(ctx), { label: "Configuración ARCA / AFIP" }],
-  },
-  {
-    pattern: "/configuracion/conceptos",
-    build: (_p, ctx) => [homeCrumb(ctx), { label: "Configuración de conceptos" }],
-  },
-  {
-    pattern: "/configuracion/notificaciones",
-    build: (_p, ctx) => [homeCrumb(ctx), { label: "Notificaciones por email" }],
-  },
+  // Configuración: una sola sección con subsecciones (las rutas viejas redirigen acá).
+  { pattern: "/configuracion", build: (_p, ctx) => [homeCrumb(ctx), { label: "Configuración" }] },
   { pattern: "/notificaciones", build: (_p, ctx) => [homeCrumb(ctx), { label: "Notificaciones" }] },
   { pattern: "/suscripcion", build: (_p, ctx) => [homeCrumb(ctx), { label: "Suscripción" }] },
 
@@ -199,10 +189,9 @@ const ENTRIES: Entry[] = [
       { label: "Editar usuario" },
     ],
   },
-  { pattern: "/superadmin/arca", build: (_p, ctx) => [homeCrumb(ctx), { label: "ARCA / AFIP" }] },
   {
-    pattern: "/superadmin/notificaciones",
-    build: (_p, ctx) => [homeCrumb(ctx), { label: "Notificaciones" }],
+    pattern: "/superadmin/configuracion",
+    build: (_p, ctx) => [homeCrumb(ctx), { label: "Configuración" }],
   },
   { pattern: "/superadmin/combustible", build: (_p, ctx) => [homeCrumb(ctx), { label: "Combustible" }] },
 ];

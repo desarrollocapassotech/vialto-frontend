@@ -42,6 +42,7 @@ export function TransportistaViewModal({
   return (
     <ViewModalShell
       title={transportista.nombre}
+      ayuda="proveedor-ver"
       onClose={onClose}
       footer={
         <>

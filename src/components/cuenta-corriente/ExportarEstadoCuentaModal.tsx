@@ -76,6 +76,7 @@ export function ExportarEstadoCuentaModal({
 
   return (
     <ViewModalShell
+      ayuda="cuenta-corriente-exportar"
       title={`Estado de cuenta — ${contraparteNombre}`}
       onClose={onClose}
       footer={

@@ -207,6 +207,7 @@ export function TransportistaCreatePage() {
   return (
     <CrudPageLayout
       title="Crear proveedor"
+      ayuda="proveedor-crear"
     >
       <form
         className="mt-6 grid gap-4"

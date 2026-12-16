@@ -348,7 +348,7 @@ export function OrdenTrabajoModal({
     );
 
   return (
-    <ViewModalShell title={titulo} onClose={descarte.solicitarCierre} descarte={descarte} footer={footer} maxWidthClass="sm:max-w-5xl" scrollBody>
+    <ViewModalShell title={titulo} ayuda={modo === "ver" ? "mantenimiento-orden-ver" : "mantenimiento-orden"} onClose={descarte.solicitarCierre} descarte={descarte} footer={footer} maxWidthClass="sm:max-w-5xl" scrollBody>
       {cargando ? (
         <CargandoVialto mensaje="Cargando la orden de trabajo…" chico />
       ) : modo === "ver" && orden ? (

@@ -67,6 +67,7 @@ import {
 } from "@/lib/comprobanteManual";
 import { ComprobanteManualFields } from "@/components/shared/ComprobanteManualFields";
 import type { Cliente, Factura, Viaje } from "@/types/api";
+import { AyudaTarjeta } from "@/components/ayuda/AyudaTarjeta";
 
 const ESTADO_LABEL: Record<string, string> = {
   borrador: "BORRADOR",
@@ -842,12 +843,15 @@ export function FacturaEditModal({
       >
         <header className="flex shrink-0 items-start justify-between gap-4 border-b border-black/10 px-4 py-4 sm:px-6">
           <div className="min-w-0">
-            <h2
-              id="factura-edit-modal-title"
-              className="truncate text-base font-semibold text-vialto-charcoal"
-            >
-              Editar factura {draft.numero}
-            </h2>
+            <div className="flex min-w-0 items-center gap-1">
+              <h2
+                id="factura-edit-modal-title"
+                className="truncate text-base font-semibold text-vialto-charcoal"
+              >
+                Editar factura {draft.numero}
+              </h2>
+              <AyudaTarjeta id="factura-editar" />
+            </div>
             <p className="mt-1 text-xs text-vialto-steel">
               Estado de cobro según los viajes vinculados. Los demás datos se
               guardan al confirmar.

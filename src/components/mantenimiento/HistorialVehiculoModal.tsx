@@ -95,7 +95,7 @@ export function HistorialVehiculoModal({
   );
 
   return (
-    <ViewModalShell title={titulo} onClose={onClose} footer={footer} maxWidthClass="sm:max-w-6xl" scrollBody>
+    <ViewModalShell title={titulo} ayuda="mantenimiento-historial-vehiculo" onClose={onClose} footer={footer} maxWidthClass="sm:max-w-6xl" scrollBody>
       {error ? (
         <p className="text-sm text-red-700">{error}</p>
       ) : !data ? (

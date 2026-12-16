@@ -15,6 +15,7 @@ import {
   loteEgresoParaApi,
 } from '@/lib/stockLote';
 import type { LoteStockDisponible } from '@/components/stock/EgresoProductoLoteBloque';
+import { AyudaTarjeta } from '@/components/ayuda/AyudaTarjeta';
 
 const LABEL =
   'text-xs font-[family-name:var(--font-ui)] uppercase tracking-[0.08em] text-vialto-steel';
@@ -134,6 +135,7 @@ export function DivisionBultosModal({
             className="text-lg font-semibold text-vialto-charcoal"
           >
             Desarmar {labels.bultos}
+            <AyudaTarjeta id="stock-desarmar-bultos" className="ml-1.5" />
           </h2>
           <button
             type="button"

@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useLockBodyScroll } from '@/hooks/useLockBodyScroll';
 import { modalOverlayClass } from '@/lib/modalLayers';
+import type { IdAyuda } from '@/ayuda';
+import { AyudaTarjeta } from '@/components/ayuda/AyudaTarjeta';
 
 type ViewModalShellProps = {
   title: ReactNode;
@@ -16,6 +18,8 @@ type ViewModalShellProps = {
    * deben ser `descarte.solicitarCierre`.
    */
   descarte?: { dialogo: ReactNode };
+  /** "?" sutil al lado del título que explica cada parte del modal (src/ayuda/guias). */
+  ayuda?: IdAyuda;
 };
 
 export function ViewModalShell({
@@ -26,6 +30,7 @@ export function ViewModalShell({
   maxWidthClass = 'sm:max-w-xl',
   scrollBody = false,
   descarte,
+  ayuda,
 }: ViewModalShellProps) {
   useLockBodyScroll(true);
 
@@ -47,9 +52,12 @@ export function ViewModalShell({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-black/10 px-4 py-4 sm:px-6">
-          <h2 className="min-w-0 truncate font-[family-name:var(--font-display)] text-lg tracking-wide sm:text-xl">
-            {title}
-          </h2>
+          <div className="flex min-w-0 items-center gap-1">
+            <h2 className="min-w-0 truncate font-[family-name:var(--font-display)] text-lg tracking-wide sm:text-xl">
+              {title}
+            </h2>
+            {ayuda && <AyudaTarjeta id={ayuda} />}
+          </div>
           <button
             type="button"
             onClick={onClose}

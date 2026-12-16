@@ -1,4 +1,6 @@
 import { CargandoVialto } from "@/components/shared/CargandoVialto";
+import type { IdAyuda } from "@/ayuda";
+import { AyudaTarjeta } from "@/components/ayuda/AyudaTarjeta";
 import { useNavigate } from "react-router-dom";
 import { Eye, FileText, HandCoins } from "lucide-react";
 import type { ReactNode } from "react";
@@ -79,11 +81,21 @@ function metricaGastoCombustible(data: CombustibleDashboardResponse | null): Met
   };
 }
 
-function TituloAnalisis({ titulo, children }: { titulo: string; children: ReactNode }) {
+function TituloAnalisis({
+  titulo,
+  ayuda,
+  children,
+}: {
+  titulo: string;
+  /** "?" sutil al lado del título que explica las partes del bloque (src/ayuda/guias/viajes.ts). */
+  ayuda?: IdAyuda;
+  children: ReactNode;
+}) {
   return (
     <section>
       <h2 className="mb-3 font-[family-name:var(--font-ui)] text-xs uppercase tracking-[0.2em] text-vialto-steel">
         {titulo}
+        {ayuda && <AyudaTarjeta id={ayuda} alcance="bloque" className="ml-1.5" />}
       </h2>
       {children}
     </section>
@@ -390,7 +402,7 @@ export function DashboardBloque({ id, datos }: { id: string; datos: DashboardDat
       );
     case "pendientes-combustible":
       return (
-        <TituloAnalisis titulo={def.label}>
+        <TituloAnalisis titulo={def.label} ayuda="inicio-alertas-combustible">
           {combustible.data ? (
             <AlertasList
               alertas={combustible.data.alertas ?? []}
@@ -407,7 +419,7 @@ export function DashboardBloque({ id, datos }: { id: string; datos: DashboardDat
     case "analisis-margen": {
       const m = financiero.data?.margen;
       return (
-        <TituloAnalisis titulo={def.label}>
+        <TituloAnalisis titulo={def.label} ayuda="inicio-margen">
           <div className="flex flex-col gap-4">
             <MargenResumenPanel data={financiero.data} loading={financiero.loading} />
             <div className="grid gap-4 lg:grid-cols-2">
@@ -434,7 +446,7 @@ export function DashboardBloque({ id, datos }: { id: string; datos: DashboardDat
     }
     case "analisis-viajes":
       return (
-        <TituloAnalisis titulo={def.label}>
+        <TituloAnalisis titulo={def.label} ayuda="inicio-viajes-etapa">
           <ViajesFunnelPanel
             data={financiero.data}
             loading={financiero.esperando}
@@ -445,19 +457,19 @@ export function DashboardBloque({ id, datos }: { id: string; datos: DashboardDat
       );
     case "analisis-facturacion":
       return (
-        <TituloAnalisis titulo={def.label}>
+        <TituloAnalisis titulo={def.label} ayuda="inicio-facturacion">
           <FacturacionPanel data={financiero.data} loading={financiero.esperando} />
         </TituloAnalisis>
       );
     case "analisis-liquidaciones":
       return (
-        <TituloAnalisis titulo={def.label}>
+        <TituloAnalisis titulo={def.label} ayuda="inicio-liquidaciones">
           <LiquidacionesPanel data={financiero.data} loading={financiero.esperando} />
         </TituloAnalisis>
       );
     case "analisis-cuenta-corriente":
       return (
-        <TituloAnalisis titulo={def.label}>
+        <TituloAnalisis titulo={def.label} ayuda="inicio-cuenta-corriente">
           <TableroCuentaCorriente
             desde={datos.rango?.from}
             hasta={datos.rango?.to}
@@ -469,25 +481,25 @@ export function DashboardBloque({ id, datos }: { id: string; datos: DashboardDat
       );
     case "analisis-combustible":
       return (
-        <TituloAnalisis titulo={def.label}>
+        <TituloAnalisis titulo={def.label} ayuda="inicio-combustible">
           <ResumenPanel data={combustible.data} loading={combustible.esperando} />
         </TituloAnalisis>
       );
     case "analisis-combustible-vehiculos":
       return (
-        <TituloAnalisis titulo={def.label}>
+        <TituloAnalisis titulo={def.label} ayuda="inicio-combustible-vehiculos">
           <VehiculoRankingTable items={combustible.data?.porVehiculo ?? []} periodo={datos.rango} />
         </TituloAnalisis>
       );
     case "analisis-combustible-choferes":
       return (
-        <TituloAnalisis titulo={def.label}>
+        <TituloAnalisis titulo={def.label} ayuda="inicio-combustible-choferes">
           <ChoferRankingTable items={combustible.data?.porChofer ?? []} periodo={datos.rango} />
         </TituloAnalisis>
       );
     case "analisis-combustible-distribucion":
       return (
-        <TituloAnalisis titulo={def.label}>
+        <TituloAnalisis titulo={def.label} ayuda="inicio-combustible-distribucion">
           <div className="grid gap-4 lg:grid-cols-2">
             <DistribucionPanel
               titulo="Por estación"
@@ -504,7 +516,7 @@ export function DashboardBloque({ id, datos }: { id: string; datos: DashboardDat
       );
     case "analisis-combustible-viajes":
       return (
-        <TituloAnalisis titulo={def.label}>
+        <TituloAnalisis titulo={def.label} ayuda="inicio-combustible-viajes">
           <ViajesCruceTable items={combustible.data?.viajesCruce ?? []} />
         </TituloAnalisis>
       );

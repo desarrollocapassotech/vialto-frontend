@@ -962,6 +962,7 @@ export function ViajeViewModal({
         </span>
       }
       onClose={bloqueado ? () => { } : onClose}
+      ayuda="viaje-ver"
       maxWidthClass="sm:max-w-6xl"
       scrollBody
       footer={

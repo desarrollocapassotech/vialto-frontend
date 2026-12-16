@@ -54,10 +54,8 @@ import { ImportarDatosTenantPage } from "@/pages/ImportarDatosTenantPage";
 import { SuperadminUsersPage } from "@/pages/SuperadminUsersPage";
 import { SuperadminUserCreatePage } from "@/pages/SuperadminUserCreatePage";
 import { SuperadminUserEditPage } from "@/pages/SuperadminUserEditPage";
-import { SuperadminArcaPage } from "@/pages/SuperadminArcaPage";
 import { LiquidacionesTenantPage } from "@/pages/LiquidacionesTenantPage";
 import { CuentaCorrientePage } from "@/pages/CuentaCorrientePage";
-import { ArcaConfigTenantPage } from "@/pages/ArcaConfigTenantPage";
 import { CombustiblePage } from "@/pages/CombustiblePage";
 import { MantenimientoTenantPage } from "@/pages/MantenimientoTenantPage";
 import { PasswordSignInPage } from "@/pages/PasswordSignInPage";
@@ -65,9 +63,12 @@ import { PasswordSignUpPage } from "@/pages/PasswordSignUpPage";
 import { TaskSetupMFAPage } from "@/pages/TaskSetupMFAPage";
 import { TaskChooseOrganizationPage } from "@/pages/TaskChooseOrganizationPage";
 import { CombustibleSuperadminPage } from "@/pages/CombustibleSuperadimPage";
-import { ConceptosConfigTenantPage } from "@/pages/ConceptosConfigTenatPage";
-import { ConfiguracionNotificacionesTenantPage } from "@/pages/ConfiguracionNotificacionesTenantPage";
-import { SuperadminNotificacionesPage } from "@/pages/SuperadminNotificacionesPage";
+import {
+  ConfiguracionPage,
+  RedirigirConfiguracion,
+  RedirigirConfiguracionSuperadmin,
+  SuperadminConfiguracionPage,
+} from "@/pages/ConfiguracionPage";
 import { NotificacionesPage } from "@/pages/NotificacionesPage";
 import { PruebaPage } from "@/pages/PruebaPage";
 import { PruebaEmpresaPage } from "@/pages/PruebaEmpresaPage";
@@ -387,17 +388,19 @@ export default function App() {
 
           {/* rutas accesibles solo para org:admin y superadmin */}
           <Route element={<RequireOrgAdmin />}>
+            {/* Configuración: una sola sección con subsecciones; las rutas viejas redirigen. */}
+            <Route path="configuracion" element={<ConfiguracionPage />} />
             <Route
               path="configuracion/arca"
-              element={<ArcaConfigTenantPage />}
+              element={<RedirigirConfiguracion seccion="arca" />}
             />
             <Route
               path="configuracion/conceptos"
-              element={<ConceptosConfigTenantPage />}
+              element={<RedirigirConfiguracion seccion="conceptos" />}
             />
             <Route
               path="configuracion/notificaciones"
-              element={<ConfiguracionNotificacionesTenantPage />}
+              element={<RedirigirConfiguracion seccion="notificaciones" />}
             />
             <Route path="notificaciones" element={<NotificacionesPage />} />
             <Route path="base-de-datos" element={<BaseDeDatosPage />} />
@@ -494,14 +497,21 @@ export default function App() {
             element={<SuperadminEmpresasPage />}
           />
           <Route path="superadmin/usuarios" element={<SuperadminUsersPage />} />
-          <Route path="superadmin/arca" element={<SuperadminArcaPage />} />
+          <Route
+            path="superadmin/configuracion"
+            element={<SuperadminConfiguracionPage />}
+          />
+          <Route
+            path="superadmin/arca"
+            element={<RedirigirConfiguracionSuperadmin seccion="arca" />}
+          />
           <Route
             path="superadmin/campos-empresa"
             element={<RedirectConfiguracionEmpresa />}
           />
           <Route
             path="superadmin/notificaciones"
-            element={<SuperadminNotificacionesPage />}
+            element={<RedirigirConfiguracionSuperadmin seccion="notificaciones" />}
           />
           <Route
             path="superadmin/combustible"

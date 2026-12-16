@@ -20,6 +20,7 @@ import type {
   NotificacionFeedGrupo,
   NotificacionFeedItem,
 } from "@/types/notificaciones";
+import { AyudaTarjeta } from "@/components/ayuda/AyudaTarjeta";
 
 /** Avisos por grupo al cargar: al menos MAX_AVISOS_SIN_AGRUPAR, para tener todos cuando se listan sin agrupar. */
 const POR_TIPO = MAX_AVISOS_SIN_AGRUPAR;
@@ -146,9 +147,10 @@ export function NotificacionesPage() {
       <div className="flex items-center justify-between gap-4">
         <h1 className="font-[family-name:var(--font-display)] text-4xl tracking-wide text-vialto-charcoal">
           Notificaciones
+          <AyudaTarjeta id="notificaciones" className="ml-1.5" />
         </h1>
         <Link
-          to="/configuracion/notificaciones"
+          to="/configuracion?tab=notificaciones"
           className="inline-flex items-center gap-1.5 rounded border border-black/15 bg-white px-3 py-1.5 text-xs uppercase tracking-wider text-vialto-steel hover:border-black/30 hover:text-vialto-charcoal"
         >
           <Settings className="h-3.5 w-3.5" aria-hidden />

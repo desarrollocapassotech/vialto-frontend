@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { CargandoVialto } from "@/components/shared/CargandoVialto";
+import { AyudaTarjeta } from "@/components/ayuda/AyudaTarjeta";
 import type { useTenantOwnerDashboard } from "@/hooks/useTenantOwnerDashboard";
 import { useMantenimientoDashboard } from "@/hooks/useMantenimientoDashboard";
 import {
@@ -158,6 +159,7 @@ export function TenantOwnerDashboard({
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between lg:gap-6">
         <h1 className="font-[family-name:var(--font-display)] text-3xl tracking-wide text-vialto-charcoal sm:text-4xl md:text-5xl">
           {titulo}
+          <AyudaTarjeta id="inicio" className="ml-1.5" />
         </h1>
         <div className="flex flex-wrap items-center gap-2 lg:justify-end">
           <DashboardPeriodoSelector dash={dash} cargando={cargando} />

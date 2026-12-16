@@ -125,6 +125,7 @@ import type {
 } from "@/types/api";
 import { ordenarAlfabetico } from "@/lib/ordenAlfabetico";
 import { TransportistaSearchSelect } from "@/components/forms/MaestroSearchSelects";
+import { AyudaTarjeta } from "@/components/ayuda/AyudaTarjeta";
 
 type ViajeItem = Pick<
   Viaje,
@@ -1580,6 +1581,7 @@ export function CrearLiquidacionManualModal({
               <div className="min-w-0">
                 <h2 className="text-base font-semibold text-vialto-charcoal">
                   Liquidación emitida
+                  <AyudaTarjeta id="liquidacion-emitida" className="ml-1.5" />
                 </h2>
                 <p className="mt-1 text-xs text-vialto-steel">
                   El comprobante fue autorizado por ARCA.
@@ -1692,6 +1694,7 @@ export function CrearLiquidacionManualModal({
                       ? "Emitir liquidación"
                       : "Editar liquidación"
                     : "Nueva liquidación"}
+                  <AyudaTarjeta id="liquidacion-nueva" className="ml-1.5" />
                 </h2>
                 {conArca && (
                   <AmbienteTestBadge ambiente={resolvedConfig?.ambiente} />

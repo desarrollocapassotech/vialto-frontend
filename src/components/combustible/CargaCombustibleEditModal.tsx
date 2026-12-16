@@ -202,6 +202,7 @@ export function CargaCombustibleEditModal({
     // ... Todo el return se mantiene exactamente igual ...
     <ViewModalShell
       title="Editar Carga de Combustible"
+      ayuda="combustible-carga-editar"
       onClose={saving ? () => {} : descarte.solicitarCierre}
       descarte={descarte}
       footer={

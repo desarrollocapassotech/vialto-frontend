@@ -17,6 +17,7 @@ import { IngresoWizardStep2 } from '@/components/stock/IngresoWizardStep2';
 import { IngresoWizardStep3, emptyRow, type IngresoRow } from '@/components/stock/IngresoWizardStep3';
 import { isOrgAdmin, isStockOperator } from '@/lib/roleLabels';
 import { useFieldConfig } from '@/hooks/useFieldConfig';
+import { AyudaTarjeta } from '@/components/ayuda/AyudaTarjeta';
 
 type PaginatedProductos = { items: Producto[]; meta: unknown };
 type WizardStep = 1 | 2;
@@ -331,7 +332,13 @@ export function IngresosStockTenantPage({
     <div className="max-w-2xl mx-auto space-y-8">
       {!platform && (
         <div>
-          <h1 className={pageTitleClass}>Ingresos al depósito</h1>
+          <h1 className={pageTitleClass}>
+            Ingresos al depósito
+            <AyudaTarjeta
+              id={step === 1 ? 'stock-ingreso-datos' : 'stock-ingreso-productos'}
+              className="ml-1.5"
+            />
+          </h1>
         </div>
       )}
 

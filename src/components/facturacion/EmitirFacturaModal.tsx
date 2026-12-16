@@ -47,6 +47,7 @@ import {
 import { CompletarDatosFiscalesInline } from "@/components/shared/CompletarDatosFiscalesInline";
 import type { ArcaConfig, Cliente, Factura, Viaje } from "@/types/api";
 import { ConfirmarEmisionArcaDialog } from "@/components/shared/ConfirmarEmisionArcaDialog";
+import { AyudaTarjeta } from "@/components/ayuda/AyudaTarjeta";
 
 interface Props {
   factura: Factura;
@@ -381,6 +382,7 @@ export function EmitirFacturaModal({
       {renderPortal(
         <div className={modalOverlayClass}>
           <div
+            data-ayuda-raiz
             className="relative w-full max-w-lg bg-white shadow-xl border border-black/20 flex flex-col max-h-[90dvh] sm:rounded"
             onClick={(e) => e.stopPropagation()}
           >
@@ -393,6 +395,10 @@ export function EmitirFacturaModal({
                 <div className="flex items-center gap-2">
                   <h2 className="font-[family-name:var(--font-display)] text-xl tracking-wide text-vialto-charcoal">
                     Emitir factura a ARCA
+                    <AyudaTarjeta
+                      id={step === "autorizada" ? "factura-emitida" : "factura-emitir"}
+                      className="ml-1.5"
+                    />
                   </h2>
                   <AmbienteTestBadge ambiente={arcaConfig?.ambiente} />
                 </div>
@@ -548,8 +554,8 @@ export function EmitirFacturaModal({
                           onClose();
                           navigate(
                             platform
-                              ? "/superadmin/arca"
-                              : "/configuracion/arca",
+                              ? "/superadmin/configuracion?tab=arca"
+                              : "/configuracion?tab=arca",
                           );
                         }}
                         className="w-full h-9 border border-black/20 text-xs uppercase tracking-wider text-vialto-steel hover:bg-vialto-mist"

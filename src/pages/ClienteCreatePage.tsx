@@ -167,6 +167,7 @@ export function ClienteCreatePage() {
   return (
     <CrudPageLayout
       title="Crear cliente"
+      ayuda="cliente-crear"
     >
       <form
         className="mt-6 grid gap-4"

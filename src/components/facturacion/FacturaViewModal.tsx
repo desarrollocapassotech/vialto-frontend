@@ -430,6 +430,7 @@ export function FacturaViewModal({
   return (
     <>
       <ViewModalShell
+      ayuda="factura-ver"
       title={
         <span className="inline-flex items-center gap-3 flex-wrap">
           <span>Factura {factura.numero}</span>

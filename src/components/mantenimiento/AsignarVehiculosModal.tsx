@@ -197,6 +197,7 @@ export function AsignarVehiculosModal({
   return (
     <ViewModalShell
       title={`Asignar "${plan.nombre}"`}
+      ayuda="mantenimiento-asignar-vehiculos"
       onClose={descarte.solicitarCierre}
       descarte={descarte}
       footer={footer}

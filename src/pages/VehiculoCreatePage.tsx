@@ -164,6 +164,7 @@ export function VehiculoCreatePage() {
   return (
     <CrudPageLayout
       title="Crear vehículo"
+      ayuda="vehiculo-crear"
     >
       <form
         className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2"

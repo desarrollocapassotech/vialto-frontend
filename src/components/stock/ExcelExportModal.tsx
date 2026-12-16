@@ -71,6 +71,7 @@ export function ExcelExportModal({ columns, rowCount, onExport, onClose }: Props
   return (
     <ViewModalShell
       title="Exportar"
+      ayuda="stock-exportar"
       onClose={onClose}
       maxWidthClass="sm:max-w-sm"
       scrollBody

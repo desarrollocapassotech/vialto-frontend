@@ -19,6 +19,7 @@ import type { PaginatedMeta, Vehiculo } from "@/types/api";
 import { LimpiarFiltrosButton } from "@/components/listado/LimpiarFiltrosButton";
 import { BuscadorListado } from "@/components/listado/BuscadorListado";
 import { ListadoFiltroBuscador } from "@/components/listado/ListadoFiltroBuscador";
+import { AyudaTarjeta } from "@/components/ayuda/AyudaTarjeta";
 
 type VehiculosPaginatedResponse = {
   items: Vehiculo[];
@@ -167,6 +168,7 @@ export function VehiculosTenantPage() {
         <div className="min-w-0">
           <h1 className="font-[family-name:var(--font-display)] text-4xl tracking-wide">
             Vehículos
+            <AyudaTarjeta id="vehiculos" className="ml-1.5" />
           </h1>
         </div>
         <BuscadorListado
