@@ -20,7 +20,7 @@ import { useProductoLabels } from "@/hooks/useProductoLabels";
 import { PRODUCTO_LABELS_DEFAULT, labelEnFrase } from "@/lib/productoLabel";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";
 import { canAccessStock } from "@/lib/tenantModules";
-import { AyudaTarjeta } from "@/components/ayuda/AyudaTarjeta";
+import { AyudaPagina } from "@/components/ayuda/AyudaTarjeta";
 
 type Paginated = { items: Producto[]; meta: PaginatedMeta };
 
@@ -230,7 +230,7 @@ export function ProductosTenantPage() {
         <div className="min-w-0">
           <h1 className="font-[family-name:var(--font-display)] text-4xl tracking-wide">
             {labels.plural}
-            <AyudaTarjeta id="productos" className="ml-1.5" />
+            <AyudaPagina id="productos" />
           </h1>
         </div>
         {activeFilterCount > 0 && (

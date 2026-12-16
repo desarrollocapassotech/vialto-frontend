@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { IdAyuda } from '@/ayuda';
-import { AyudaTarjeta } from '@/components/ayuda/AyudaTarjeta';
+import { AyudaPagina } from '@/components/ayuda/AyudaTarjeta';
 
 interface CrudPageLayoutProps {
   title: string;
@@ -13,7 +13,7 @@ interface CrudPageLayoutProps {
    * no gastar una fila aparte. En mobile va abajo del título, también centrado.
    */
   headerCenter?: ReactNode;
-  /** "?" sutil al lado del título que explica cada parte de la pantalla (src/ayuda/guias). */
+  /** "¿Cómo se usa?" sutil arriba, en la línea del breadcrumb, que explica cada parte de la pantalla (src/ayuda/guias). */
   ayuda?: IdAyuda;
 }
 
@@ -28,7 +28,7 @@ export function CrudPageLayout({
   const h1 = (
     <h1 className="font-[family-name:var(--font-display)] text-3xl tracking-wide sm:text-4xl">
       {title}
-      {ayuda && <AyudaTarjeta id={ayuda} className="ml-1.5" />}
+      {ayuda && <AyudaPagina id={ayuda} />}
     </h1>
   );
   return (

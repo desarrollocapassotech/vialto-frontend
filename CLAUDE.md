@@ -838,9 +838,9 @@ Todo lo de configuración del menú lateral es una sola entrada "Configuración"
 
 ## Ayuda "?" en cada pantalla (dic 2026)
 
-Igual que en Faktia, pero sin el tour: un "?" muy sutil (`AyudaTarjeta`, `components/ayuda`) al lado del título de cada pantalla, modal o paso de asistente. Al tocarlo, `RecorridoAyuda` (montado una vez en `AppShell`) marca una por una las partes y explica qué es y qué hace cada una. No se abre nunca solo.
+Igual que en Faktia, pero sin el tour. En las **páginas**, un "? ¿Cómo se usa?" sutil arriba, en la línea del breadcrumb (`AyudaPagina`, va por portal a `BreadcrumbAyuda`; también lo pone `CrudPageLayout ayuda`). En **modales** y bloques, un "?" muy sutil al lado del título (`AyudaTarjeta`, `ViewModalShell ayuda`). Al tocarlo, `RecorridoAyuda` (montado una vez en `AppShell`) marca una por una las partes y explica qué es y qué hace cada una. No se abre nunca solo.
 
-- Los textos viven en `src/ayuda/guias/*.ts` (viajes, finanzas, stock, maestros), por id. El id que se pasa a `<AyudaTarjeta id>`, a `ViewModalShell ayuda` o a `CrudPageLayout ayuda` tiene que existir ahí (lo chequea TypeScript).
+- Los textos viven en `src/ayuda/guias/*.ts` (viajes, finanzas, stock, maestros), por id. El id que se pasa a `<AyudaPagina id>`, `<AyudaTarjeta id>`, a `ViewModalShell ayuda` o a `CrudPageLayout ayuda` tiene que existir ahí (lo chequea TypeScript).
 - Cada paso apunta a su parte con localizadores por **texto visible** (`src/ayuda/localizar.ts`): título, etiqueta del campo, texto/tooltip del botón, placeholder. **Si cambiás un texto de la UI, cambialo también en su ayuda**; si no, ese paso se saltea solo (no rompe nada).
 - Lo que no está a la vista (módulo apagado, rol, sin datos) se saltea solo: no hace falta condicionar por módulo. Para cambiar un texto según módulos, `pasos: ({ modulos }) => [...]`.
 - "transportista" en los textos se reemplaza solo por el nombre que le da la empresa (`transportistaLabel`).

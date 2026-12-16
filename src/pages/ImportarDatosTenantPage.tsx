@@ -2,7 +2,7 @@
 import { useSearchParams } from "react-router-dom";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";
 import { ImportWizard } from "@/components/importacion/ImportWizard";
-import { AyudaTarjeta } from "@/components/ayuda/AyudaTarjeta";
+import { AyudaPagina } from "@/components/ayuda/AyudaTarjeta";
 
 export function ImportarDatosTenantPage() {
   const { tenant, loading, error } = useCurrentTenant();
@@ -32,7 +32,7 @@ export function ImportarDatosTenantPage() {
       encabezado={
         <h1 className="font-[family-name:var(--font-display)] text-4xl tracking-wide text-vialto-charcoal">
           Importar datos
-          <AyudaTarjeta id="importar" className="ml-1.5" />
+          <AyudaPagina id="importar" />
         </h1>
       }
     />

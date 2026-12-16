@@ -17,7 +17,7 @@ import { type TipoContraparte } from '@/lib/cuentaCorriente';
 import type { Cliente, Transportista } from '@/types/api';
 import { ViewModalShell } from '@/components/ui/ViewModalShell';
 import { SearchableSelect } from '@/components/ui/SearchableSelect';
-import { AyudaTarjeta } from '@/components/ayuda/AyudaTarjeta';
+import { AyudaPagina } from '@/components/ayuda/AyudaTarjeta';
 
 type QuickCreate = 'cliente' | 'transportista' | null;
 
@@ -172,7 +172,7 @@ export function CuentaCorrienteTenantPage({ tenantId, soloLectura = false, modul
           {!tenantId && (
             <h1 className={pageTitleClass}>
               Cuenta corriente
-              <AyudaTarjeta id={contraparteId ? 'cuenta-corriente-cuenta' : 'cuenta-corriente'} className="ml-1.5" />
+              <AyudaPagina id={contraparteId ? 'cuenta-corriente-cuenta' : 'cuenta-corriente'} />
             </h1>
           )}
           {/* Al lado del título, como en Viajes: filtros rápidos de la cuenta ("Sin imputar") o el switch "Solo con saldo" del listado. */}

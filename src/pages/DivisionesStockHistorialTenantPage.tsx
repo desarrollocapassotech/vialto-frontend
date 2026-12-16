@@ -33,7 +33,7 @@ import type {
 } from "@/types/api";
 import { LimpiarFiltrosButton } from "@/components/listado/LimpiarFiltrosButton";
 import { Eye } from "lucide-react";
-import { AyudaTarjeta } from "@/components/ayuda/AyudaTarjeta";
+import { AyudaPagina } from "@/components/ayuda/AyudaTarjeta";
 
 type DivisionesPaginatedResponse = {
   items: StockOperacion[];
@@ -148,7 +148,7 @@ export function DivisionesStockHistorialTenantPage({
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
         <h1 className={pageTitleClass}>
           Historial de divisiones
-          <AyudaTarjeta id="stock-divisiones-historial" className="ml-1.5" />
+          <AyudaPagina id="stock-divisiones-historial" />
         </h1>
         {(!!fechaDesde || !!fechaHasta || !!clienteId || !!depositoId || !!productoId) && (
           <LimpiarFiltrosButton

@@ -44,7 +44,7 @@ import type {
 } from "@/types/api";
 import { useSearchParams } from "react-router-dom";
 import { LimpiarFiltrosButton } from "@/components/listado/LimpiarFiltrosButton";
-import { AyudaTarjeta } from "@/components/ayuda/AyudaTarjeta";
+import { AyudaPagina } from "@/components/ayuda/AyudaTarjeta";
 
 type Usuario = {
   id: string;
@@ -298,7 +298,7 @@ export function StockMovimientosTenantPage({
           <div className="min-w-0">
             <h1 className={pageTitleClass}>
               Movimientos
-              <AyudaTarjeta id="stock-movimientos" className="ml-1.5" />
+              <AyudaPagina id="stock-movimientos" />
             </h1>
           </div>
         )}

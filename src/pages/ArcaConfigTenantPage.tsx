@@ -17,7 +17,7 @@ import {
 } from "@/lib/tenantModules";
 import { useMaestroData } from "@/hooks/useMaestroData";
 import type { ArcaConfig } from "@/types/api";
-import { AyudaTarjeta } from "@/components/ayuda/AyudaTarjeta";
+import { AyudaPagina } from "@/components/ayuda/AyudaTarjeta";
 
 const CONDICION_IVA = [
   { value: "5", label: "Consumidor Final" },
@@ -492,7 +492,7 @@ export function ArcaConfigTenantPage({
               : seccion === "general"
                 ? "Datos de facturación"
                 : "Configuración ARCA / AFIP"}
-            <AyudaTarjeta id="arca-config" className="ml-1.5" />
+            <AyudaPagina id="arca-config" />
           </h1>
           <p className="mt-2 text-vialto-steel">
             {seccion === "ambiente"

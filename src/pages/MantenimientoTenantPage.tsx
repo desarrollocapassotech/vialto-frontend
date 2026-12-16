@@ -22,7 +22,7 @@ import { isOrgMember } from "@/lib/roleLabels";
 import { planesMantenimientoHabilitados } from "@/lib/tenantModules";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";
 import type { PlanMantenimiento, PrecargaOrden } from "@/types/mantenimiento";
-import { AyudaTarjeta } from "@/components/ayuda/AyudaTarjeta";
+import { AyudaPagina } from "@/components/ayuda/AyudaTarjeta";
 
 type Tab = "vencimientos" | "ordenes" | "planes";
 
@@ -125,7 +125,7 @@ export function MantenimientoTenantPage({
         <h1 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl tracking-wide">
           Mantenimiento
           {vista === "pestanas" && (
-            <AyudaTarjeta
+            <AyudaPagina
               id={
                 activeTab === "vencimientos"
                   ? "mantenimiento-vencimientos"
@@ -133,7 +133,6 @@ export function MantenimientoTenantPage({
                     ? "mantenimiento-ordenes"
                     : "mantenimiento-planes"
               }
-              className="ml-1.5"
             />
           )}
         </h1>

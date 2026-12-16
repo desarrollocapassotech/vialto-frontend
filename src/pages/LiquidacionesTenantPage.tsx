@@ -49,7 +49,7 @@ import { LiquidacionEditModal } from "@/components/liquidaciones/LiquidacionEdit
 import { useAbrirAdjunto } from "@/hooks/useAbrirAdjunto";
 import { AccionesFila } from "@/components/ui/AccionesFila";
 import type { AccionOpcion } from "@/components/ui/AccionesOpcionesSheet";
-import { AyudaTarjeta } from "@/components/ayuda/AyudaTarjeta";
+import { AyudaPagina } from "@/components/ayuda/AyudaTarjeta";
 
 /** Orden de prioridad de las acciones que se muestran como ícono en la grilla. */
 const LIQUIDACION_ACCIONES_DESTACADAS = [
@@ -1278,7 +1278,7 @@ export function LiquidacionesTenantPage() {
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
         <h1 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl tracking-wide text-vialto-charcoal">
           Liquidaciones
-          <AyudaTarjeta id="liquidaciones" className="ml-1.5" />
+          <AyudaPagina id="liquidaciones" />
         </h1>
         {/* Filtro rápido: solo si la empresa anula a mano (estado "pendiente de anulación"). */}
         {hasArca && activeTenantId && metodoAnulacion === "manual" && (

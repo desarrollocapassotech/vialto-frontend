@@ -23,7 +23,7 @@ import { ConfirmDialog } from "@/components/crud/ConfirmDialog";
 import { useConfirmarDescarte } from "@/hooks/useConfirmarDescarte";
 import { LimpiarFiltrosButton } from "@/components/listado/LimpiarFiltrosButton";
 import { compararAlfabetico } from "@/lib/ordenAlfabetico";
-import { AyudaTarjeta } from "@/components/ayuda/AyudaTarjeta";
+import { AyudaPagina } from "@/components/ayuda/AyudaTarjeta";
 
 type FormState = { nombre: string; activo: boolean };
 
@@ -210,7 +210,7 @@ export function PresentacionesTenantPage() {
         <div className="min-w-0">
           <h1 className="font-[family-name:var(--font-display)] text-4xl tracking-wide">
             Presentaciones
-            <AyudaTarjeta id="presentaciones" className="ml-1.5" />
+            <AyudaPagina id="presentaciones" />
           </h1>
           <p className="mt-2 text-vialto-steel max-w-2xl">
             Catálogo de unidades para cantidad 1 y cantidad 2 de los productos.

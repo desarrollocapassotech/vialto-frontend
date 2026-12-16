@@ -25,7 +25,7 @@ import { ViajesListadoHeaderFiltro } from "@/components/viajes/ViajesListadoHead
 import type { PlatformUser } from "@/types/api";
 import { LimpiarFiltrosButton } from "@/components/listado/LimpiarFiltrosButton";
 import { compararAlfabetico } from "@/lib/ordenAlfabetico";
-import { AyudaTarjeta } from "@/components/ayuda/AyudaTarjeta";
+import { AyudaPagina } from "@/components/ayuda/AyudaTarjeta";
 
 type TenantUser = Pick<
   PlatformUser,
@@ -593,7 +593,7 @@ export function UsuariosTenantPage() {
         <div className="min-w-0">
           <h1 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl tracking-wide">
             Usuarios
-            <AyudaTarjeta id="usuarios" className="ml-1.5" />
+            <AyudaPagina id="usuarios" />
           </h1>
         </div>
         {anyFiltroActivo && (

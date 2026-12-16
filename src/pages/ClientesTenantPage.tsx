@@ -22,7 +22,7 @@ import type { Cliente, PaginatedMeta } from "@/types/api";
 import { LimpiarFiltrosButton } from "@/components/listado/LimpiarFiltrosButton";
 import { BuscadorListado } from "@/components/listado/BuscadorListado";
 import { compararAlfabetico } from "@/lib/ordenAlfabetico";
-import { AyudaTarjeta } from "@/components/ayuda/AyudaTarjeta";
+import { AyudaPagina } from "@/components/ayuda/AyudaTarjeta";
 
 type ClientesPaginatedResponse = {
   items: Cliente[];
@@ -120,7 +120,7 @@ export function ClientesTenantPage() {
         <div className="min-w-0">
           <h1 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl tracking-wide">
             Clientes
-            <AyudaTarjeta id="clientes" className="ml-1.5" />
+            <AyudaPagina id="clientes" />
           </h1>
         </div>
         <BuscadorListado

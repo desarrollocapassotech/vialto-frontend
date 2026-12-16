@@ -6,7 +6,7 @@ import { apiJson } from "@/lib/api";
 import { friendlyError } from "@/lib/friendlyError";
 import type { NotificacionConfigEfectiva } from "@/types/notificaciones";
 import type { PlatformUser } from "@/types/api";
-import { AyudaTarjeta } from "@/components/ayuda/AyudaTarjeta";
+import { AyudaPagina } from "@/components/ayuda/AyudaTarjeta";
 
 type TenantUser = Pick<PlatformUser, "userId" | "firstName" | "lastName" | "email" | "role">;
 
@@ -267,7 +267,7 @@ export function ConfiguracionNotificacionesTenantPage({
       {!embeddedInSuperadmin && (
         <h1 className="font-[family-name:var(--font-display)] text-4xl tracking-wide text-vialto-charcoal">
           Notificaciones
-          <AyudaTarjeta id="notificaciones-ajustes" className="ml-1.5" />
+          <AyudaPagina id="notificaciones-ajustes" />
         </h1>
       )}
 
