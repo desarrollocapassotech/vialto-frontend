@@ -7,12 +7,16 @@ import { Wallet } from 'lucide-react';
 import { ListadoDatos } from '@/components/listado/ListadoDatos';
 import { ListadoFiltroCampo } from '@/components/listado/ListadoFiltroCampo';
 import { LimpiarFiltrosPortal } from '@/components/listado/LimpiarFiltrosButton';
+import { SwitchFiltro } from '@/components/listado/SwitchFiltro';
 import { SearchableSelect } from '@/components/ui/SearchableSelect';
 import { TituloOrdenable, ViajesListadoHeaderFiltro } from '@/components/viajes/ViajesListadoHeaderFiltro';
 import { friendlyError } from '@/lib/friendlyError';
 import {
   fetchSaldosCuentas,
   fmtSaldoCc,
+  guardarSoloConSaldoCc,
+  leerSoloConSaldoCc,
+  tieneSaldoCc,
   type SaldoPorMoneda,
   type TipoContraparte,
 } from '@/lib/cuentaCorriente';
@@ -41,10 +45,20 @@ type Props = {
   limpiarFiltrosSlot?: HTMLElement | null;
   /** Junto al título: buscador general por nombre. */
   buscadorSlot?: HTMLElement | null;
+  /** Junto al título: switch "Solo con saldo". */
+  filtrosRapidosSlot?: HTMLElement | null;
 };
 
 /** Cuentas de un lado con su saldo por moneda: click en la fila abre la cuenta. */
-export function ListadoCuentasCc({ tipoContraparte, cuentas, cargandoCuentas, onAbrir, limpiarFiltrosSlot, buscadorSlot }: Props) {
+export function ListadoCuentasCc({
+  tipoContraparte,
+  cuentas,
+  cargandoCuentas,
+  onAbrir,
+  limpiarFiltrosSlot,
+  buscadorSlot,
+  filtrosRapidosSlot,
+}: Props) {
   const { getToken, isLoaded, isSignedIn } = useAuth();
   const esCliente = tipoContraparte === 'cliente';
   const titulo = esCliente ? 'Cliente' : 'Proveedor';
@@ -52,6 +66,13 @@ export function ListadoCuentasCc({ tipoContraparte, cuentas, cargandoCuentas, on
   const [error, setError] = useState<string | null>(null);
   const [cuentaFiltroId, setCuentaFiltroId] = useState('');
   const [busqueda, setBusqueda] = useState('');
+  // Preferencia de vista (no un filtro): se recuerda en el navegador, vale para clientes y
+  // proveedores, y "Limpiar filtros" no la toca.
+  const [soloConSaldo, setSoloConSaldo] = useState(leerSoloConSaldoCc);
+  const cambiarSoloConSaldo = (valor: boolean) => {
+    setSoloConSaldo(valor);
+    guardarSoloConSaldoCc(valor);
+  };
   const { orden, ordenColumna } = useOrdenColumna<string>(undefined, { nombre: 'texto', vencimiento: 'fecha' });
 
   useEffect(() => {
@@ -90,7 +111,10 @@ export function ListadoCuentasCc({ tipoContraparte, cuentas, cargandoCuentas, on
 
   const visibles = useMemo(() => {
     const filtradas = filas.filter(
-      (f) => (!cuentaFiltroId || f.id === cuentaFiltroId) && coincideBusqueda(busqueda, [f.nombre]),
+      (f) =>
+        (!cuentaFiltroId || f.id === cuentaFiltroId) &&
+        (!soloConSaldo || tieneSaldoCc(f.saldos)) &&
+        coincideBusqueda(busqueda, [f.nombre]),
     );
     const porNombre = (a: Fila, b: Fila) => compararValorOrden(a.nombre, b.nombre, 'asc');
     // Las monedas se comparan por separado, en orden: sin convertir entre ellas.
@@ -116,7 +140,7 @@ export function ListadoCuentasCc({ tipoContraparte, cuentas, cargandoCuentas, on
       return porSaldos(a, b, [orden.by, ...columnasSaldo.filter((m) => m !== orden.by)], orden.dir);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filas, cuentaFiltroId, busqueda, orden, columnasSaldo.join('|')]);
+  }, [filas, cuentaFiltroId, soloConSaldo, busqueda, orden, columnasSaldo.join('|')]);
 
   const opcionesCuenta = useMemo(() => cuentas.map((c) => ({ value: c.id, label: c.nombre })), [cuentas]);
   const filtroActivo = !!cuentaFiltroId;
@@ -136,6 +160,11 @@ export function ListadoCuentasCc({ tipoContraparte, cuentas, cargandoCuentas, on
 
   return (
     <div>
+      {filtrosRapidosSlot &&
+        createPortal(
+          <SwitchFiltro label="Solo con saldo" checked={soloConSaldo} onChange={cambiarSoloConSaldo} />,
+          filtrosRapidosSlot,
+        )}
       {buscadorSlot &&
         createPortal(
           <BuscadorListado
@@ -201,7 +230,9 @@ export function ListadoCuentasCc({ tipoContraparte, cuentas, cargandoCuentas, on
             ? 'No se pudieron cargar los saldos.'
             : algunFiltro
               ? `Ningún ${titulo.toLowerCase()} coincide con el filtro.`
-              : `Todavía no hay ${esCliente ? 'clientes' : 'proveedores'}.`
+              : soloConSaldo && filas.length > 0
+                ? `Ningún ${titulo.toLowerCase()} tiene saldo.`
+                : `Todavía no hay ${esCliente ? 'clientes' : 'proveedores'}.`
         }
         activeFilterCount={algunFiltro ? 1 : 0}
         onClearFilters={() => setCuentaFiltroId('')}

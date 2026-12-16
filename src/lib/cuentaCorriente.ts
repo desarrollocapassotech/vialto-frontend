@@ -229,6 +229,31 @@ export function fetchSaldosCuentas(getToken: GetToken, lado: TipoContraparte) {
   );
 }
 
+/** La cuenta debe o le deben algo en alguna moneda (menos de medio centavo cuenta como cero). */
+export function tieneSaldoCc(saldos: SaldoPorMoneda[]): boolean {
+  return saldos.some((s) => Math.abs(s.saldo) >= 0.005);
+}
+
+/** Preferencia "Solo con saldo" del listado de cuentas: queda guardada en el navegador. */
+const LS_SOLO_CON_SALDO = 'vialto_cc_solo_con_saldo';
+
+export function leerSoloConSaldoCc(): boolean {
+  try {
+    return localStorage.getItem(LS_SOLO_CON_SALDO) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function guardarSoloConSaldoCc(valor: boolean) {
+  try {
+    if (valor) localStorage.setItem(LS_SOLO_CON_SALDO, '1');
+    else localStorage.removeItem(LS_SOLO_CON_SALDO);
+  } catch {
+    /* modo privado: vale solo mientras la pantalla está abierta */
+  }
+}
+
 /** Saldo con signo pesos adelante: "$ 1.234,00" / "-$ 1.234,00". */
 export function fmtSaldoCc(valor: number): string {
   return valor < 0

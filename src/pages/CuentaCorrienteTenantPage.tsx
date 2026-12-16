@@ -182,10 +182,10 @@ export function CuentaCorrienteTenantPage({ tenantId, soloLectura = false, modul
   return (
     <div className="w-full">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-x-4">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           {/* Embebida en superadmin, el título lo pone la página de superadmin. */}
           {!tenantId && <h1 className={pageTitleClass}>Cuenta corriente</h1>}
-          {/* Filtro rápido ("Sin imputar") al lado del título, como en Viajes. */}
+          {/* Al lado del título, como en Viajes: filtros rápidos de la cuenta ("Sin imputar") o el switch "Solo con saldo" del listado. */}
           <div ref={setFiltrosRapidosSlot} className="flex min-w-0 items-center gap-2 empty:hidden" />
           <div ref={setBuscadorSlot} className="w-full empty:hidden sm:w-72" />
           <div ref={setLimpiarSlot} className="empty:hidden" />
@@ -300,6 +300,7 @@ export function CuentaCorrienteTenantPage({ tenantId, soloLectura = false, modul
             onAbrir={(id) => setSearchParams(urlDe(tipoContraparte, id))}
             limpiarFiltrosSlot={limpiarSlot}
             buscadorSlot={buscadorSlot}
+            filtrosRapidosSlot={filtrosRapidosSlot}
           />
         ) : contraparteNombre ? (
           <CuentaContraparteView
