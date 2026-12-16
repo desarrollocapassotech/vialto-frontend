@@ -11,7 +11,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { tooltipFlotanteClass } from "@/components/ui/TooltipsDelegados";
 import {
   ArrowLeftRight,
-  Bell,
   Building2,
   Split,
   Calculator,
@@ -21,13 +20,11 @@ import {
   Database,
   Fuel,
   House,
-  Landmark,
   Menu,
   PackageMinus,
   PackagePlus,
   Receipt,
   Settings,
-  SlidersHorizontal,
   Truck,
   Wallet,
   Warehouse,
@@ -45,13 +42,11 @@ import { useEnsureTenantOrganization } from "@/hooks/useEnsureTenantOrganization
 import { BreadcrumbOverrideProvider } from "@/hooks/useBreadcrumbOverride";
 import { useMaestroData } from "@/hooks/useMaestroData";
 import {
-  canAccessEmisionFacturasArca,
-  canAccessEmisionLiquidoProductoArca,
-  canAccessFacturacion,
   tieneModulosConNotificaciones,
 } from "@/lib/tenantModules";
 import { dashboardHabilitado } from "@/lib/tenantHome";
 import { puedeVerModulo, type ModuloPermiso } from "@/lib/permisosRol";
+import { seccionesConfiguracion } from "@/lib/configuracionSecciones";
 import {
   isPlatformSuperadmin,
   isStockViewer,
@@ -275,11 +270,6 @@ export function AppShell() {
       });
     }
 
-    const hasFacturacion =
-      superadmin || canAccessFacturacion(modules);
-    const hasFacturasArca = canAccessEmisionFacturasArca(modules);
-    const hasLiquidoProductoArca = canAccessEmisionLiquidoProductoArca(modules);
-
     const facturacionItems: NavItem[] = [];
     if (ve("facturas")) {
       facturacionItems.push({
@@ -367,47 +357,37 @@ export function AppShell() {
     }
 
     if (superadmin) {
+      // Igual que la empresa: una sola entrada con subsecciones (ARCA / AFIP, Notificaciones).
       groups.push({
-        title: "Ajustes",
+        title: "Configuración",
         icon: Settings,
         subtle: true,
         items: [
-          { to: "/superadmin/arca", label: "ARCA / AFIP", icon: Landmark },
           {
-            to: "/superadmin/notificaciones",
-            label: "Notificaciones",
-            icon: Bell,
+            to: "/superadmin/configuracion",
+            label: "Configuración",
+            icon: Settings,
           },
         ],
       });
     } else {
-      const ajustesItems: NavItem[] = [];
-      if (hasFacturasArca || hasLiquidoProductoArca) {
-        ajustesItems.push({
-          to: "/configuracion/arca",
-          label: "Configuración ARCA",
-          icon: Landmark,
-        });
-      } else if (hasFacturacion) {
-        ajustesItems.push({
-          to: "/configuracion/conceptos",
-          label: "Configuración de conceptos",
-          icon: SlidersHorizontal,
-        });
-      }
-      if (tieneModulosConNotificaciones(tenant?.modules ?? [])) {
-        ajustesItems.push({
-          to: "/configuracion/notificaciones",
-          label: "Notificaciones",
-          icon: Bell,
-        });
-      }
-      if (ajustesItems.length > 0 && ve("configuracion")) {
+      // Una sola entrada "Configuración" con subsecciones (dic 2026, como Agenda):
+      // ARCA, conceptos y notificaciones viven adentro (`ConfiguracionPage`).
+      if (
+        ve("configuracion") &&
+        seccionesConfiguracion(tenant?.modules ?? []).length > 0
+      ) {
         groups.push({
-          title: "Ajustes",
+          title: "Configuración",
           icon: Settings,
           subtle: true,
-          items: ajustesItems,
+          items: [
+            {
+              to: "/configuracion",
+              label: "Configuración",
+              icon: Settings,
+            },
+          ],
         });
       }
     }

@@ -244,11 +244,17 @@ export function ArcaConfigTenantPage({
   tenantId,
   embeddedInSuperadmin,
   modules: modulesProp,
+  seccion,
 }: {
   tenantId?: string;
   embeddedInSuperadmin?: boolean;
   /** Módulos del tenant elegido, cuando se embebe en superadmin (que no tiene tenant propio). */
   modules?: string[];
+  /**
+   * Subsección de "Configuración" (`ConfiguracionPage`): muestra solo esa pestaña, sin
+   * la barra de pestañas (los conceptos son otra subsección de Configuración).
+   */
+  seccion?: "general" | "ambiente";
 } = {}) {
   const { getToken } = useAuth();
   const { user } = useUser();
@@ -280,9 +286,10 @@ export function ArcaConfigTenantPage({
   const [logoPreviewOpen, setLogoPreviewOpen] = useState(false);
   const [searchParams] = useSearchParams();
   const tabParam = searchParams.get("tab");
-  const [tab, setTab] = useState<"general" | "ambiente" | "conceptos">(
+  const [tabElegida, setTab] = useState<"general" | "ambiente" | "conceptos">(
     tabParam === "ambiente" || tabParam === "conceptos" ? tabParam : "general",
   );
+  const tab = seccion ?? tabElegida;
 
   useEffect(() => {
     if (platform && !tid) return;
@@ -497,6 +504,7 @@ export function ArcaConfigTenantPage({
         </p>
       )}
 
+      {!seccion && (
       <div className="mt-8 flex gap-0.5 border-b border-black/10">
         {TABS.map((t) => (
           <button
@@ -514,6 +522,7 @@ export function ArcaConfigTenantPage({
           </button>
         ))}
       </div>
+      )}
 
       {tab === "conceptos" && hasLiquidoProductoArca && (
         <div className="mt-6">

@@ -150,7 +150,7 @@ export function NotificacionesPage() {
           <AyudaTarjeta id="notificaciones" className="ml-1.5" />
         </h1>
         <Link
-          to="/configuracion/notificaciones"
+          to="/configuracion?tab=notificaciones"
           className="inline-flex items-center gap-1.5 rounded border border-black/15 bg-white px-3 py-1.5 text-xs uppercase tracking-wider text-vialto-steel hover:border-black/30 hover:text-vialto-charcoal"
         >
           <Settings className="h-3.5 w-3.5" aria-hidden />

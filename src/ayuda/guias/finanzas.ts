@@ -284,7 +284,7 @@ export const AYUDAS_FINANZAS = {
         texto: 'Revisá la factura antes de mandarla. Una vez emitida no se puede cambiar: solo se anula con una nota de crédito.',
       },
       { titulo: 'El tipo', texto: 'Factura A o B. Sale sola de tu condición de IVA y la del cliente.', en: contenedorDe(texto('Tipo:')) },
-      { titulo: 'Quién la hace', texto: 'Tus datos como emisor, los que cargaste en Configuración ARCA.', en: dato('Emisor') },
+      { titulo: 'Quién la hace', texto: 'Tus datos como emisor, los que cargaste en Configuración, en Datos de facturación.', en: dato('Emisor') },
       {
         titulo: 'A quién',
         texto: 'Los datos del cliente. Pasá el mouse por el nombre para ver su CUIT y su domicilio.',
@@ -755,8 +755,8 @@ export const AYUDAS_FINANZAS = {
         texto: 'Los datos de tu empresa para hacer facturas y liquidaciones electrónicas en ARCA, la ex AFIP.',
       },
       {
-        titulo: 'Las pestañas',
-        texto: 'En General van tus datos y los del PDF. En Ambiente, si emitís de prueba o de verdad.',
+        titulo: 'Las secciones',
+        texto: 'En Datos de facturación van tus datos y los del PDF. En Ambiente y certificados, si emitís de prueba o de verdad.',
         en: boton('Ambiente y certificados'),
       },
       {
@@ -789,7 +789,7 @@ export const AYUDAS_FINANZAS = {
         texto: 'Lo da ARCA para que el sistema pueda emitir a tu nombre. Solo hace falta para producción.',
         en: bloque('Certificado y clave privada'),
       },
-      // Pestaña "Conceptos de liquidación".
+      // Subsección "Conceptos de liquidación" de Configuración.
       ...pasosConceptosConfig.slice(0, 1),
       ...pasosConceptosConfig.slice(-1),
     ],

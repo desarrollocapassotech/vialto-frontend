@@ -1578,7 +1578,7 @@ export function FacturacionTenantPage({
             to={
               embeddedInSuperadmin
                 ? undefined
-                : "/configuracion/arca?tab=ambiente"
+                : "/configuracion?tab=ambiente"
             }
           />
         )}

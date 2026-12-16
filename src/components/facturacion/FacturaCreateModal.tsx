@@ -1661,8 +1661,8 @@ export function FacturaCreateModal({
                                 onClose();
                                 navigate(
                                   platform
-                                    ? "/superadmin/arca"
-                                    : "/configuracion/arca",
+                                    ? "/superadmin/configuracion?tab=arca"
+                                    : "/configuracion?tab=arca",
                                 );
                               }}
                               className="w-full h-9 border border-black/20 text-xs uppercase tracking-wider text-vialto-steel hover:bg-vialto-mist"
