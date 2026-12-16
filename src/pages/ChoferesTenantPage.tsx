@@ -20,7 +20,7 @@ import type { Chofer, PaginatedMeta } from "@/types/api";
 import { LimpiarFiltrosButton } from "@/components/listado/LimpiarFiltrosButton";
 import { BuscadorListado } from "@/components/listado/BuscadorListado";
 import { ListadoFiltroBuscador } from "@/components/listado/ListadoFiltroBuscador";
-import { AyudaTarjeta } from "@/components/ayuda/AyudaTarjeta";
+import { AyudaPagina } from "@/components/ayuda/AyudaTarjeta";
 
 type ChoferesPaginatedResponse = {
   items: Chofer[];
@@ -142,7 +142,7 @@ export function ChoferesTenantPage() {
         <div className="min-w-0">
           <h1 className="font-[family-name:var(--font-display)] text-4xl tracking-wide">
             Choferes
-            <AyudaTarjeta id="choferes" className="ml-1.5" />
+            <AyudaPagina id="choferes" />
           </h1>
         </div>
         <BuscadorListado

@@ -974,11 +974,12 @@ export function AppShell() {
         >
           <main className="flex-1 min-w-0 p-4 md:p-6 lg:p-8">
             <BreadcrumbOverrideProvider>
-              {(override, extrasRef) => (
+              {(override, extrasRef, ayudaRef) => (
                 <>
                   <Breadcrumbs
                     override={override}
                     extrasRef={extrasRef}
+                    ayudaRef={ayudaRef}
                     superadmin={superadmin}
                     stockViewer={stockViewer}
                     stockOperator={stockOperator}

@@ -25,7 +25,7 @@ import type { PaginatedMeta, Transportista } from "@/types/api";
 import { LimpiarFiltrosButton } from "@/components/listado/LimpiarFiltrosButton";
 import { BuscadorListado } from "@/components/listado/BuscadorListado";
 import { ListadoFiltroBuscador } from "@/components/listado/ListadoFiltroBuscador";
-import { AyudaTarjeta } from "@/components/ayuda/AyudaTarjeta";
+import { AyudaPagina } from "@/components/ayuda/AyudaTarjeta";
 
 type TransportistasPaginatedResponse = {
   items: Transportista[];
@@ -172,7 +172,7 @@ export function TransportistasTenantPage() {
         <div className="min-w-0">
           <h1 className="font-[family-name:var(--font-display)] text-4xl tracking-wide">
             Proveedores
-            <AyudaTarjeta id="proveedores" className="ml-1.5" />
+            <AyudaPagina id="proveedores" />
           </h1>
         </div>
         <BuscadorListado

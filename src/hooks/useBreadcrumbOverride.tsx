@@ -13,6 +13,8 @@ type SetterCtx = {
   setOverride: (crumbs: Crumb[] | null) => void;
   /** Contenedor a la derecha del breadcrumb (ver `BreadcrumbExtras`). */
   extrasEl: HTMLElement | null;
+  /** Lugar del "¿Cómo se usa?" de la pantalla, al lado del breadcrumb (ver `BreadcrumbAyuda`). */
+  ayudaEl: HTMLElement | null;
 };
 
 const BreadcrumbSetterContext = createContext<SetterCtx | null>(null);
@@ -28,15 +30,17 @@ export function BreadcrumbOverrideProvider({
   children: (
     override: Crumb[] | null,
     extrasRef: (el: HTMLElement | null) => void,
+    ayudaRef: (el: HTMLElement | null) => void,
   ) => ReactNode;
 }) {
   const [override, setOverride] = useState<Crumb[] | null>(null);
   const [extrasEl, setExtrasEl] = useState<HTMLElement | null>(null);
-  const value = useMemo(() => ({ setOverride, extrasEl }), [extrasEl]);
+  const [ayudaEl, setAyudaEl] = useState<HTMLElement | null>(null);
+  const value = useMemo(() => ({ setOverride, extrasEl, ayudaEl }), [extrasEl, ayudaEl]);
 
   return (
     <BreadcrumbSetterContext.Provider value={value}>
-      {children(override, setExtrasEl)}
+      {children(override, setExtrasEl, setAyudaEl)}
     </BreadcrumbSetterContext.Provider>
   );
 }
@@ -49,6 +53,17 @@ export function BreadcrumbExtras({ children }: { children: ReactNode }) {
   const ctx = useContext(BreadcrumbSetterContext);
   if (!ctx?.extrasEl) return <>{children}</>;
   return createPortal(children, ctx.extrasEl);
+}
+
+/**
+ * El "¿Cómo se usa?" de la pantalla, arriba, en la línea del breadcrumb (dic 2026). Sin breadcrumb
+ * montado (fuera de AppShell) se renderiza en el lugar; mientras el lugar se monta, no se muestra.
+ */
+export function BreadcrumbAyuda({ children }: { children: ReactNode }) {
+  const ctx = useContext(BreadcrumbSetterContext);
+  if (!ctx) return <>{children}</>;
+  if (!ctx.ayudaEl) return null;
+  return createPortal(children, ctx.ayudaEl);
 }
 
 /**

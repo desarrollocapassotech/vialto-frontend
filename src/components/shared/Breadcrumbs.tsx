@@ -5,6 +5,7 @@ import { resolveBreadcrumbs, type Crumb } from "@/lib/breadcrumbs";
 export function Breadcrumbs({
   override,
   extrasRef,
+  ayudaRef,
   superadmin,
   stockViewer,
   stockOperator,
@@ -12,6 +13,8 @@ export function Breadcrumbs({
   override: Crumb[] | null;
   /** Contenedor a la derecha donde las pantallas portalean indicadores (`BreadcrumbExtras`). */
   extrasRef?: (el: HTMLElement | null) => void;
+  /** Lugar del "¿Cómo se usa?" de la pantalla (`BreadcrumbAyuda`), pegado al breadcrumb. */
+  ayudaRef?: (el: HTMLElement | null) => void;
   superadmin: boolean;
   stockViewer: boolean;
   stockOperator: boolean;
@@ -29,8 +32,16 @@ export function Breadcrumbs({
     <div ref={extrasRef} className="ml-auto flex flex-wrap items-center justify-end gap-3 empty:hidden" />
   );
 
+  const ayuda = <div ref={ayudaRef} className="flex items-center empty:hidden" />;
+
   if (crumbs.length <= 1) {
-    return <div className="mb-4 flex empty:hidden has-[>div:empty]:hidden">{extras}</div>;
+    // Se oculta si ni el "¿Cómo se usa?" ni los indicadores tienen nada.
+    return (
+      <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 [&:not(:has(>:not(:empty)))]:hidden">
+        {ayuda}
+        {extras}
+      </div>
+    );
   }
 
   return (
@@ -60,6 +71,7 @@ export function Breadcrumbs({
         );
       })}
     </nav>
+    {ayuda}
     {extras}
     </div>
   );

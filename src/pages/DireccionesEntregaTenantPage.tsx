@@ -17,7 +17,7 @@ import { ViajesListadoHeaderFiltro } from "@/components/viajes/ViajesListadoHead
 import type { DireccionEntrega, PaginatedMeta } from "@/types/api";
 import { LimpiarFiltrosButton } from "@/components/listado/LimpiarFiltrosButton";
 import { compararAlfabetico } from "@/lib/ordenAlfabetico";
-import { AyudaTarjeta } from "@/components/ayuda/AyudaTarjeta";
+import { AyudaPagina } from "@/components/ayuda/AyudaTarjeta";
 
 export function DireccionesEntregaTenantPage() {
   const { getToken, isLoaded, isSignedIn } = useAuth();
@@ -144,7 +144,7 @@ export function DireccionesEntregaTenantPage() {
         <div className="min-w-0">
           <h1 className="font-[family-name:var(--font-display)] text-4xl tracking-wide">
             Direcciones / Ruta de entrega
-            <AyudaTarjeta id="direcciones-entrega" className="ml-1.5" />
+            <AyudaPagina id="direcciones-entrega" />
           </h1>
           <p className="mt-2 text-vialto-steel">
             Direcciones y rutas frecuentes para egresos de stock.

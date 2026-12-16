@@ -1,4 +1,4 @@
-import { AyudaTarjeta } from "@/components/ayuda/AyudaTarjeta";
+import { AyudaPagina } from "@/components/ayuda/AyudaTarjeta";
 import {
   AdjuntarComprobanteClip,
   ComprobanteAdjuntoClip,
@@ -3933,7 +3933,7 @@ export function ViajesTenantPage({
         {!embeddedInSuperadmin && (
           <h1 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl tracking-wide text-vialto-charcoal">
             Viajes
-            <AyudaTarjeta id="viajes" className="ml-1.5" />
+            <AyudaPagina id="viajes" />
           </h1>
         )}
 

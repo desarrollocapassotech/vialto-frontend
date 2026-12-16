@@ -39,7 +39,7 @@ import { EgresoWizardStep2 } from '@/components/stock/EgresoWizardStep2';
 import { EgresoWizardStep3, emptyEgresoRow, egresoFieldKey, egresoRowsToApiLineas, type EgresoRow } from '@/components/stock/EgresoWizardStep3';
 import { useFieldConfig } from '@/hooks/useFieldConfig';
 import { isStockOperator } from '@/lib/roleLabels';
-import { AyudaTarjeta } from '@/components/ayuda/AyudaTarjeta';
+import { AyudaPagina } from '@/components/ayuda/AyudaTarjeta';
 
 type PaginatedProductos = { items: Producto[]; meta: unknown };
 type EgresoResult = { id: string; numeroRemito: string | null; movimientosCount: number };
@@ -548,7 +548,7 @@ export function EgresosStockTenantPage({
         <div>
           <h1 className={pageTitleClass}>
             Egresos / despacho
-            <AyudaTarjeta
+            <AyudaPagina
               id={
                 step === 1
                   ? 'stock-egreso-cliente'
@@ -556,7 +556,6 @@ export function EgresosStockTenantPage({
                     ? 'stock-egreso-productos'
                     : 'stock-egreso-entrega'
               }
-              className="ml-1.5"
             />
           </h1>
         </div>

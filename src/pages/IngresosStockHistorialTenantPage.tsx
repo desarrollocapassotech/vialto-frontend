@@ -31,7 +31,7 @@ import type {
 } from "@/types/api";
 import { useHistorialStockFiltros } from "@/hooks/useHistorialStockFiltros";
 import { LimpiarFiltrosButton } from "@/components/listado/LimpiarFiltrosButton";
-import { AyudaTarjeta } from "@/components/ayuda/AyudaTarjeta";
+import { AyudaPagina } from "@/components/ayuda/AyudaTarjeta";
 
 type IngresosPaginatedResponse = {
   items: StockOperacion[];
@@ -157,7 +157,7 @@ export function IngresosStockHistorialTenantPage({
           {!embeddedInSuperadmin && (
             <h1 className={pageTitleClass}>
               Historial de ingresos
-              <AyudaTarjeta id="stock-ingresos-historial" className="ml-1.5" />
+              <AyudaPagina id="stock-ingresos-historial" />
             </h1>
           )}
         </div>

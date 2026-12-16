@@ -61,7 +61,7 @@ import type {
   StockItem,
 } from "@/types/api";
 import { LimpiarFiltrosButton } from "@/components/listado/LimpiarFiltrosButton";
-import { AyudaTarjeta } from "@/components/ayuda/AyudaTarjeta";
+import { AyudaPagina } from "@/components/ayuda/AyudaTarjeta";
 
 type ProductoModalState =
   | { mode: "closed" }
@@ -735,7 +735,7 @@ export function StockPanelTenantPage({
         <div className="min-w-0">
           <h1 className={pageTitleClass}>
             Inventario
-            <AyudaTarjeta id="stock-inventario" className="ml-1.5" />
+            <AyudaPagina id="stock-inventario" />
           </h1>
         </div>
         {(!isPlatform || activeTenantId) && activeFilterCount > 0 && (
