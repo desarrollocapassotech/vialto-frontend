@@ -1,7 +1,7 @@
 import { useAuth } from '@clerk/clerk-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ChevronDown, FileDown, Store, Users } from 'lucide-react';
+import { ChevronDown, Store, Users } from 'lucide-react';
 import { SelectorOpcionesSheet, selectorTriggerClass } from '@/components/ui/SelectorOpcionesSheet';
 import { useMaestroData } from '@/hooks/useMaestroData';
 import { useProveedores } from '@/hooks/useProveedores';
@@ -11,10 +11,9 @@ import { ClienteModal } from '@/components/viajes/ClienteModal';
 import { TransportistaModal } from '@/components/viajes/TransportistaModal';
 import { CuentaContraparteView } from '@/components/cuenta-corriente/CuentaContraparteView';
 import { pageTitleClass } from '@/lib/listadoTabla';
-import { friendlyError } from '@/lib/friendlyError';
 import { apiJson } from '@/lib/api';
 import { QUERY_TODOS_LOS_PROVEEDORES } from '@/lib/proveedorTipo';
-import { descargarListadoDeudoresPdf, type TipoContraparte } from '@/lib/cuentaCorriente';
+import { type TipoContraparte } from '@/lib/cuentaCorriente';
 import type { Cliente, Transportista } from '@/types/api';
 import { ViewModalShell } from '@/components/ui/ViewModalShell';
 import { SearchableSelect } from '@/components/ui/SearchableSelect';
@@ -87,8 +86,6 @@ export function CuentaCorrienteTenantPage({ tenantId, soloLectura = false, modul
   // también en empresas solo de flota propia.
   const tipoContraparte: TipoContraparte = searchParams.get('tipo') === 'proveedor' ? 'proveedor' : 'cliente';
   const contraparteId = searchParams.get('id') ?? '';
-  const [descargando, setDescargando] = useState(false);
-  const [errorDescarga, setErrorDescarga] = useState<string | null>(null);
   const maestro = useMaestroData();
   const proveedoresApi = useProveedores();
   const otraEmpresa = useCuentasEmpresa(tenantId);
@@ -124,19 +121,6 @@ export function CuentaCorrienteTenantPage({ tenantId, soloLectura = false, modul
   // Buscador general al lado del título: lo dibuja el listado o la cuenta abierta (portal).
   const [buscadorSlot, setBuscadorSlot] = useState<HTMLDivElement | null>(null);
   const [filtrosRapidosSlot, setFiltrosRapidosSlot] = useState<HTMLDivElement | null>(null);
-
-  async function handleDescargarListado() {
-    setDescargando(true);
-    setErrorDescarga(null);
-    try {
-      // Pestaña Clientes → pendientes de cobro; Proveedores → pendientes de pago.
-      await descargarListadoDeudoresPdf(() => getToken(), tipoContraparte);
-    } catch (e) {
-      setErrorDescarga(friendlyError(e, 'cuentaCorriente'));
-    } finally {
-      setDescargando(false);
-    }
-  }
 
   const cuentas = tipoContraparte === 'cliente' ? clientes : transportistas;
   const contraparteNombre = contraparteId
@@ -191,20 +175,6 @@ export function CuentaCorrienteTenantPage({ tenantId, soloLectura = false, modul
           <div ref={setLimpiarSlot} className="empty:hidden" />
         </div>
         <div className="flex flex-wrap gap-2">
-          {/* PDF del lado de la pestaña: pendientes de cobro (clientes) o de pago (proveedores). */}
-          <button
-            type="button"
-            onClick={handleDescargarListado}
-            disabled={descargando}
-            className="inline-flex h-10 items-center gap-2 px-4 border border-black/20 text-vialto-steel text-sm uppercase tracking-wider hover:bg-vialto-mist disabled:opacity-50"
-          >
-            <FileDown className="h-4 w-4" />
-            {descargando
-              ? 'Generando…'
-              : tipoContraparte === 'cliente'
-                ? 'Pendientes de cobro'
-                : 'Pendientes de pago'}
-          </button>
           {!contraparteId && !soloLectura && (
             <button
               type="button"
@@ -226,12 +196,6 @@ export function CuentaCorrienteTenantPage({ tenantId, soloLectura = false, modul
           )}
         </div>
       </div>
-
-      {errorDescarga && (
-        <p className="mt-4 text-sm text-red-800 bg-red-50 border border-red-200 rounded px-3 py-2">
-          {errorDescarga}
-        </p>
-      )}
 
       {/* Pestañas Clientes / Proveedores: mismo estilo que Mantenimiento. */}
       <div className="mt-6 border-b border-black/15">
