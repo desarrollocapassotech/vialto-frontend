@@ -499,6 +499,52 @@ export function clientesConViajesPendientesFactura(
 }
 
 /**
+ * Clientes de un viaje puntual con tramo disponible para facturar (mismo criterio que
+ * `clientesConViajesPendientesFactura`, respetando el bloqueo de USD con ARCA por tramo).
+ * Conserva el orden del viaje (principal primero, luego adicionales) y cae al stub del
+ * viaje si el cliente todavía no está en `clientesCatalogo`.
+ */
+export function clientesFacturablesDeViaje(
+  v: Viaje,
+  clientesCatalogo: Cliente[],
+  opciones?: { hasArca?: boolean },
+): Cliente[] {
+  const out: Cliente[] = [];
+  const seen = new Set<string>();
+
+  const agregar = (
+    cid: string | null | undefined,
+    stub: { id: string; nombre: string; condicionIva?: number | null } | undefined,
+    monedaTramo: string | null | undefined,
+  ) => {
+    const id = cid?.trim();
+    if (!id || seen.has(id)) return;
+    if (opciones?.hasArca && normalizeViajeMoneda(monedaTramo) === "USD") return;
+    if (!tramoFacturableParaCliente(v, id).facturable) return;
+    seen.add(id);
+
+    const delCatalogo = clientesCatalogo.find((c) => c.id === id);
+    if (delCatalogo) {
+      out.push(delCatalogo);
+      return;
+    }
+
+    const base = stubCliente(v, { id, nombre: stub?.nombre ?? id });
+    out.push(
+      stub?.condicionIva !== undefined
+        ? { ...base, condicionIva: stub.condicionIva }
+        : base,
+    );
+  };
+
+  agregar(v.clienteId, v.cliente, v.monedaMonto);
+  for (const vc of v.clientesViaje ?? []) {
+    agregar(vc.clienteId, vc.cliente, vc.monedaMonto ?? v.monedaMonto);
+  }
+  return out;
+}
+
+/**
  * Formato de importe de viaje alineado con listados (ARS / USD).
  * `conMoneda: false` = solo "$" (cuando la moneda ya figura en el encabezado de la columna).
  */

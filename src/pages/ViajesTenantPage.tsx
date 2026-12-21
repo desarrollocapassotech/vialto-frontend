@@ -473,6 +473,8 @@ export function ViajesTenantPage({
   );
 
   const [isFacturaModalOpen, setIsFacturaModalOpen] = useState(false);
+  const [facturaViajeOrigen, setFacturaViajeOrigen] = useState<Viaje | null>(null);
+  const [facturaClienteBloqueado, setFacturaClienteBloqueado] = useState(false);
   const [ordenColumnasAbierto, setOrdenColumnasAbierto] = useState(false);
   const [facturaDraft, setFacturaDraft] = useState<FacturaDraft>(() =>
     emptyFacturaDraft(),
@@ -1984,8 +1986,11 @@ export function ViajesTenantPage({
     clienteId: string,
     viajeIds: string[],
     letraComprobante: FacturaLetra | null = null,
+    opciones?: { viajeOrigen?: Viaje; clienteBloqueado?: boolean },
   ) {
     setViajesFacturaLoading(true);
+    setFacturaViajeOrigen(opciones?.viajeOrigen ?? null);
+    setFacturaClienteBloqueado(Boolean(opciones?.clienteBloqueado));
     setFacturaDraft({
       ...emptyFacturaDraft(),
       ivaPct: "",
@@ -2014,7 +2019,7 @@ export function ViajesTenantPage({
       }
     }
 
-    abrirNuevaFacturaDesdeViajes(cid, ids);
+    abrirNuevaFacturaDesdeViajes(cid, ids, null, { clienteBloqueado: true });
   }
 
   function requestDeleteViaje(v: Viaje) {
@@ -2497,6 +2502,7 @@ export function ViajesTenantPage({
       targetClienteId ?? v.clienteId ?? "",
       [v.id],
       letra ?? null,
+      { viajeOrigen: v },
     );
   }
 
@@ -5439,11 +5445,17 @@ export function ViajesTenantPage({
             open={isFacturaModalOpen}
             draft={facturaDraft}
             setDraft={setFacturaDraft}
+            viajeOrigen={facturaViajeOrigen}
+            clienteBloqueado={facturaClienteBloqueado}
             clientes={clientes}
             viajes={viajesFactura}
             viajesNueva={viajesNuevaFactura}
             viajesLoading={viajesFacturaLoading}
-            onClose={() => setIsFacturaModalOpen(false)}
+            onClose={() => {
+              setIsFacturaModalOpen(false);
+              setFacturaViajeOrigen(null);
+              setFacturaClienteBloqueado(false);
+            }}
             hasArca={hasFacturasArca}
             tenantId={platform ? tid : undefined}
             idSistemaHabilitado={idSistemaHabilitado(currentTenant)}
