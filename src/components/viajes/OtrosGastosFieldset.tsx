@@ -215,8 +215,8 @@ interface Props {
   marcarIncompletos?: boolean;
   /**
    * Solo lectura: inputs deshabilitados y sin botón de eliminar. Lo usa la edición del
-   * viaje con liquidación vigente (`otrosGastos` está en CAMPOS_FISCALES_TRANSPORTE del
-   * backend; editarlos se descartaría al guardar).
+   * viaje cuando tiene factura vigente, liquidación vigente o está cancelado (el backend
+   * rechaza cambios en `otrosGastos`).
    */
   disabled?: boolean;
 }

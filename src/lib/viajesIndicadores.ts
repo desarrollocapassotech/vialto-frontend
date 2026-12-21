@@ -154,27 +154,33 @@ export const facturacionEstadoBadgeClass: Record<FacturacionEstado, string> = {
 };
 
 /**
- * Estados en los que se pueden agregar gastos adicionales al viaje.
- * Bloqueado en viajes facturados, cobrados y cancelados (mismo criterio que el backend).
+ * Estados en los que se pueden agregar o editar gastos adicionales al viaje.
+ * Bloqueado en viajes facturados (en cualquiera de sus clientes), cobrados,
+ * liquidados y cancelados (mismo criterio que el backend).
  */
 export function viajePermiteAgregarGasto(
   v: Pick<Viaje, 'etapa' | 'facturacionEstado'> & {
+    liquidacionEstado?: string | null;
     clientesViaje?: { facturacionEstado: string | null }[];
   }
 ): boolean {
   if (v.etapa === 'cancelado') return false;
-  
+
   if (!facturacionPermiteVincular(v.facturacionEstado)) {
     return false;
   }
-  
+
+  if (!liquidacionPermiteVincular(v.liquidacionEstado ?? null)) {
+    return false;
+  }
+
   if (v.clientesViaje && v.clientesViaje.length > 0) {
     const algunoFacturado = v.clientesViaje.some(
       (c) => c.facturacionEstado && !facturacionPermiteVincular(c.facturacionEstado)
     );
     if (algunoFacturado) return false;
   }
-  
+
   return true;
 }
 
