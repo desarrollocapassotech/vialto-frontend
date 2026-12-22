@@ -215,8 +215,8 @@ interface Props {
   marcarIncompletos?: boolean;
   /**
    * Solo lectura: inputs deshabilitados y sin botón de eliminar. Lo usa la edición del
-   * viaje cuando tiene factura vigente, liquidación vigente o está cancelado (el backend
-   * rechaza cambios en `otrosGastos`).
+   * viaje cuando tiene factura vigente o está cancelado (el backend rechaza cambios en
+   * `otrosGastos`). Liquidar al transportista no lo bloquea.
    */
   disabled?: boolean;
 }

@@ -535,7 +535,7 @@ export function ViajeEditModal({
 
     // Lock por lado, con o sin ARCA (mismo criterio que ViajesService.update): la
     // factura bloquea el lado cliente y la liquidación el lado transportista.
-    // Los gastos se bloquean si está facturado (en cualquier cliente), liquidado o cancelado.
+    // Los gastos se bloquean únicamente si está facturado (en cualquier cliente) o cancelado.
     return {
       datosClienteBloqueados: facturado,
       datosTransporteBloqueados: liquidado,
@@ -782,7 +782,9 @@ export function ViajeEditModal({
                     : datosClienteBloqueados
                       ? "Ya está facturado: el cliente, lo que se cobra y los gastos no se pueden cambiar. Para cambiarlos, anulá la factura. Lo del transportista sí se puede editar."
                       : datosTransporteBloqueados
-                        ? "Ya está liquidado: el transportista, lo que se le paga y los gastos no se pueden cambiar. Para cambiarlos, anulá la liquidación. Lo del cliente sí se puede editar."
+                        ? gastosBloqueados && isVisible("edicion_viaje", "otrosGastos")
+                          ? `Ya está liquidado: el transportista y lo que se le paga no se pueden cambiar (para cambiarlos, anulá la liquidación). Lo del cliente sí se puede editar, pero los gastos adicionales no se pueden agregar ni modificar porque ${snapshotViaje?.etapa === "cancelado" ? "el viaje está cancelado" : "ya tiene un cliente facturado"}.`
+                          : "Ya está liquidado: el transportista y lo que se le paga no se pueden cambiar. Para cambiarlos, anulá la liquidación. Lo del cliente sí se puede editar."
                         : snapshotViaje?.etapa === "cancelado"
                           ? "El viaje está cancelado: los gastos adicionales no se pueden agregar ni modificar."
                           : "Ya tiene un cliente facturado: los gastos adicionales no se pueden agregar ni modificar."}
@@ -1876,8 +1878,8 @@ export function ViajeEditModal({
                     tenantId={tenantId}
                     disabled={gastosBloqueados}
                   />
-                  {/* Con factura vigente, liquidación vigente o viaje cancelado los gastos
-                      quedan fijos (el backend los rechaza). */}
+                  {/* Con factura vigente o viaje cancelado los gastos quedan fijos
+                      (el backend los rechaza). Liquidar al transportista no los bloquea. */}
                   {!gastosBloqueados && (
                     <button
                       type="button"
