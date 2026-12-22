@@ -4,9 +4,11 @@
  * - UTMs: llegan en la URL del CTA (`/#/prueba?utm_source=...`) y en la cookie
  *   `vialto_utm` que la landing deja en `.vialto.uno`. Se guardan en localStorage
  *   hasta que se crea la empresa (Google redirige y se pierde la query).
- * - Tracking (Meta Pixel, GA4, LinkedIn): solo en las pantallas de la prueba, nunca en
+ * - Tracking (Meta Pixel, GA4, LinkedIn, PostHog): solo en las pantallas de la prueba, nunca en
  *   el resto del sistema. Sin las variables `VITE_*` no se carga nada.
  */
+
+import { iniciarPosthog, medir } from "@/lib/posthog";
 
 const CLAVES_UTM = [
   "utm_source",
@@ -143,6 +145,7 @@ function script(src: string): void {
 export function cargarTracking(): void {
   if (cargado || typeof window === "undefined") return;
   cargado = true;
+  void iniciarPosthog();
   const w = window as Win;
 
   if (PIXEL_ID) {
@@ -208,6 +211,7 @@ export function trackLead(): void {
   const w = window as Win;
   if (PIXEL_ID) w.fbq?.("track", "Lead");
   if (GA4_ID) w.gtag?.("event", "generate_lead", { method: "prueba_combustible" });
+  medir("registro_iniciado", { linea: "combustible", navegador_de_app: esNavegadorDeApp() });
 }
 
 /**
