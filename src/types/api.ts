@@ -1240,6 +1240,8 @@ export interface Liquidacion {
   conceptosLineas?: LiquidacionConceptoLinea[];
   /** Presente en GET detalle; no siempre en el listado. */
   viajes?: LiquidacionViajeItem[];
+  /** Observaciones libres sin importe (impresas en el PDF, no se envían a ARCA). */
+  observaciones?: string[];
 }
 
 export interface ArcaLog {

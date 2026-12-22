@@ -408,6 +408,11 @@ export const AYUDAS_FINANZAS = {
         en: contenedorDe(texto('Conceptos de liquidación')),
       },
       {
+        titulo: 'Observaciones',
+        texto: 'Anotaciones libres sin importe que salen impresas en el PDF. No se mandan a ARCA.',
+        en: contenedorDe(texto('Observaciones')),
+      },
+      {
         titulo: 'Guardar',
         texto: 'Guarda lo que cargaste. Si emitís con ARCA, queda como borrador para terminarla o emitirla después.',
         en: primero(
@@ -459,6 +464,11 @@ export const AYUDAS_FINANZAS = {
         titulo: 'Conceptos',
         texto: 'Extras que se suman o se restan, como un seguro o un adelanto.',
         en: contenedorDe(texto('Conceptos de liquidación')),
+      },
+      {
+        titulo: 'Observaciones',
+        texto: 'Anotaciones libres sin importe que salen impresas en el PDF.',
+        en: contenedorDe(texto('Observaciones')),
       },
       {
         titulo: 'Archivo',
