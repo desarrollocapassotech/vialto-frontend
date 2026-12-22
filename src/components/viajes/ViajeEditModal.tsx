@@ -60,6 +60,7 @@ import {
   etapaViajeLabel,
   facturacionPermiteVincular,
   liquidacionPermiteVincular,
+  viajePermiteAgregarGasto,
   VIAJE_ETAPAS_TODAS,
   tooltipEtapaViaje,
 } from "@/lib/viajesIndicadores";
@@ -516,8 +517,14 @@ export function ViajeEditModal({
     // `yaNormalizado` evita el loop (no vuelve a setear si ya está todo en el país fijo).
   }, [paisFijo, setDraft, draft]);
 
-  const { datosClienteBloqueados, datosTransporteBloqueados } = useMemo(() => {
-    if (!snapshotViaje) return { datosClienteBloqueados: false, datosTransporteBloqueados: false };
+  const { datosClienteBloqueados, datosTransporteBloqueados, gastosBloqueados } = useMemo(() => {
+    if (!snapshotViaje) {
+      return {
+        datosClienteBloqueados: false,
+        datosTransporteBloqueados: false,
+        gastosBloqueados: false,
+      };
+    }
     // Mismos estados que el backend (FACTURACION/LIQUIDACION_ESTADOS_DISPONIBLES).
     const facturado = !facturacionPermiteVincular(
       String(snapshotViaje.facturacionEstado ?? "sin_facturar"),
@@ -528,9 +535,11 @@ export function ViajeEditModal({
 
     // Lock por lado, con o sin ARCA (mismo criterio que ViajesService.update): la
     // factura bloquea el lado cliente y la liquidación el lado transportista.
+    // Los gastos se bloquean si está facturado (en cualquier cliente), liquidado o cancelado.
     return {
       datosClienteBloqueados: facturado,
       datosTransporteBloqueados: liquidado,
+      gastosBloqueados: !viajePermiteAgregarGasto(snapshotViaje),
     };
   }, [snapshotViaje]);
 
@@ -758,17 +767,25 @@ export function ViajeEditModal({
           </header>
 
           <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5">
-            {(datosClienteBloqueados || datosTransporteBloqueados) && (
+            {(datosClienteBloqueados ||
+              datosTransporteBloqueados ||
+              (gastosBloqueados && isVisible("edicion_viaje", "otrosGastos"))) && (
               <div className="mb-4 flex flex-col gap-1 rounded border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
                 <strong className="font-semibold">
-                  Campos comerciales bloqueados
+                  {datosClienteBloqueados || datosTransporteBloqueados
+                    ? "Campos comerciales bloqueados"
+                    : "Gastos adicionales bloqueados"}
                 </strong>
                 <p className="text-xs leading-relaxed">
                   {datosClienteBloqueados && datosTransporteBloqueados
-                    ? "Ya tiene factura y liquidación: cliente, transportista y montos no se pueden cambiar. Para cambiarlos, anulá los comprobantes."
+                    ? "Ya tiene factura y liquidación: cliente, transportista, montos y gastos no se pueden cambiar. Para cambiarlos, anulá los comprobantes."
                     : datosClienteBloqueados
-                      ? "Ya está facturado: el cliente y lo que se cobra no se pueden cambiar. Para cambiarlos, anulá la factura. Lo del transportista sí se puede editar."
-                      : "Ya está liquidado: el transportista y lo que se le paga no se pueden cambiar. Para cambiarlos, anulá la liquidación. Lo del cliente sí se puede editar."}
+                      ? "Ya está facturado: el cliente, lo que se cobra y los gastos no se pueden cambiar. Para cambiarlos, anulá la factura. Lo del transportista sí se puede editar."
+                      : datosTransporteBloqueados
+                        ? "Ya está liquidado: el transportista, lo que se le paga y los gastos no se pueden cambiar. Para cambiarlos, anulá la liquidación. Lo del cliente sí se puede editar."
+                        : snapshotViaje?.etapa === "cancelado"
+                          ? "El viaje está cancelado: los gastos adicionales no se pueden agregar ni modificar."
+                          : "Ya tiene un cliente facturado: los gastos adicionales no se pueden agregar ni modificar."}
                 </p>
               </div>
             )}
@@ -1857,11 +1874,11 @@ export function ViajeEditModal({
                       setDraft((p) => (p ? { ...p, otrosGastos: rows } : p))
                     }
                     tenantId={tenantId}
-                    disabled={datosTransporteBloqueados}
+                    disabled={gastosBloqueados}
                   />
-                  {/* Con liquidación vigente los gastos quedan fijos (el backend los
-                      rechaza: están en CAMPOS_FISCALES_TRANSPORTE). */}
-                  {!datosTransporteBloqueados && (
+                  {/* Con factura vigente, liquidación vigente o viaje cancelado los gastos
+                      quedan fijos (el backend los rechaza). */}
+                  {!gastosBloqueados && (
                     <button
                       type="button"
                       onClick={() =>

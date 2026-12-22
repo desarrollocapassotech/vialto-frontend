@@ -22,6 +22,10 @@ import {
   type ConceptoLineaDraft,
 } from "@/components/liquidaciones/ConceptosLiquidacionLineasEditor";
 import {
+  FacturaObservacionesEditor,
+  observacionesFacturaPayload,
+} from "@/components/facturacion/FacturaObservacionesEditor";
+import {
   fmtLiquidacionMoney,
   fmtSignedLiquidacionMoney,
 } from "@/components/liquidaciones/LiquidacionMontosBreakdown";
@@ -417,6 +421,10 @@ export function CrearLiquidacionManualModal({
     [],
   );
   const [conceptosIncomplete, setConceptosIncomplete] = useState<number[]>([]);
+  // Al copiar/volver a emitir una anulada (`copiaDe`), las observaciones arrancan vacías.
+  const [observaciones, setObservaciones] = useState<string[]>(
+    () => existente?.observaciones ?? [],
+  );
 
   // — Selección de viajes —
   const [viajes, setViajes] = useState<ViajeItem[]>([]);
@@ -534,6 +542,9 @@ export function CrearLiquidacionManualModal({
           })),
       );
       if (base.ivaPct != null) setIvaPct(String(base.ivaPct));
+      if (existente && Array.isArray(base.observaciones)) {
+        setObservaciones(base.observaciones);
+      }
       setDetalleExistente(base);
     })();
     return () => {
@@ -1313,6 +1324,8 @@ export function CrearLiquidacionManualModal({
       const lineasPayload = toConceptosLineasPayload(conceptosLineas);
       // En una existente se manda siempre (vacío = se quitaron todos los conceptos).
       if (existente || lineasPayload.length > 0) body.conceptosLineas = lineasPayload;
+      const obsPayload = observacionesFacturaPayload(observaciones);
+      if (existente || obsPayload.length > 0) body.observaciones = obsPayload;
       if (comprobanteUrl) body.comprobanteUrl = comprobanteUrl;
       if (existente) body.proveedorContrato = proveedorContrato?.trim() || null;
       else if (proveedorContrato?.trim()) body.proveedorContrato = proveedorContrato.trim();
@@ -2203,6 +2216,15 @@ export function CrearLiquidacionManualModal({
                     disabled={submitting}
                     incompleteIndices={conceptosIncomplete}
                     mostrarEfectoNeto={false}
+                  />
+
+                  <FacturaObservacionesEditor
+                    observaciones={observaciones}
+                    onChange={setObservaciones}
+                    disabled={submitting}
+                    entidadLabel="liquidación"
+                    labelClassName={labelClass}
+                    inputClassName={inputClass}
                   />
 
                   {bloqueadoUsd && (

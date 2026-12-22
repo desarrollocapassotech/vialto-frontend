@@ -25,6 +25,7 @@ export function useFacturaCreator(config: UseFacturaCreatorConfig) {
 
   const [creating, setCreating] = useState(false);
   const [draft, setDraft] = useState<FacturaDraft>(emptyFacturaDraft());
+  const [viajeOrigen, setViajeOrigen] = useState<Viaje | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [viajes, setViajes] = useState<Viaje[]>([]);
@@ -54,6 +55,7 @@ export function useFacturaCreator(config: UseFacturaCreatorConfig) {
   /** Precarga el draft para un viaje puntual, sin abrir el modal todavía. */
   function prepararDraftParaViaje(v: Viaje, letraComprobante?: "a" | "b") {
     setError(null);
+    setViajeOrigen(v);
     setDraft({
       ...emptyFacturaDraft(),
       clienteId: v.clienteId ?? "",
@@ -78,6 +80,7 @@ export function useFacturaCreator(config: UseFacturaCreatorConfig) {
   function cancelar() {
     setCreating(false);
     setError(null);
+    setViajeOrigen(null);
     setDraft(emptyFacturaDraft());
   }
 
@@ -128,6 +131,7 @@ export function useFacturaCreator(config: UseFacturaCreatorConfig) {
         },
       );
       setCreating(false);
+      setViajeOrigen(null);
       setDraft(emptyFacturaDraft());
       onSuccess?.(factura);
     } catch (e) {
@@ -141,6 +145,7 @@ export function useFacturaCreator(config: UseFacturaCreatorConfig) {
     creating,
     draft,
     setDraft,
+    viajeOrigen,
     saving,
     error,
     viajes,

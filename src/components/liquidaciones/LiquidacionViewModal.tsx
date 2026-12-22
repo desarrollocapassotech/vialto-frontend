@@ -916,6 +916,19 @@ export function LiquidacionViewModal({
             />
           </DetalleMontosCard>
 
+          {(source.observaciones?.length ?? 0) > 0 && (
+            <div className="border border-black/10 px-4 py-3">
+              <p className="text-xs uppercase tracking-[0.08em] text-vialto-steel">
+                Observaciones
+              </p>
+              <ul className="mt-1 space-y-0.5 text-sm text-vialto-charcoal">
+                {source.observaciones!.map((obs, i) => (
+                  <li key={i}>{obs}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           {source.estado === "pendiente_anulacion" && (
             <div>
               <p className="mb-2 text-[10px] font-[family-name:var(--font-ui)] uppercase tracking-[0.2em] text-vialto-steel">
