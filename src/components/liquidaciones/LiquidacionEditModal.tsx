@@ -32,6 +32,10 @@ import {
   type ConceptoLineaDraft,
   type ViajeOpcionDraft,
 } from "@/components/liquidaciones/ConceptosLiquidacionLineasEditor";
+import {
+  FacturaObservacionesEditor,
+  observacionesFacturaPayload,
+} from "@/components/facturacion/FacturaObservacionesEditor";
 import { ComprobanteAdjuntoField } from "@/components/shared/ComprobanteAdjuntoField";
 import { ViajesSeleccionTabla } from "@/components/shared/ViajesSeleccionTabla";
 import {
@@ -280,6 +284,9 @@ export function LiquidacionEditModal({
         })),
   );
   const [conceptosIncomplete, setConceptosIncomplete] = useState<number[]>([]);
+  const [observaciones, setObservaciones] = useState<string[]>(
+    () => liq.observaciones ?? [],
+  );
   const [lineasLoading, setLineasLoading] = useState(canEditDatos);
   const [comprobanteFile, setComprobanteFile] = useState<File | null>(null);
   const [comprobanteUrl, setComprobanteUrl] = useState<string | null>(
@@ -574,6 +581,7 @@ export function LiquidacionEditModal({
         body.ivaPct =
           ivaPct.trim() !== "" ? Number(ivaPct) : (liq.ivaPct ?? 21);
         body.conceptosLineas = toConceptosLineasPayload(conceptosLineas);
+        body.observaciones = observacionesFacturaPayload(observaciones);
         body.proveedorContrato = proveedorContrato?.trim() || null;
       }
       if (canEditViajes) {
@@ -874,6 +882,15 @@ export function LiquidacionEditModal({
               }}
               disabled={saving || cargandoDependencias}
               incompleteIndices={conceptosIncomplete}
+            />
+
+            <FacturaObservacionesEditor
+              observaciones={observaciones}
+              onChange={setObservaciones}
+              disabled={saving || cargandoDependencias}
+              entidadLabel="liquidación"
+              labelClassName={LABEL}
+              inputClassName={INPUT}
             />
           </>
         ) : (

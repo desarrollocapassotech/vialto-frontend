@@ -21,6 +21,7 @@ export function FacturaObservacionesEditor({
   observaciones,
   onChange,
   disabled,
+  entidadLabel = "factura",
   // Mismo estilo que `FacturaConceptosEditor`.
   labelClassName = "block font-[family-name:var(--font-ui)] text-[10px] uppercase tracking-[0.18em] text-vialto-steel",
   inputClassName = "h-9 w-full rounded border border-black/15 bg-white px-2 text-sm text-vialto-charcoal focus:outline-none focus:ring-2 focus:ring-vialto-fire/35",
@@ -28,6 +29,7 @@ export function FacturaObservacionesEditor({
   observaciones: string[];
   onChange: (observaciones: string[]) => void;
   disabled?: boolean;
+  entidadLabel?: string;
   labelClassName?: string;
   inputClassName?: string;
 }) {
@@ -93,7 +95,7 @@ export function FacturaObservacionesEditor({
               hayVacia
                 ? "Completá la observación vacía antes de agregar otra."
                 : llegoAlMaximo
-                  ? `Hasta ${FACTURA_OBSERVACIONES_MAX} observaciones por factura.`
+                  ? `Hasta ${FACTURA_OBSERVACIONES_MAX} observaciones por ${entidadLabel}.`
                   : undefined
             }
             className="text-xs uppercase tracking-wider px-2 py-1 border border-black/20 hover:bg-vialto-mist disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent"
