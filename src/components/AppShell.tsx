@@ -38,6 +38,7 @@ import { Breadcrumbs } from "./shared/Breadcrumbs";
 import { NotificationBell } from "./NotificationBell";
 import { RecorridoAyuda } from "./ayuda/RecorridoAyuda";
 import { PruebaAviso } from "./prueba/PruebaAviso";
+import { MedicionPrueba } from "./prueba/MedicionPrueba";
 import { useEnsureTenantOrganization } from "@/hooks/useEnsureTenantOrganization";
 import { BreadcrumbOverrideProvider } from "@/hooks/useBreadcrumbOverride";
 import { useMaestroData } from "@/hooks/useMaestroData";
@@ -985,6 +986,7 @@ export function AppShell() {
                     stockOperator={stockOperator}
                   />
                   {!superadmin && <PruebaAviso />}
+                  {!superadmin && <MedicionPrueba />}
                   <Outlet />
                 </>
               )}

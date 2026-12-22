@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Lock, Mail, ShieldCheck, User } from 'lucide-react';
 import { esNavegadorDeApp, trackLead } from '@/lib/pruebaGratis';
+import { medir } from '@/lib/posthog';
 import { AuthLayout } from '@/components/auth/AuthLayout';
 import {
   AuthAviso,
@@ -61,6 +62,8 @@ export function PasswordSignUpPage({ modo }: { modo?: 'prueba' } = {}) {
     try {
       await signUp.create({ firstName: firstName.trim(), lastName: lastName.trim(), emailAddress: email.trim(), password });
       await signUp.prepareEmailAddressVerification({ strategy: 'email_code' });
+      // Paso a medir: el código obliga a salir al mail (en Instagram es donde más gente se pierde).
+      if (prueba) medir('codigo_mail_enviado', { navegador_de_app: sinGoogle });
       setPendingVerification(true);
     } catch (e) {
       setError(getClerkErrorMessage(e));
@@ -78,6 +81,7 @@ export function PasswordSignUpPage({ modo }: { modo?: 'prueba' } = {}) {
     try {
       const result = await signUp.attemptEmailAddressVerification({ code: code.trim() });
       if (result.status === 'complete' && result.createdSessionId) {
+        if (prueba) medir('codigo_mail_verificado', { navegador_de_app: sinGoogle });
         await setActive({ session: result.createdSessionId });
         navigate(destino, { replace: true });
       } else {
