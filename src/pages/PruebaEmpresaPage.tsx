@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useClerk, useOrganizationList } from "@clerk/clerk-react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { Building2, Phone } from "lucide-react";
@@ -43,17 +43,24 @@ export function PruebaEmpresaPage() {
     cargarTracking();
   }, []);
 
-  // Cuenta creada (por mail o Google): se une la visita anónima de la landing con el usuario.
+  // Cuenta lista (por mail o Google): se une la visita anónima de la landing con el usuario.
+  // El evento espera a saber si la cuenta ya tiene empresa: "paso_empresa_visto" es solo para
+  // quien va a crearla; una cuenta que ya está en Vialto se mide aparte, así no infla el embudo.
   const userId = clerk.user?.id;
+  const empresasCargadas = listaLista && !userMemberships?.isLoading && !userInvitations?.isLoading;
+  const tieneCuenta =
+    (userMemberships?.data?.length ?? 0) > 0 || (userInvitations?.data?.length ?? 0) > 0;
+  const medido = useRef<string | null>(null);
   useEffect(() => {
-    if (!userId || !clerk.user) return;
+    if (!userId || !clerk.user || !empresasCargadas || medido.current === userId) return;
+    medido.current = userId;
     identificarUsuario(userId, {
       email: clerk.user.primaryEmailAddress?.emailAddress,
       nombre: clerk.user.fullName,
     });
-    medir("paso_empresa_visto");
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- solo una vez por usuario
-  }, [userId]);
+    medir(tieneCuenta ? "cuenta_ya_registrada" : "paso_empresa_visto");
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- una vez por usuario, con las empresas ya cargadas
+  }, [userId, empresasCargadas]);
 
   if (!clerk.loaded || !listaLista) {
     return (
