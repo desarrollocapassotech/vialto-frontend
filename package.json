@@ -21,6 +21,7 @@
     "libphonenumber-js": "^1.13.7",
     "lucide-react": "^1.17.0",
     "pdfjs-dist": "^4.10.38",
+    "posthog-js": "^1.467.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-router-dom": "^7.4.0",

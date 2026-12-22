@@ -14,6 +14,7 @@ import {
   trackStartTrial,
   utmParaAlta,
 } from "@/lib/pruebaGratis";
+import { asociarEmpresa, identificarUsuario, medir } from "@/lib/posthog";
 
 type RespuestaAlta = { orgId: string; trialEndsAt: string; eventId: string };
 
@@ -41,6 +42,18 @@ export function PruebaEmpresaPage() {
   useEffect(() => {
     cargarTracking();
   }, []);
+
+  // Cuenta creada (por mail o Google): se une la visita anónima de la landing con el usuario.
+  const userId = clerk.user?.id;
+  useEffect(() => {
+    if (!userId || !clerk.user) return;
+    identificarUsuario(userId, {
+      email: clerk.user.primaryEmailAddress?.emailAddress,
+      nombre: clerk.user.fullName,
+    });
+    medir("paso_empresa_visto");
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- solo una vez por usuario
+  }, [userId]);
 
   if (!clerk.loaded || !listaLista) {
     return (
@@ -90,6 +103,8 @@ export function PruebaEmpresaPage() {
         },
       );
       trackStartTrial(r.eventId || eventId);
+      // "prueba_creada" lo manda el backend; acá solo se asocia la sesión a la empresa.
+      asociarEmpresa(r.orgId, empresa.trim());
       await clerk.setActive({ organization: r.orgId });
       terminarFlujoPrueba();
       navigate("/", { replace: true });
