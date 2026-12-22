@@ -312,6 +312,7 @@ export function TenantHomePage() {
         open={facturaCreator.creating}
         draft={facturaCreator.draft}
         setDraft={facturaCreator.setDraft}
+        viajeOrigen={facturaCreator.viajeOrigen}
         clientes={maestro.clientes}
         viajes={facturaCreator.viajes}
         viajesNueva={facturaCreator.viajesNueva}

@@ -107,6 +107,7 @@ import { useToast } from "@/lib/toast";
 import { ConfirmarEmisionArcaDialog } from "@/components/shared/ConfirmarEmisionArcaDialog";
 import {
   clientesConViajesPendientesFactura,
+  clientesFacturablesDeViaje,
   monedaUnicaDeViajes,
   textoImporteFacturaSeleccion,
 } from "@/lib/viajesFlota";
@@ -179,6 +180,8 @@ function FacturaContraparteField({
   compact = false,
   loading = false,
   error = false,
+  bloqueado = false,
+  clienteNombreBloqueado = "—",
 }: {
   clienteId: string;
   clientes: Cliente[];
@@ -190,6 +193,9 @@ function FacturaContraparteField({
   loading?: boolean;
   /** Se intentó guardar sin cliente: borde rojo + "Falta completar". */
   error?: boolean;
+  /** Viaje de un solo cliente (o lote con cliente fijo): muestra recuadro de solo lectura. */
+  bloqueado?: boolean;
+  clienteNombreBloqueado?: string;
 }) {
   const labelClass = compact
     ? compactLabelClass
@@ -202,15 +208,25 @@ function FacturaContraparteField({
       <label className={labelClass}>
         Cliente <span className="text-red-500">*</span>
       </label>
-      <ClienteSearchSelect
-        clientes={clientes}
-        value={clienteId}
-        onChange={onClienteChange}
-        inputClassName={conBordeError(inputClass, error)}
-        placeholderCerrado="Elegí un cliente…"
-        loading={loading}
-        aria-label="Cliente"
-      />
+      {bloqueado ? (
+        <div
+          className={`${compact ? "h-8" : "h-9"} flex w-full items-center border border-black/10 bg-vialto-mist px-2.5 text-sm text-vialto-charcoal`}
+          title={clienteNombreBloqueado}
+          aria-label="Cliente"
+        >
+          <span className="truncate">{clienteNombreBloqueado}</span>
+        </div>
+      ) : (
+        <ClienteSearchSelect
+          clientes={clientes}
+          value={clienteId}
+          onChange={onClienteChange}
+          inputClassName={conBordeError(inputClass, error)}
+          placeholderCerrado="Elegí un cliente…"
+          loading={loading}
+          aria-label="Cliente"
+        />
+      )}
       <FaltaCampo show={error} />
     </div>
   );
@@ -220,6 +236,10 @@ export type FacturaCreateModalProps = {
   open: boolean;
   draft: FacturaDraft;
   setDraft: Dispatch<SetStateAction<FacturaDraft>>;
+  /** Viaje origen al abrir desde la acción "Facturar" de un viaje: acota o bloquea el selector de cliente. */
+  viajeOrigen?: Viaje | null;
+  /** Bloquea el selector de cliente (ej. facturación en lote sobre un cliente ya filtrado). */
+  clienteBloqueado?: boolean;
   clientes: Cliente[];
   viajes: Viaje[];
   viajesNueva: Viaje[];
@@ -252,6 +272,8 @@ export function FacturaCreateModal({
   open,
   draft,
   setDraft,
+  viajeOrigen = null,
+  clienteBloqueado: clienteBloqueadoProp = false,
   clientes,
   viajes,
   viajesNueva,
@@ -402,11 +424,32 @@ export function FacturaCreateModal({
   draftRef.current = draft;
   const [arcaConfig, setArcaConfig] = useState<ArcaConfig | null>(null);
 
-  // No se restringe a los clientes de los viajes ya tildados: cambiar de cliente limpia
-  // la selección de viajes (`onClienteChange`), así que siempre se ofrece el catálogo completo.
-  // (Antes se filtraba por los clientes de los viajes tildados y el select quedaba solo
-  // con el cliente actual.)
+  const clientesViajeOrigen = useMemo(
+    () =>
+      viajeOrigen
+        ? clientesFacturablesDeViaje(viajeOrigen, clientes, { hasArca })
+        : null,
+    [viajeOrigen, clientes, hasArca],
+  );
+  const esClienteBloqueado =
+    clienteBloqueadoProp ||
+    (clientesViajeOrigen != null && clientesViajeOrigen.length <= 1);
+
+  // Cuando se factura desde un viaje, la lista queda acotada a los clientes elegibles de ese
+  // viaje (independiente de `draft.viajeIds`, para no perder el filtro al cambiar entre ellos).
+  // Sin viaje origen ("Nueva factura"), se ofrece el catálogo completo con viajes pendientes.
   const filteredClientes = useMemo(() => {
+    if (clientesViajeOrigen && clientesViajeOrigen.length > 0) {
+      return clientesViajeOrigen;
+    }
+    if (viajeOrigen) {
+      const actual =
+        (clienteDetalle && clienteDetalle.id === draft.clienteId
+          ? clienteDetalle
+          : null) ?? clientes.find((c) => c.id === draft.clienteId);
+      return actual ? [actual] : [];
+    }
+
     const base = allAvailableClientes;
 
     if (draft.clienteId && !base.some((c) => c.id === draft.clienteId)) {
@@ -418,7 +461,70 @@ export function FacturaCreateModal({
     }
 
     return base;
-  }, [allAvailableClientes, draft.clienteId, clienteDetalle]);
+  }, [
+    clientesViajeOrigen,
+    viajeOrigen,
+    clientes,
+    allAvailableClientes,
+    draft.clienteId,
+    clienteDetalle,
+  ]);
+
+  const clienteBloqueadoNombre = useMemo(() => {
+    if (!esClienteBloqueado) return "";
+    const encontrado =
+      filteredClientes.find((c) => c.id === draft.clienteId) ??
+      clientes.find((c) => c.id === draft.clienteId) ??
+      (clienteDetalle && clienteDetalle.id === draft.clienteId
+        ? clienteDetalle
+        : null);
+    if (encontrado?.nombre?.trim()) return encontrado.nombre.trim();
+    if (
+      viajeOrigen?.clienteId === draft.clienteId &&
+      viajeOrigen.cliente?.nombre?.trim()
+    ) {
+      return viajeOrigen.cliente.nombre.trim();
+    }
+    const stubAdicional = viajeOrigen?.clientesViaje
+      ?.find((vc) => vc.clienteId === draft.clienteId)
+      ?.cliente?.nombre?.trim();
+    return stubAdicional || "—";
+  }, [
+    esClienteBloqueado,
+    filteredClientes,
+    clientes,
+    clienteDetalle,
+    draft.clienteId,
+    viajeOrigen,
+  ]);
+
+  // Si un viaje multi-cliente se abrió directo (ej. desde Inicio) con un cliente ya facturado
+  // y solo queda otro elegible, alinea el draft al primer cliente disponible del viaje.
+  useEffect(() => {
+    if (!open || step !== "form" || !clientesViajeOrigen?.length || !viajeOrigen) return;
+    if (clientesViajeOrigen.some((c) => c.id === draft.clienteId)) return;
+    const primero = clientesViajeOrigen[0];
+    setDraft((prev) => ({
+      ...prev,
+      clienteId: primero.id,
+      viajeIds: [viajeOrigen.id],
+      ...(hasArca
+        ? {
+            letraComprobante: facturaLetraFromCondicionIva(
+              primero.condicionIva ?? null,
+            ),
+          }
+        : {}),
+    }));
+  }, [
+    open,
+    step,
+    clientesViajeOrigen,
+    viajeOrigen,
+    draft.clienteId,
+    hasArca,
+    setDraft,
+  ]);
 
   // Si el cliente elegido queda sin ningún viaje disponible una vez que `viajes` ya
   // terminó de cargar (p. ej. se lo seleccionó durante la ventana de carga inicial, o el
@@ -430,13 +536,23 @@ export function FacturaCreateModal({
   // viajes deja al cliente sin pendientes y el resumen perdía cliente y letra (NyM).
   useEffect(() => {
     if (step !== "form") return;
+    if (viajeOrigen || clienteBloqueadoProp) return;
     if (viajesLoading || viajes.length === 0) return;
     if (!draft.clienteId) return;
     if (allAvailableClientes.some((c) => c.id === draft.clienteId)) return;
     setDraft((d) =>
       d.clienteId ? { ...d, clienteId: "", viajeIds: [] } : d,
     );
-  }, [step, viajesLoading, viajes.length, allAvailableClientes, draft.clienteId, setDraft]);
+  }, [
+    step,
+    viajeOrigen,
+    clienteBloqueadoProp,
+    viajesLoading,
+    viajes.length,
+    allAvailableClientes,
+    draft.clienteId,
+    setDraft,
+  ]);
 
   const [datosReady, setDatosReady] = useState(false);
   const [arcaConfigMissing, setArcaConfigMissing] = useState(false);
@@ -609,7 +725,11 @@ export function FacturaCreateModal({
 
     if (draft.clienteId) {
       const known =
-        allAvailableClientes.find((c) => c.id === draft.clienteId) ?? null;
+        (clientesViajeOrigen ?? allAvailableClientes).find(
+          (c) => c.id === draft.clienteId,
+        ) ??
+        clientes.find((c) => c.id === draft.clienteId) ??
+        null;
       setClienteDetalle((prev) => (prev?.id === draft.clienteId ? prev : known));
     } else {
       setClienteDetalle(null);
@@ -656,6 +776,8 @@ export function FacturaCreateModal({
     unifiedArca,
     configUrl,
     draft.clienteId,
+    clientesViajeOrigen,
+    clientes,
     allAvailableClientes,
     getToken,
     platform,
@@ -804,14 +926,47 @@ export function FacturaCreateModal({
     return false;
   }
 
-  /** Cambio de cliente: se limpian los viajes y con ellos sus gastos (quedan los manuales). */
+  /** Cambio de cliente: desde un viaje conserva el viaje origen y resincroniza sus gastos;
+   * en factura nueva limpia viajes y gastos vinculados. */
   function cambiarCliente(id: string) {
+    const manuales = (draft.conceptos ?? []).filter((c) => !c.viajeId);
+    if (viajeOrigen) {
+      const nuevoCliente = filteredClientes.find((c) => c.id === id);
+      const fuenteViajes = viajes.length > 0 ? viajes : [viajeOrigen];
+      setDraft((prev) => ({
+        ...prev,
+        clienteId: id,
+        viajeIds: [viajeOrigen.id],
+        facturarPorTramo: false,
+        tramos: [],
+        conceptos: sincronizarConceptosConViajes(
+          manuales,
+          [],
+          [viajeOrigen.id],
+          fuenteViajes,
+          id,
+          ivaPctConceptos,
+        ),
+        ...(hasArca
+          ? {
+              letraComprobante: facturaLetraFromCondicionIva(
+                nuevoCliente?.condicionIva ?? null,
+              ),
+            }
+          : {}),
+      }));
+      setTramosIncomplete([]);
+      setConceptosIncompletos([]);
+      setLocalError(null);
+      return;
+    }
+
     patch({
       clienteId: id,
       viajeIds: [],
       facturarPorTramo: false,
       tramos: [],
-      conceptos: (draft.conceptos ?? []).filter((c) => !c.viajeId),
+      conceptos: manuales,
     });
   }
 
@@ -1156,7 +1311,9 @@ export function FacturaCreateModal({
         <FacturaContraparteField
           clienteId={draft.clienteId}
           clientes={filteredClientes}
-          loading={viajesLoading}
+          loading={viajesLoading && !viajeOrigen && !esClienteBloqueado}
+          bloqueado={esClienteBloqueado}
+          clienteNombreBloqueado={clienteBloqueadoNombre}
           onClienteChange={cambiarCliente}
           compact
           error={faltaCliente}
@@ -1287,7 +1444,9 @@ export function FacturaCreateModal({
             <FacturaContraparteField
               clienteId={draft.clienteId}
               clientes={filteredClientes}
-              loading={viajesLoading}
+              loading={viajesLoading && !viajeOrigen && !esClienteBloqueado}
+              bloqueado={esClienteBloqueado}
+              clienteNombreBloqueado={clienteBloqueadoNombre}
               onClienteChange={cambiarCliente}
               error={faltaCliente}
             />
