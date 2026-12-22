@@ -74,6 +74,7 @@ import {
 import {
   facturacionPermiteVincular,
   liquidacionPermiteVincular,
+  viajePermiteAgregarGasto,
 } from "@/lib/viajesIndicadores";
 import { useFieldConfig } from "@/hooks/useFieldConfig";
 import type {
@@ -667,6 +668,9 @@ export function useViajeEditor(config: UseViajeEditorConfig) {
     // viaje facturado se descartaban del PATCH sin aviso (pedido NyM, 36,6 tn vs 31,16 tn).
     const clienteBloqueado = facturado;
     const transporteBloqueado = liquidado;
+    const gastosBloqueados = viajeSnapshot
+      ? !viajePermiteAgregarGasto(viajeSnapshot)
+      : false;
 
     // precioTransportistaIvaIncluidoPct se bloquea solo por liquidación vigente (no por
     // facturación al cliente, eje independiente) — mismo criterio que el backend, para
@@ -758,7 +762,7 @@ export function useViajeEditor(config: UseViajeEditorConfig) {
                 ? tramosTransportistaDraftToApi(draft.tramosTransportista)
                 : [],
             ...(transporteBloqueado ? {} : gananciaBrutaManualPayloadFromDraft(draft)),
-            otrosGastos: transporteBloqueado ? undefined : draft.otrosGastos.map(otroGastoDraftToApi).filter(Boolean),
+            otrosGastos: gastosBloqueados ? undefined : draft.otrosGastos.map(otroGastoDraftToApi).filter(Boolean),
             pagosTransportista: transporteBloqueado ? undefined : (externo ? pagosTransportistaApi : []),
             clientes: clientesBloqueados
               ? undefined
