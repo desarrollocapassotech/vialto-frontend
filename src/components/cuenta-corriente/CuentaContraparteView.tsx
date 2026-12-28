@@ -31,6 +31,7 @@ import { listadoTablaHeadRowClass, listadoTablaThClass } from '@/lib/listadoTabl
  */
 const listadoTablaTdClass = 'h-8 px-3 py-1 text-vialto-charcoal md:px-4';
 import { formatCurrencyArFromNumber } from '@/lib/currencyMask';
+import { esProveedorFlete } from '@/lib/proveedorTipo';
 import { friendlyError } from '@/lib/friendlyError';
 import {
   fetchMovimientos,
@@ -247,12 +248,14 @@ export function CuentaContraparteView({
     !soloLectura &&
     tenant != null &&
     (tipoContraparte === 'cliente' ? !ventasNacenDeFacturas(modulos) : true);
-  // Transportista con Liquidaciones: la compra no reemplaza a la liquidación del flete.
+  // Transportista o intermediario con Liquidaciones: la compra no reemplaza a la liquidación del flete.
   const avisoCompra =
     tipoContraparte === 'proveedor' &&
-    (proveedorTipo ?? 'transportista') === 'transportista' &&
+    esProveedorFlete(proveedorTipo ?? 'transportista') &&
     comprasNacenDeLiquidaciones(modulos)
-      ? 'El flete del viaje se carga con su liquidación. Usá la compra para facturas extra del transportista (ej. un cambio de destino).'
+      ? `El flete del viaje se carga con su liquidación. Usá la compra para facturas extra del ${
+          proveedorTipo === 'intermediario' ? 'intermediario' : 'transportista'
+        } (ej. un cambio de destino).`
       : null;
   // "Ver factura/liquidación" solo si la empresa tiene el módulo (si no, no puede abrirla).
   // En solo lectura del superadmin no: se abren por rutas de la empresa propia.

@@ -1,7 +1,8 @@
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useAuth, useOrganization } from '@clerk/clerk-react';
 import { apiJson } from '@/lib/api';
 import { useCurrentTenant } from '@/hooks/useCurrentTenant';
+import { QUERY_PROVEEDORES_FLETE } from '@/lib/proveedorTipo';
 import type {
   Cliente,
   Chofer,
@@ -16,7 +17,10 @@ type MaestroDataContextValue = {
   clientes: Cliente[];
   choferes: Chofer[];
   destinatarios: Destinatario[];
+  /** Solo proveedores de tipo `transportista` (Choferes, Vehículos, empresas con ARCA). */
   transportistas: Transportista[];
+  /** Proveedores habilitados para asignar viajes y liquidar (`transportista` + `intermediario`). */
+  proveedoresFlete: Transportista[];
   vehiculos: Vehiculo[];
   direccionesEntrega: DireccionEntrega[];
   loading: boolean;
@@ -44,10 +48,14 @@ export function MaestroDataProvider({ children }: { children: React.ReactNode })
   const [clientes, setClientes] = useState<Cliente[]>([]);
   const [choferes, setChoferes] = useState<Chofer[]>([]);
   const [destinatarios, setDestinatarios] = useState<Destinatario[]>([]);
-  const [transportistas, setTransportistas] = useState<Transportista[]>([]);
+  const [proveedoresFlete, setProveedoresFlete] = useState<Transportista[]>([]);
   const [vehiculos, setVehiculos] = useState<Vehiculo[]>([]);
   const [direccionesEntrega, setDireccionesEntrega] = useState<DireccionEntrega[]>([]);
   const [loading, setLoading] = useState(false);
+  const transportistas = useMemo(
+    () => proveedoresFlete.filter((t) => (t.tipo ?? 'transportista') === 'transportista'),
+    [proveedoresFlete],
+  );
 
   /** Evita un frame con listas vacías y `loading: false` antes del fetch. */
   useLayoutEffect(() => {
@@ -65,7 +73,7 @@ export function MaestroDataProvider({ children }: { children: React.ReactNode })
       setClientes([]);
       setChoferes([]);
       setDestinatarios([]);
-      setTransportistas([]);
+      setProveedoresFlete([]);
       setVehiculos([]);
       setDireccionesEntrega([]);
       return;
@@ -77,7 +85,7 @@ export function MaestroDataProvider({ children }: { children: React.ReactNode })
           apiJson<Cliente[]>('/api/clientes', () => getTokenRef.current()),
           apiJson<Chofer[]>('/api/choferes', () => getTokenRef.current()),
           apiJson<Destinatario[]>('/api/destinatarios', () => getTokenRef.current()),
-          apiJson<Transportista[]>('/api/transportistas', () => getTokenRef.current()),
+          apiJson<Transportista[]>(`/api/transportistas?${QUERY_PROVEEDORES_FLETE}`, () => getTokenRef.current()),
           apiJson<Vehiculo[]>('/api/vehiculos', () => getTokenRef.current()),
           apiJson<DireccionEntrega[]>('/api/direcciones-entrega', () => getTokenRef.current()),
         ]);
@@ -85,7 +93,7 @@ export function MaestroDataProvider({ children }: { children: React.ReactNode })
           setClientes(c);
           setChoferes(ch);
           setDestinatarios(d);
-          setTransportistas(t);
+          setProveedoresFlete(t);
           setVehiculos(v);
           setDireccionesEntrega(de);
         }
@@ -118,8 +126,8 @@ export function MaestroDataProvider({ children }: { children: React.ReactNode })
   };
 
   const refreshTransportistas = async (): Promise<Transportista[]> => {
-    const data = await apiJson<Transportista[]>('/api/transportistas', () => getTokenRef.current());
-    setTransportistas(data);
+    const data = await apiJson<Transportista[]>(`/api/transportistas?${QUERY_PROVEEDORES_FLETE}`, () => getTokenRef.current());
+    setProveedoresFlete(data);
     return data;
   };
 
@@ -142,6 +150,7 @@ export function MaestroDataProvider({ children }: { children: React.ReactNode })
         choferes,
         destinatarios,
         transportistas,
+        proveedoresFlete,
         vehiculos,
         direccionesEntrega,
         loading,

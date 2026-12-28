@@ -369,9 +369,9 @@ export interface VehiculoKmEdicion {
 }
 
 /** Espejo de `PROVEEDOR_TIPOS` del backend (`shared/util/proveedor-tipo.ts`). */
-export type ProveedorTipo = 'transportista' | 'taller' | 'otro';
+export type ProveedorTipo = 'transportista' | 'intermediario' | 'taller' | 'otro';
 
-/** Proveedor (tabla `transportistas`): transportista, taller u otro. */
+/** Proveedor (tabla `transportistas`): transportista, intermediario, taller u otro. */
 export interface Transportista {
   id: string;
   tenantId: string;
@@ -384,9 +384,10 @@ export interface Transportista {
   condicionIva: number | null;
   condicionTributaria: string | null;
   /**
-   * Tipo de proveedor (nov 2026): la tabla guarda todos los proveedores de la empresa.
-   * Solo `transportista` se ofrece en Viajes/Liquidaciones/Choferes/Vehículos y solo
-   * `taller` en las órdenes de trabajo. Ver `lib/proveedorTipo.ts`.
+   * Tipo de proveedor: la tabla guarda todos los proveedores de la empresa.
+   * `transportista` e `intermediario` se ofrecen en Viajes y Liquidaciones (sin ARCA);
+   * solo `transportista` en Choferes y Vehículos; y solo `taller` en órdenes de trabajo.
+   * Ver `lib/proveedorTipo.ts`.
    */
   tipo: ProveedorTipo;
   /** Solo tipo `otro`: nombre del tipo que cargó la empresa (ej. "Combustible"). */

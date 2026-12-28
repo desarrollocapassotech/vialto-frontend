@@ -14,6 +14,7 @@ import {
   ViajeOperacionTipoFieldset,
   type ViajeOperacionModo,
 } from "@/components/viajes/ViajeOperacionTipoFieldset";
+import { TransportistaEfectivoField } from "@/components/viajes/TransportistaEfectivoField";
 import {
   ViajeGananciaBrutaManualFieldset,
   type GananciaBrutaManualDraftSlice,
@@ -56,6 +57,7 @@ interface Props {
   transportistaId: string;
   onTransportistaIdChange: (id: string) => void;
   transportistas: Transportista[];
+  mostrarTipoTransportista?: boolean;
   fieldErrorTransportistaId?: string;
   onNuevoTransportista: () => void;
 
@@ -154,6 +156,7 @@ export function ViajeCreateStep2Operacion({
   transportistaId,
   onTransportistaIdChange,
   transportistas,
+  mostrarTipoTransportista = false,
   fieldErrorTransportistaId,
   onNuevoTransportista,
   desgloseActivo,
@@ -243,6 +246,8 @@ export function ViajeCreateStep2Operacion({
                 transportistas={transportistas}
                 value={transportistaId}
                 onChange={onTransportistaIdChange}
+                mostrarTipo={mostrarTipoTransportista}
+                tenantId={tenantId || undefined}
                 inputClassName={conBordeError(inputClass, !!fieldErrorTransportistaId)}
                 placeholderCerrado={tl.propio ? `Elegí ${transpFrase}…` : "Elegí un transporte / porteador…"}
                 placeholderBuscar={tl.propio ? `Buscar ${transpFrase}…` : "Buscar transporte / porteador…"}
@@ -266,54 +271,21 @@ export function ViajeCreateStep2Operacion({
               </div>
             )}
             </div>
-            {transportistaId && (
-              <div className="flex flex-col gap-2 rounded border border-black/10 bg-vialto-mist/40 px-3 py-3">
-                <span className={fieldLabelClass}>
-                  ¿El {transpFrase} seleccionado realiza el flete?
-                </span>
-                <div className="flex gap-5">
-                  <label className="flex cursor-pointer items-center gap-2 text-sm">
-                    <input
-                      type="radio"
-                      name="realiza-flete-create"
-                      checked={realizaFlete}
-                      onChange={() => onRealizaFleteChange(true)}
-                      className="accent-vialto-charcoal"
-                    />
-                    Sí
-                  </label>
-                  <label className="flex cursor-pointer items-center gap-2 text-sm">
-                    <input
-                      type="radio"
-                      name="realiza-flete-create"
-                      checked={!realizaFlete}
-                      onChange={() => onRealizaFleteChange(false)}
-                      className="accent-vialto-charcoal"
-                    />
-                    No
-                  </label>
-                </div>
-                {!realizaFlete && (
-                  <div className="flex min-w-0 flex-col gap-1 mt-1">
-                    <span className={fieldLabelClass}>
-                      {tl.singular} que realiza el flete <span className="text-red-500">*</span>
-                    </span>
-                    <TransportistaSearchSelect
-                      transportistas={transportistas.filter((t) => t.id !== transportistaId)}
-                      value={transportistaEfectivoId}
-                      onChange={onTransportistaEfectivoIdChange}
-                      inputClassName={conBordeError(inputClass, !!transportistaEfectivoError)}
-                      aria-label={`${tl.singular} que realiza el flete`}
-                      onNuevo={onNuevoTransportista}
-                    />
-                    <FaltaCampo
-                      show={!!transportistaEfectivoError}
-                      texto={transportistaEfectivoError ?? undefined}
-                    />
-                  </div>
-                )}
-              </div>
-            )}
+            <TransportistaEfectivoField
+              transportistaId={transportistaId}
+              transportistas={transportistas}
+              realizaFlete={realizaFlete}
+              transportistaEfectivoId={transportistaEfectivoId}
+              error={transportistaEfectivoError}
+              onRealizaFleteChange={onRealizaFleteChange}
+              onTransportistaEfectivoIdChange={onTransportistaEfectivoIdChange}
+              labelSingular={tl.singular}
+              transpFrase={transpFrase}
+              radioGroupName="realiza-flete-create"
+              labelClassName={fieldLabelClass}
+              inputClassName={conBordeError(inputClass, !!transportistaEfectivoError)}
+              onNuevoTransportista={onNuevoTransportista}
+            />
             {desgloseActivo ? (
               <>
                 <div

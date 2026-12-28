@@ -2,18 +2,33 @@ import type { ProveedorTipo, Transportista } from "@/types/api";
 import type { TransportistaLabels } from "@/lib/transportistaLabel";
 
 /**
- * Tipos de proveedor (nov 2026). Espejo de `vialto-backend/src/shared/util/proveedor-tipo.ts`.
+ * Tipos de proveedor. Espejo de `vialto-backend/src/shared/util/proveedor-tipo.ts`.
  *
- * Base de datos → Proveedores da de alta los tres tipos. `GET /api/transportistas` sin
- * `tipo` devuelve solo transportistas (los selectores de Viajes, Liquidaciones, Choferes
- * y Vehículos no cambian); Base de datos y Cuenta corriente piden `?tipo=todos`. Los
- * talleres se leen por `/mantenimiento/talleres`.
+ * `GET /api/transportistas` sin `tipo` devuelve solo transportistas (Choferes y
+ * Vehículos); con `tipo=flete` devuelve transportistas e intermediarios (Viajes y
+ * Liquidaciones sin ARCA); Base de datos y Cuenta corriente piden `tipo=todos`.
  */
-export const PROVEEDOR_TIPOS: readonly ProveedorTipo[] = ["transportista", "taller", "otro"];
+export const PROVEEDOR_TIPOS: readonly ProveedorTipo[] = [
+  "transportista",
+  "intermediario",
+  "taller",
+  "otro",
+];
+
+/** Tipos de proveedor habilitados para asignar viajes y liquidar fletes (empresas sin ARCA). */
+export const PROVEEDOR_TIPOS_FLETE: readonly ProveedorTipo[] = [
+  "transportista",
+  "intermediario",
+];
+
+export function esProveedorFlete(tipo: ProveedorTipo | null | undefined): boolean {
+  return tipo === "transportista" || tipo === "intermediario";
+}
 
 /** "Transportista" sale del label de la empresa (ej. "Fletero"). */
 export function proveedorTipoLabel(tipo: ProveedorTipo, labels: TransportistaLabels): string {
   if (tipo === "transportista") return labels.singular;
+  if (tipo === "intermediario") return "Intermediario";
   if (tipo === "taller") return "Taller";
   return "Otro";
 }
@@ -35,9 +50,9 @@ export function etiquetaTipoProveedor(
 export type TipoProveedorElegido = { tipo: ProveedorTipo; categoria: string };
 
 /**
- * Valor del `<select>` de tipo: `transportista`, `taller`, `cat:<nombre>` (tipo propio ya
- * usado) o `nuevo` (escribir uno). Un "otro" sin nombre no tiene opción propia: muestra el
- * campo para escribirlo.
+ * Valor del `<select>` de tipo: `transportista`, `intermediario`, `taller`, `cat:<nombre>`
+ * (tipo propio ya usado) o `nuevo` (escribir uno). Un "otro" sin nombre no tiene opción
+ * propia: muestra el campo para escribirlo.
  */
 export function valorSelectTipo(t: TipoProveedorElegido, categorias: string[], nuevo: boolean): string {
   if (t.tipo !== "otro") return t.tipo;
@@ -47,9 +62,14 @@ export function valorSelectTipo(t: TipoProveedorElegido, categorias: string[], n
 }
 
 /** Opciones del filtro de tipo del listado (tipos + categorías propias). */
-export function opcionesFiltroTipo(labels: TransportistaLabels, categorias: string[]) {
+export function opcionesFiltroTipo(
+  labels: TransportistaLabels,
+  categorias: string[],
+  incluirIntermediario = true,
+) {
   return [
     { id: "transportista", label: proveedorTipoLabel("transportista", labels) },
+    ...(incluirIntermediario ? [{ id: "intermediario", label: "Intermediario" }] : []),
     { id: "taller", label: "Taller" },
     ...categorias.map((c) => ({ id: `cat:${c}`, label: c })),
   ];
@@ -58,12 +78,16 @@ export function opcionesFiltroTipo(labels: TransportistaLabels, categorias: stri
 /** Para qué se usa cada tipo (texto de ayuda debajo del selector de tipo). */
 export const AYUDA_TIPO: Record<ProveedorTipo, string> = {
   transportista: "Se puede asignar a viajes, choferes y vehículos, y liquidarle fletes.",
+  intermediario: "Se puede asignar a viajes y liquidarle fletes.",
   taller: "Se puede elegir en las órdenes de trabajo de Mantenimiento.",
   otro: "Cualquier otro proveedor, para llevar su cuenta corriente.",
 };
 
 /** Query de los listados que tienen que traer todos los tipos. */
 export const QUERY_TODOS_LOS_PROVEEDORES = "tipo=todos";
+
+/** Query para traer proveedores habilitados para fletes (transportistas + intermediarios). */
+export const QUERY_PROVEEDORES_FLETE = "tipo=flete";
 
 /**
  * Opciones para un selector: solo los activos, más el que ya está elegido (aunque esté

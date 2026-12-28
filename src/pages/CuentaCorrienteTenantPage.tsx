@@ -12,7 +12,7 @@ import { TransportistaModal } from '@/components/viajes/TransportistaModal';
 import { CuentaContraparteView } from '@/components/cuenta-corriente/CuentaContraparteView';
 import { pageTitleClass } from '@/lib/listadoTabla';
 import { apiJson } from '@/lib/api';
-import { QUERY_TODOS_LOS_PROVEEDORES } from '@/lib/proveedorTipo';
+import { esProveedorFlete, QUERY_TODOS_LOS_PROVEEDORES } from '@/lib/proveedorTipo';
 import { type TipoContraparte } from '@/lib/cuentaCorriente';
 import type { Cliente, Transportista } from '@/types/api';
 import { ViewModalShell } from '@/components/ui/ViewModalShell';
@@ -363,7 +363,7 @@ export function CuentaCorrienteTenantPage({ tenantId, soloLectura = false, modul
             setSearchParams(urlDe('proveedor', t.id));
             setQuickCreate(null);
             void proveedoresApi.refresh();
-            if (t.tipo === 'transportista') void maestro.refreshTransportistas();
+            if (esProveedorFlete(t.tipo)) void maestro.refreshTransportistas();
           }}
         />
       )}

@@ -47,7 +47,8 @@ import {
   type ViajeMonedaCodigo,
 } from "@/lib/currencyMask";
 import { friendlyError } from "@/lib/friendlyError";
-import { canAccessStock } from "@/lib/tenantModules";
+import { canAccessEmisionLiquidoProductoArca, canAccessStock } from "@/lib/tenantModules";
+import { QUERY_PROVEEDORES_FLETE } from "@/lib/proveedorTipo";
 import {
   choferesFlotaPropia,
   choferesParaTransportistaExterno,
@@ -401,15 +402,20 @@ export function ViajeCreatePage() {
     return [...choferes, ...localChoferesRapidos.filter((c) => !ids.has(c.id))];
   }, [choferes, localChoferesRapidos]);
 
+  const tieneLiquidoArca = canAccessEmisionLiquidoProductoArca(tenantEfectivo?.modules ?? []);
   const transportistas = useMemo(() => {
-    const base = tenantId ? localTransportistas : maestro.transportistas;
-    const ids = new Set(base.map((t) => t.id));
-    return [...base, ...sessionTransportistas.filter((t) => !ids.has(t.id))];
+    const base = tenantId ? localTransportistas : maestro.proveedoresFlete;
+    const permitidos = tieneLiquidoArca
+      ? base.filter((t) => (t.tipo ?? "transportista") === "transportista")
+      : base;
+    const ids = new Set(permitidos.map((t) => t.id));
+    return [...permitidos, ...sessionTransportistas.filter((t) => !ids.has(t.id))];
   }, [
     tenantId,
     localTransportistas,
-    maestro.transportistas,
+    maestro.proveedoresFlete,
     sessionTransportistas,
+    tieneLiquidoArca,
   ]);
 
   const vehiculos = useMemo(() => {
@@ -475,7 +481,7 @@ export function ViajeCreatePage() {
               () => getToken(),
             ),
             apiJson<Transportista[]>(
-              `/api/platform/transportistas?tenantId=${encodeURIComponent(tenantId)}`,
+              `/api/platform/transportistas?tenantId=${encodeURIComponent(tenantId)}&${QUERY_PROVEEDORES_FLETE}`,
               () => getToken(),
             ),
             apiJson<Vehiculo[]>(
@@ -1378,6 +1384,7 @@ export function ViajeCreatePage() {
                   if (id) setError(null);
                 }}
                 transportistas={transportistas}
+                mostrarTipoTransportista={!tieneLiquidoArca}
                 fieldErrorTransportistaId={fieldErrors.transportistaId ?? (marcaOp("transportista") ? FALTA : undefined)}
                 onNuevoTransportista={() => setQuickCreate("transportista")}
                 desgloseActivo={desgloseActivo}
@@ -1610,6 +1617,7 @@ export function ViajeCreatePage() {
         <TransportistaModal
           getToken={getToken}
           tenantId={tenantId || undefined}
+          soloTiposFlete={!tieneLiquidoArca}
           onClose={() => setQuickCreate(null)}
           onSaved={(t) => {
             setSessionTransportistas((prev) => [...prev, t]);

@@ -14,6 +14,7 @@ import type { PaisCodigo } from '@/lib/ciudades';
 import type { Transportista } from '@/types/api';
 import { useTransportistaLabels } from '@/hooks/useTransportistaLabels';
 import type { TipoProveedorElegido } from '@/lib/proveedorTipo';
+import { canAccessEmisionLiquidoProductoArca } from '@/lib/tenantModules';
 import { ProveedorTipoSelect } from '@/components/transportistas/ProveedorTipoSelect';
 import { AvisoSinDatosFiscales } from '@/components/transportistas/AvisoSinDatosFiscales';
 import { transportistaEnFrase } from '@/lib/transportistaLabel';
@@ -37,6 +38,7 @@ export function TransportistaModal({
   tenantId,
   stacked,
   elegirTipo = false,
+  soloTiposFlete = false,
 }: {
   getToken: () => Promise<string | null>;
   onClose: () => void;
@@ -44,13 +46,16 @@ export function TransportistaModal({
   tenantId?: string;
   stacked?: boolean;
   elegirTipo?: boolean;
+  /** true = selector restringido a Transportista e Intermediario (alta desde Viajes). */
+  soloTiposFlete?: boolean;
 }) {
   const labels = useTransportistaLabels(tenantId);
   const [tipoElegido, setTipoElegido] = useState<TipoProveedorElegido>({
     tipo: 'transportista',
     categoria: '',
   });
-  const tipo = elegirTipo ? tipoElegido.tipo : 'transportista';
+  const conSelectorTipo = elegirTipo || soloTiposFlete;
+  const tipo = conSelectorTipo ? tipoElegido.tipo : 'transportista';
   const esTransportista = tipo === 'transportista';
   const [nombre, setNombre] = useState('');
   const [pais, setPais] = useState<PaisCodigo | ''>('');
@@ -71,6 +76,7 @@ export function TransportistaModal({
 
   const { isVisible } = useFieldConfig('transportistas');
   const { paisFijo, loading: paisFijoLoading, tenant: tenantEfectivo } = useTenantPaisFijo(tenantId);
+  const tieneLiquidoArca = canAccessEmisionLiquidoProductoArca(tenantEfectivo?.modules ?? []);
   const paisVisible = isVisible('alta_transportista', 'pais') && !paisFijo;
   const idFiscalVisible = isVisible('alta_transportista', 'idFiscal');
   const condicionVisible = isVisible('alta_transportista', 'condicionIvaTributaria');
@@ -216,7 +222,7 @@ export function TransportistaModal({
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {elegirTipo && (
+            {conSelectorTipo && (
               <label className="flex flex-col gap-1 sm:col-span-2">
                 <span className={L}>Tipo <span className="text-red-500">*</span></span>
                 <ProveedorTipoSelect
@@ -227,6 +233,8 @@ export function TransportistaModal({
                   inputClassName={`${I} border-black/15`}
                   error={!!fieldErrors.categoria}
                   mostrarAyuda={false}
+                  incluirIntermediario={!tieneLiquidoArca}
+                  soloTiposFlete={soloTiposFlete}
                 />
               </label>
             )}

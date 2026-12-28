@@ -1,4 +1,4 @@
-﻿import { useAuth } from "@clerk/clerk-react";
+import { useAuth } from "@clerk/clerk-react";
 import { formatIdFiscal } from "@/lib/ciudades/paises";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -19,6 +19,8 @@ import { ViajesListadoHeaderFiltro } from "@/components/viajes/ViajesListadoHead
 import { useFieldConfig } from "@/hooks/useFieldConfig";
 import { useIdFiscalLabel } from "@/hooks/useIdFiscalLabel";
 import { useTransportistaLabels } from "@/hooks/useTransportistaLabels";
+import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { canAccessEmisionLiquidoProductoArca } from "@/lib/tenantModules";
 import { etiquetaTipoProveedor, opcionesFiltroTipo } from "@/lib/proveedorTipo";
 import { useCategoriasProveedor } from "@/hooks/useCategoriasProveedor";
 import type { PaginatedMeta, Transportista } from "@/types/api";
@@ -61,6 +63,8 @@ export function TransportistasTenantPage() {
   const telefonoVisible = isVisible("detalle_transportista", "telefono");
   const idFiscalLabel = useIdFiscalLabel();
   const labels = useTransportistaLabels();
+  const { tenant } = useCurrentTenant();
+  const incluirIntermediario = !canAccessEmisionLiquidoProductoArca(tenant?.modules ?? []);
   const categorias = useCategoriasProveedor();
 
   // Estados de los filtros de columna
@@ -249,7 +253,7 @@ export function TransportistasTenantPage() {
                   aria-label="Filtrar por tipo de proveedor"
                 >
                   <option value="todos">Todos</option>
-                  {opcionesFiltroTipo(labels, categorias).map((o) => (
+                  {opcionesFiltroTipo(labels, categorias, incluirIntermediario).map((o) => (
                     <option key={o.id} value={o.id}>
                       {o.label}
                     </option>
