@@ -137,10 +137,10 @@ export const AYUDAS_MAESTROS = {
   // ─── Proveedores ──────────────────────────────────────────────────────────
   proveedores: {
     pasos: [
-      { titulo: 'Proveedores', texto: 'Quienes te dan un servicio: transportistas, talleres o cualquier otro proveedor.' },
+      { titulo: 'Proveedores', texto: 'Quienes te dan un servicio: transportistas, intermediarios, talleres o cualquier otro proveedor.' },
       { titulo: 'Buscar', texto: 'Escribí el nombre, el CUIT o el teléfono. La lista se achica sola.', en: buscador('Buscar') },
       { titulo: 'Agregar', texto: 'Tocá acá para cargar un proveedor nuevo.', en: boton('Crear proveedor') },
-      { titulo: 'Por tipo', texto: 'Elegí ver solo transportistas, talleres u otro tipo de proveedor.', en: primero(filtroDe('Tipo'), boton('Filtros')) },
+      { titulo: 'Por tipo', texto: 'Elegí ver solo transportistas, intermediarios, talleres u otro tipo de proveedor.', en: primero(filtroDe('Tipo'), boton('Filtros')) },
       pasoEstado('proveedores'),
       pasoLimpiar,
       { titulo: 'La lista', texto: 'Tocá un renglón para ver, editar o desactivar al proveedor.', en: tabla },
@@ -151,7 +151,7 @@ export const AYUDAS_MAESTROS = {
   'proveedor-ver': {
     pasos: [
       { titulo: 'El proveedor', texto: 'Todos los datos que tenés cargados de este proveedor. Acá solo se miran.' },
-      { titulo: 'Tipo', texto: 'Si es transportista, taller u otro. De eso depende dónde lo podés elegir.', en: dato('Tipo') },
+      { titulo: 'Tipo', texto: 'Si es transportista, intermediario, taller u otro. De eso depende dónde lo podés elegir.', en: dato('Tipo') },
       { titulo: 'Estado', texto: 'Si está inactivo no aparece para elegirlo, pero conserva todo lo cargado.', en: dato('Estado') },
       { titulo: 'PAUT', texto: 'Un dato del transportista que va en la Nómina del viaje.', en: dato('PAUT') },
       pasoEditarDatos,
@@ -160,7 +160,7 @@ export const AYUDAS_MAESTROS = {
   'proveedor-crear': {
     pasos: [
       { titulo: 'Nuevo proveedor', texto: 'Solo el tipo y el nombre son obligatorios. Lo demás lo podés completar después.' },
-      { titulo: 'Tipo', texto: 'Elegí si es transportista, taller u otro. Abajo te dice para qué se usa cada uno.', en: campo('Tipo') },
+      { titulo: 'Tipo', texto: 'Elegí si es transportista, intermediario, taller u otro. Abajo te dice para qué se usa cada uno.', en: campo('Tipo') },
       { titulo: 'Nombre', texto: 'El nombre o la razón social, como lo querés ver en las listas.', en: campo('Nombre') },
       pasoIdFiscal('liquidarle o llevar su cuenta'),
       pasoCondicion,

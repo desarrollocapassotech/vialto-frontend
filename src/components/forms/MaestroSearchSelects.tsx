@@ -1,7 +1,8 @@
 import { SearchableEntitySelect } from '@/components/forms/SearchableEntitySelect';
 import { formatIdFiscal } from '@/lib/ciudades/paises';
 import { labelTipoVehiculo } from '@/lib/vehiculoTipos';
-import { proveedoresActivos } from '@/lib/proveedorTipo';
+import { proveedoresActivos, proveedorTipoLabel } from '@/lib/proveedorTipo';
+import { useTransportistaLabels } from '@/hooks/useTransportistaLabels';
 import {
   filtrarChoferes,
   filtrarClientesPorQuery,
@@ -271,6 +272,8 @@ export function TransportistaSearchSelect({
   'aria-label': ariaLabel,
   onNuevo,
   incluirInactivos = false,
+  mostrarTipo = false,
+  tenantId,
 }: BaseProps & {
   transportistas: Transportista[];
   value: string;
@@ -281,7 +284,11 @@ export function TransportistaSearchSelect({
   onNuevo?: () => void;
   /** Filtros de grilla: también los desactivados (tienen historial). Al cargar un dato, no. */
   incluirInactivos?: boolean;
+  /** Muestra el tipo de proveedor en la línea secundaria de cada opción (Viajes/Liquidaciones). */
+  mostrarTipo?: boolean;
+  tenantId?: string;
 }) {
+  const labels = useTransportistaLabels(tenantId);
   return (
     <SearchableEntitySelect<Transportista>
       items={incluirInactivos ? transportistas : proveedoresActivos(transportistas, value)}
@@ -292,7 +299,12 @@ export function TransportistaSearchSelect({
       inputClassName={inputClassName}
       filterItems={filtrarTransportistas}
       getPrimaryLabel={(t) => t.nombre}
-      getSecondaryLabel={(t) => (t.idFiscal ? formatIdFiscal(t.idFiscal) : t.idFiscal)}
+      getSecondaryLabel={(t) => {
+        const idFiscal = t.idFiscal ? formatIdFiscal(t.idFiscal) : t.idFiscal;
+        if (!mostrarTipo) return idFiscal;
+        const tipoLabel = proveedorTipoLabel(t.tipo ?? 'transportista', labels);
+        return [tipoLabel, idFiscal].filter(Boolean).join(' · ');
+      }}
       placeholderCerrado={placeholderCerrado}
       placeholderBuscar={placeholderBuscar}
       searchAriaLabel="Filtrar transportistas"

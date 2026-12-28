@@ -1,4 +1,4 @@
-﻿import { CargandoVialto } from "@/components/shared/CargandoVialto";
+import { CargandoVialto } from "@/components/shared/CargandoVialto";
 import { useAuth } from "@clerk/clerk-react";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
@@ -30,6 +30,7 @@ import type { ProveedorTipo, Transportista } from "@/types/api";
 import { ProveedorTipoSelect } from "@/components/transportistas/ProveedorTipoSelect";
 import { AvisoSinDatosFiscales } from "@/components/transportistas/AvisoSinDatosFiscales";
 import type { TipoProveedorElegido } from "@/lib/proveedorTipo";
+import { canAccessEmisionLiquidoProductoArca } from "@/lib/tenantModules";
 import { VencimientoPermisoInput } from "@/components/forms/VencimientoPermisoInput";
 import { TelefonoInput } from "@/components/forms/TelefonoInput";
 import { isValidPhoneNumber } from "libphonenumber-js";
@@ -74,6 +75,7 @@ export function TransportistaEditPage() {
 
   const { isVisible } = useFieldConfig("transportistas");
   const { paisFijo, loading: paisFijoLoading, tenant: tenantEfectivo } = useTenantPaisFijo(tenantId || undefined);
+  const tieneLiquidoArca = canAccessEmisionLiquidoProductoArca(tenantEfectivo?.modules ?? []);
   const paisVisible = isVisible("edicion_transportista", "pais") && !paisFijo;
   const idFiscalVisible = isVisible("edicion_transportista", "idFiscal");
   const condicionVisible = isVisible("edicion_transportista", "condicionIvaTributaria");
@@ -304,6 +306,7 @@ export function TransportistaEditPage() {
                 value={tipoElegido}
                 onChange={setTipoElegido}
                 tenantId={tenantId || undefined}
+                incluirIntermediario={!tieneLiquidoArca || tipoGuardado === "intermediario"}
                 error={!!fieldErrors.categoria}
               />
               <CrudFieldError message={fieldErrors.categoria} />

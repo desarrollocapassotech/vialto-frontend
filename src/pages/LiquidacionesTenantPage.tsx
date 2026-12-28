@@ -408,7 +408,7 @@ export function LiquidacionesTenantPage() {
   const tenants = useTenantsList();
   const puedeOperarLiquidaciones = usePuedeOperar("liquidaciones");
   const { filtroEmpresa, onChangeTenant } = useTenantFiltroUrl();
-  const { tenant, transportistas, refreshTransportistas, refreshClientes } =
+  const { tenant, transportistas: transportistasBase, proveedoresFlete, refreshTransportistas, refreshClientes } =
     useMaestroData();
 
   const isSuperAdmin = Boolean(
@@ -434,6 +434,7 @@ export function LiquidacionesTenantPage() {
     ? (tenants?.find((t) => t.clerkOrgId === activeTenantId)?.modules ?? [])
     : (tenant?.modules ?? []);
   const hasArca = canAccessEmisionLiquidoProductoArca(empresaModules);
+  const transportistas = hasArca ? transportistasBase : proveedoresFlete;
   const empresaTenant = isSuperAdmin
     ? tenants?.find((t) => t.clerkOrgId === activeTenantId)
     : tenant;
@@ -1412,6 +1413,8 @@ export function LiquidacionesTenantPage() {
                 <TransportistaSearchSelect
                   id="liquidaciones-col-filtro-transportista"
                   incluirInactivos
+                  mostrarTipo={!hasArca}
+                  tenantId={isSuperAdmin && activeTenantId ? activeTenantId : undefined}
                   transportistas={transportistas}
                   value={transportistaFilter}
                   onChange={(id) => aplicarFiltroTransportista(id)}

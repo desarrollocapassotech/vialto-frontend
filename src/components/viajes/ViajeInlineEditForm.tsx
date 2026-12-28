@@ -27,7 +27,7 @@ import {
 } from '@/lib/viajesFlota';
 import { useFieldConfig } from '@/hooks/useFieldConfig';
 import { useCurrentTenant } from '@/hooks/useCurrentTenant';
-import { canAccessStock } from '@/lib/tenantModules';
+import { canAccessEmisionLiquidoProductoArca, canAccessStock } from '@/lib/tenantModules';
 import { useProductoLabels } from '@/hooks/useProductoLabels';
 import { useEffect, useMemo, useRef } from 'react';
 import type { Chofer, Cliente, Transportista, Vehiculo } from '@/types/api';
@@ -87,6 +87,7 @@ export function ViajeInlineEditForm({
   const { isVisible } = useFieldConfig("viajes");
   const { tenant } = useCurrentTenant();
   const tieneStock = canAccessStock(tenant?.modules ?? []);
+  const tieneLiquidoArca = canAccessEmisionLiquidoProductoArca(tenant?.modules ?? []);
   const mostrarUnidad = tieneStock && isVisible("edicion_viaje", "unidadCarga");
   const mostrarPeso = isVisible("edicion_viaje", "pesoCarga");
   const labelCantidad = labelCantidadViajes(tenant);
@@ -275,6 +276,7 @@ export function ViajeInlineEditForm({
                       <TransportistaSearchSelect
                         transportistas={transportistas}
                         value={draft.transportistaId}
+                        mostrarTipo={!tieneLiquidoArca}
                         onChange={(id) => set({ transportistaId: id })}
                         inputClassName={INPUT}
                         aria-label="Transporte / Porteador"

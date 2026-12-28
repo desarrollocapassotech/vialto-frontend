@@ -1782,6 +1782,8 @@ export function CrearLiquidacionManualModal({
                             if (id) setFaltaTransportista(false);
                           }}
                           incluirInactivos={Boolean(viajeInicial)}
+                          mostrarTipo={!hasLiquidoProductoArca}
+                          tenantId={tenantId}
                           inputClassName={conBordeError(inputClass, faltaTransportista)}
                           placeholderCerrado={`Elegí un ${tFrase}…`}
                           placeholderBuscar={`Buscar ${tFrase}…`}

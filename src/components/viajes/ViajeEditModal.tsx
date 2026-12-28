@@ -31,6 +31,7 @@ import {
   ViajeOperacionTipoFieldset,
   type ViajeOperacionModo,
 } from "@/components/viajes/ViajeOperacionTipoFieldset";
+import { TransportistaEfectivoField } from "@/components/viajes/TransportistaEfectivoField";
 import { ViajeFechaHoraFields } from "@/components/viajes/ViajeFechaHoraFields";
 import {
   ViajeVehiculosLista,
@@ -1254,23 +1255,27 @@ export function ViajeEditModal({
                         <TransportistaSearchSelect
                           transportistas={todosTransportistas}
                           value={draft.transportistaId}
+                          mostrarTipo={!hasLiquidoProductoArca}
+                          tenantId={tenantId}
                           placeholderCerrado={tl.propio ? `Elegí ${transpFrase}…` : "Elegí un transporte / porteador…"}
                           placeholderBuscar={tl.propio ? `Buscar ${transpFrase}…` : "Buscar transporte / porteador…"}
                           emptyListChoiceLabel={tl.propio ? `Elegí ${transpFrase}…` : "Elegí un transporte / porteador…"}
-                          onChange={(id) =>
-                            setDraft((p) =>
-                              p
-                                ? {
-                                  ...p,
-                                  transportistaId: id,
-                                  transportistaEfectivoId:
-                                    p.transportistaEfectivoId === id
-                                      ? ""
-                                      : p.transportistaEfectivoId,
-                                }
-                                : p,
-                            )
-                          }
+                          onChange={(id) => {
+                            onClearTransportistaEfectivoError?.();
+                            setDraft((p) => {
+                              if (!p) return p;
+                              const efectivo =
+                                p.transportistaEfectivoId === id
+                                  ? ""
+                                  : p.transportistaEfectivoId;
+                              return {
+                                ...p,
+                                transportistaId: id,
+                                realizaFlete: efectivo ? false : true,
+                                transportistaEfectivoId: efectivo,
+                              };
+                            });
+                          }}
                           inputClassName={inputClass}
                           disabled={datosTransporteBloqueados || saving}
                           aria-label={lblTransporte}
@@ -1324,88 +1329,47 @@ export function ViajeEditModal({
                         </div>
                       )}
                     </div>
-                    {draft.transportistaId && (
-                      <div className="flex flex-col gap-2 rounded border border-black/10 bg-vialto-mist/40 px-3 py-3">
-                        <span className={labelClass}>
-                          ¿El {transpFrase} seleccionado realiza el flete?
-                        </span>
-                        <div className="flex gap-5">
-                          <label
-                            className={`flex items-center gap-2 text-sm ${datosTransporteBloqueados ? "cursor-not-allowed text-vialto-steel/70" : "cursor-pointer"}`}
-                          >
-                            <input
-                              type="radio"
-                              disabled={datosTransporteBloqueados}
-                              name={`realiza-flete-edit-${draft.numero || "e"}`}
-                              checked={draft.realizaFlete}
-                              onChange={() => {
-                                onClearTransportistaEfectivoError?.();
-                                setDraft((p) =>
-                                  p
-                                    ? {
-                                      ...p,
-                                      realizaFlete: true,
-                                      transportistaEfectivoId: "",
-                                    }
-                                    : p,
-                                );
-                              }}
-                              className="accent-vialto-charcoal disabled:opacity-60"
-                            />
-                            Sí
-                          </label>
-                          <label
-                            className={`flex items-center gap-2 text-sm ${datosTransporteBloqueados ? "cursor-not-allowed text-vialto-steel/70" : "cursor-pointer"}`}
-                          >
-                            <input
-                              type="radio"
-                              disabled={datosTransporteBloqueados}
-                              name={`realiza-flete-edit-${draft.numero || "e"}`}
-                              checked={!draft.realizaFlete}
-                              onChange={() => {
-                                onClearTransportistaEfectivoError?.();
-                                setDraft((p) =>
-                                  p ? { ...p, realizaFlete: false } : p,
-                                );
-                              }}
-                              className="accent-vialto-charcoal disabled:opacity-60"
-                            />
-                            No
-                          </label>
-                        </div>
-                        {!draft.realizaFlete && (
-                          <div className="flex min-w-0 flex-col gap-1 mt-1">
-                            <span className={labelClass}>
-                              {tl.singular} que realiza el flete{" "}
-                              <span className="text-red-500">*</span>
-                            </span>
-                            <TransportistaSearchSelect
-                              transportistas={todosTransportistas.filter(
-                                (t) => t.id !== draft.transportistaId,
-                              )}
-                              value={draft.transportistaEfectivoId}
-                              onChange={(id) => {
-                                onClearTransportistaEfectivoError?.();
-                                setDraft((p) =>
-                                  p ? { ...p, transportistaEfectivoId: id } : p,
-                                );
-                              }}
-                              disabled={datosTransporteBloqueados || saving}
-                              inputClassName={`${inputClass}${transportistaEfectivoError
-                                  ? " border-red-400"
-                                  : ""
-                                }`}
-                              aria-label={`${tl.singular} que realiza el flete`}
-                              onNuevo={
-                                getToken && !datosTransporteBloqueados
-                                  ? () => setQuickCreate("transportista")
-                                  : undefined
-                              }
-                            />
-                          </div>
-                        )}
-                      </div>
-                    )}
+                    <TransportistaEfectivoField
+                      transportistaId={draft.transportistaId}
+                      transportistas={todosTransportistas}
+                      realizaFlete={draft.realizaFlete}
+                      transportistaEfectivoId={draft.transportistaEfectivoId}
+                      error={transportistaEfectivoError}
+                      showErrorMessage={false}
+                      disabled={datosTransporteBloqueados}
+                      selectDisabled={datosTransporteBloqueados || saving}
+                      onRealizaFleteChange={(v) => {
+                        onClearTransportistaEfectivoError?.();
+                        setDraft((p) =>
+                          p
+                            ? {
+                              ...p,
+                              realizaFlete: v,
+                              ...(v ? { transportistaEfectivoId: "" } : {}),
+                            }
+                            : p,
+                        );
+                      }}
+                      onTransportistaEfectivoIdChange={(id) => {
+                        onClearTransportistaEfectivoError?.();
+                        setDraft((p) =>
+                          p ? { ...p, transportistaEfectivoId: id } : p,
+                        );
+                      }}
+                      labelSingular={tl.singular}
+                      transpFrase={transpFrase}
+                      radioGroupName={`realiza-flete-edit-${draft.numero || "e"}`}
+                      labelClassName={labelClass}
+                      inputClassName={`${inputClass}${transportistaEfectivoError
+                        ? " border-red-400"
+                        : ""
+                        }`}
+                      onNuevoTransportista={
+                        getToken && !datosTransporteBloqueados
+                          ? () => setQuickCreate("transportista")
+                          : undefined
+                      }
+                    />
                     {desgloseActivo ? (
                       <>
                         {/* Cantidad | Precio + moneda | (% IVA) | Pago bruto en una fila. */}
@@ -2133,6 +2097,7 @@ export function ViajeEditModal({
           stacked
           getToken={getToken}
           tenantId={tenantId}
+          soloTiposFlete={!hasLiquidoProductoArca}
           onClose={() => setQuickCreate(null)}
           onSaved={(t) => {
             setLocalTransportistas((prev) => [...prev, t]);

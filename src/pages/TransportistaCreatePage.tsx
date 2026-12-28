@@ -31,6 +31,7 @@ import { ArcaPadronStatus } from "@/components/shared/ArcaPadronStatus";
 import { ProveedorTipoSelect } from "@/components/transportistas/ProveedorTipoSelect";
 import { AvisoSinDatosFiscales } from "@/components/transportistas/AvisoSinDatosFiscales";
 import type { TipoProveedorElegido } from "@/lib/proveedorTipo";
+import { canAccessEmisionLiquidoProductoArca } from "@/lib/tenantModules";
 
 export function TransportistaCreatePage() {
   const { getToken } = useAuth();
@@ -41,7 +42,10 @@ export function TransportistaCreatePage() {
   const { showToast } = useToast();
   const tipoInicial = searchParams.get("tipo");
   const [tipoElegido, setTipoElegido] = useState<TipoProveedorElegido>({
-    tipo: tipoInicial === "taller" || tipoInicial === "otro" ? tipoInicial : "transportista",
+    tipo:
+      tipoInicial === "intermediario" || tipoInicial === "taller" || tipoInicial === "otro"
+        ? tipoInicial
+        : "transportista",
     categoria: "",
   });
   const tipo = tipoElegido.tipo;
@@ -64,6 +68,7 @@ export function TransportistaCreatePage() {
 
   const { isVisible } = useFieldConfig("transportistas");
   const { paisFijo, loading: paisFijoLoading, tenant: tenantEfectivo } = useTenantPaisFijo(tenantId || undefined);
+  const tieneLiquidoArca = canAccessEmisionLiquidoProductoArca(tenantEfectivo?.modules ?? []);
   const paisVisible = isVisible("alta_transportista", "pais") && !paisFijo;
   const idFiscalVisible = isVisible("alta_transportista", "idFiscal");
   const condicionVisible = isVisible("alta_transportista", "condicionIvaTributaria");
@@ -222,6 +227,7 @@ export function TransportistaCreatePage() {
             value={tipoElegido}
             onChange={setTipoElegido}
             tenantId={tenantId || undefined}
+            incluirIntermediario={!tieneLiquidoArca}
             error={!!fieldErrors.categoria}
           />
           <CrudFieldError message={fieldErrors.categoria} />

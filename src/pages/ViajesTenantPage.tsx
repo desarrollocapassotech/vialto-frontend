@@ -64,6 +64,7 @@ import {
 } from "@/lib/arcaCbteTipo";
 import { apiJson, apiFetch, ApiError } from "@/lib/api";
 import { descargarPdfLiquidacion } from "@/lib/liquidacionContratoPdf";
+import { QUERY_PROVEEDORES_FLETE } from "@/lib/proveedorTipo";
 import { useToast } from "@/lib/toast";
 import { friendlyError } from "@/lib/friendlyError";
 import {
@@ -584,7 +585,14 @@ export function ViajesTenantPage({
   const [vehiculosP, setVehiculosP] = useState<Vehiculo[]>([]);
   const clientes = platform ? clientesP : maestro.clientes;
   const choferes = platform ? choferesP : maestro.choferes;
-  const transportistas = platform ? transportistasP : maestro.transportistas;
+  const transportistasBase = platform ? transportistasP : maestro.proveedoresFlete;
+  const transportistas = useMemo(
+    () =>
+      hasLiquidoProductoArcaResuelto
+        ? transportistasBase.filter((t) => (t.tipo ?? "transportista") === "transportista")
+        : transportistasBase,
+    [hasLiquidoProductoArcaResuelto, transportistasBase],
+  );
   const vehiculos = platform ? vehiculosP : maestro.vehiculos;
 
   const viajeApiUrl = useCallback(
@@ -971,7 +979,7 @@ export function ViajesTenantPage({
       const [c, ch, tr, vh] = await Promise.all([
         apiJson<Cliente[]>(`/api/platform/clientes?${q}`, () => getToken()),
         apiJson<Chofer[]>(`/api/platform/choferes?${q}`, () => getToken()),
-        apiJson<Transportista[]>(`/api/platform/transportistas?${q}`, () =>
+        apiJson<Transportista[]>(`/api/platform/transportistas?${q}&${QUERY_PROVEEDORES_FLETE}`, () =>
           getToken(),
         ),
         apiJson<Vehiculo[]>(`/api/platform/vehiculos?${q}`, () => getToken()),
@@ -1066,7 +1074,7 @@ export function ViajesTenantPage({
         const [c, ch, tr, vh] = await Promise.all([
           apiJson<Cliente[]>(`/api/platform/clientes?${q}`, () => getToken()),
           apiJson<Chofer[]>(`/api/platform/choferes?${q}`, () => getToken()),
-          apiJson<Transportista[]>(`/api/platform/transportistas?${q}`, () =>
+          apiJson<Transportista[]>(`/api/platform/transportistas?${q}&${QUERY_PROVEEDORES_FLETE}`, () =>
             getToken(),
           ),
           apiJson<Vehiculo[]>(`/api/platform/vehiculos?${q}`, () => getToken()),
@@ -3084,6 +3092,8 @@ export function ViajesTenantPage({
         <TransportistaSearchSelect
           id="viajes-col-filtro-transporte"
           incluirInactivos
+          mostrarTipo={!hasLiquidoProductoArcaResuelto}
+          tenantId={platform ? tid : undefined}
           transportistas={transportistasFiltroColumna}
           value={transportistaIdFiltroActivo}
           onChange={(id) => aplicarFiltroColumnaTransportista(id)}
@@ -3732,6 +3742,8 @@ export function ViajesTenantPage({
           <TransportistaSearchSelect
             id="viajes-filtro-transporte"
             incluirInactivos
+            mostrarTipo={!hasLiquidoProductoArcaResuelto}
+            tenantId={platform ? tid : undefined}
             transportistas={transportistasFiltroColumna}
             value={transportistaIdFiltroActivo}
             onChange={(id) => aplicarFiltroColumnaTransportista(id)}
@@ -4955,7 +4967,7 @@ export function ViajesTenantPage({
               getToken={getToken}
               tenantId={platform ? tid : undefined}
               tenant={!platform ? currentTenant : undefined}
-              hasLiquidoProductoArca={hasLiquidoProductoArca}
+              hasLiquidoProductoArca={hasLiquidoProductoArcaResuelto}
               hasFacturasArca={hasFacturasArca}
               onRegistrarPago={
                 operaViajes
@@ -5104,7 +5116,7 @@ export function ViajesTenantPage({
             viajeInicial={crearLiqViaje}
             rutasPlataforma={platform}
             tenantId={platform ? tid : undefined}
-            transportistas={maestro.transportistas}
+            transportistas={transportistas}
             hasLiquidoProductoArca={hasLiquidoProductoArcaResuelto}
             getToken={getToken}
             idSistemaHabilitado={idSistemaHabilitado(currentTenant)}
@@ -5137,7 +5149,7 @@ export function ViajesTenantPage({
             liquidacionExistente={emitirLiquidacion}
             rutasPlataforma={platform}
             tenantId={platform ? tid : undefined}
-            transportistas={maestro.transportistas}
+            transportistas={transportistas}
             hasLiquidoProductoArca={hasLiquidoProductoArcaResuelto}
             getToken={getToken}
             idSistemaHabilitado={idSistemaHabilitado(currentTenant)}
@@ -5169,7 +5181,7 @@ export function ViajesTenantPage({
             viajeIdsIniciales={liquidarLote.viajeIds}
             rutasPlataforma={platform}
             tenantId={platform ? tid : undefined}
-            transportistas={maestro.transportistas}
+            transportistas={transportistas}
             hasLiquidoProductoArca={hasLiquidoProductoArcaResuelto}
             getToken={getToken}
             idSistemaHabilitado={idSistemaHabilitado(currentTenant)}

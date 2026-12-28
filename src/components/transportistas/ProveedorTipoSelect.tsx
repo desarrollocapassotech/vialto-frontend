@@ -12,9 +12,10 @@ import { marcarModalModificado } from "@/lib/descarteModal";
 const CRUD_CLASS = "h-10 w-full border border-black/15 bg-white px-3 text-sm";
 
 /**
- * Selector de tipo de proveedor: Transportista, Taller, los tipos propios que ya usó la
- * empresa (ej. "Combustible") y "Otro…", que habilita un campo para escribir uno nuevo.
- * Un tipo nuevo queda guardado con el proveedor y aparece en la lista la próxima vez.
+ * Selector de tipo de proveedor: Transportista, Intermediario (si aplica), Taller,
+ * los tipos propios que ya usó la empresa (ej. "Combustible") y "Otro…", que habilita
+ * un campo para escribir uno nuevo. Con `soloTiposFlete` muestra solo Transportista e
+ * Intermediario (alta rápida desde Viajes).
  */
 export function ProveedorTipoSelect({
   value,
@@ -24,6 +25,8 @@ export function ProveedorTipoSelect({
   inputClassName = CRUD_CLASS,
   error,
   mostrarAyuda = true,
+  incluirIntermediario = true,
+  soloTiposFlete = false,
 }: {
   value: TipoProveedorElegido;
   onChange: (v: TipoProveedorElegido) => void;
@@ -34,14 +37,20 @@ export function ProveedorTipoSelect({
   /** Marca el campo del tipo nuevo vacío (borde rojo). */
   error?: boolean;
   mostrarAyuda?: boolean;
+  /** false = oculta "Intermediario" (empresas con ARCA). */
+  incluirIntermediario?: boolean;
+  /** true = solo Transportista e Intermediario (alta rápida desde Viajes). */
+  soloTiposFlete?: boolean;
 }) {
   const labels = useTransportistaLabels(tenantId);
   const categorias = useCategoriasProveedor(tenantId);
   // "Otro…" elegido a mano: se muestra el campo aunque el texto coincida con una existente.
   // Una categoría guardada que (todavía) no está en la lista también muestra el campo.
   const [escribiendo, setEscribiendo] = useState(false);
-  const seleccion = valorSelectTipo(value, categorias, escribiendo);
-  const mostrarInput = seleccion === "nuevo";
+  const seleccion = soloTiposFlete
+    ? (value.tipo === "intermediario" ? "intermediario" : "transportista")
+    : valorSelectTipo(value, categorias, escribiendo);
+  const mostrarInput = !soloTiposFlete && seleccion === "nuevo";
 
   function elegir(v: string) {
     marcarModalModificado();
@@ -66,13 +75,20 @@ export function ProveedorTipoSelect({
         aria-label="Tipo de proveedor"
       >
         <option value="transportista">{proveedorTipoLabel("transportista", labels)}</option>
-        <option value="taller">Taller</option>
-        {categorias.map((c) => (
-          <option key={c} value={`cat:${c}`}>
-            {c}
-          </option>
-        ))}
-        <option value="nuevo">Otro…</option>
+        {(incluirIntermediario || value.tipo === "intermediario") && (
+          <option value="intermediario">Intermediario</option>
+        )}
+        {!soloTiposFlete && (
+          <>
+            <option value="taller">Taller</option>
+            {categorias.map((c) => (
+              <option key={c} value={`cat:${c}`}>
+                {c}
+              </option>
+            ))}
+            <option value="nuevo">Otro…</option>
+          </>
+        )}
       </select>
       {mostrarInput && (
         <input
