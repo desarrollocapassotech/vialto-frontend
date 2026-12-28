@@ -204,6 +204,8 @@ export type ViajeDetalleItem = {
   destino?: string | null;
   /** Línea extra opcional (ej. "ID Propio 2: …"). */
   extra?: string | null;
+  /** Observación del viaje (se muestra en renglón aparte solo si tiene contenido). */
+  observacion?: string | null;
   importe: string;
 };
 
@@ -230,35 +232,43 @@ export function ViajesDetalleLista({
   }
   return (
     <div className="max-h-52 divide-y divide-black/5 overflow-y-auto">
-      {items.map((it) => (
-        <button
-          key={it.key}
-          type="button"
-          disabled={loadingViajeId === it.viajeId}
-          onClick={() => onVerViaje(it.viajeId)}
-          className="flex w-full items-baseline justify-between gap-4 py-1.5 pl-5 text-left hover:bg-vialto-mist/40 focus:outline-none focus-visible:bg-vialto-mist disabled:cursor-wait disabled:opacity-60"
-        >
-          <span className="min-w-0">
-            <span className="block text-xs text-vialto-charcoal">
-              Viaje #{it.numero}
-              {it.fechaCarga && (
-                <span className="ml-1.5 text-vialto-steel">{fmtFecha(it.fechaCarga)}</span>
+      {items.map((it) => {
+        const obs = it.observacion?.trim();
+        return (
+          <button
+            key={it.key}
+            type="button"
+            disabled={loadingViajeId === it.viajeId}
+            onClick={() => onVerViaje(it.viajeId)}
+            className="flex w-full items-baseline justify-between gap-4 py-1.5 pl-5 text-left hover:bg-vialto-mist/40 focus:outline-none focus-visible:bg-vialto-mist disabled:cursor-wait disabled:opacity-60"
+          >
+            <span className="min-w-0">
+              <span className="block text-xs text-vialto-charcoal">
+                Viaje #{it.numero}
+                {it.fechaCarga && (
+                  <span className="ml-1.5 text-vialto-steel">{fmtFecha(it.fechaCarga)}</span>
+                )}
+              </span>
+              {(it.origen || it.destino) && (
+                <span className="block truncate text-[11px] text-vialto-steel">
+                  {it.origen ?? "—"} → {it.destino ?? "—"}
+                </span>
+              )}
+              {it.extra && (
+                <span className="block text-[11px] text-vialto-steel">{it.extra}</span>
+              )}
+              {obs && (
+                <span className="block whitespace-pre-line break-words text-[11px] text-vialto-steel">
+                  Obs.: {obs}
+                </span>
               )}
             </span>
-            {(it.origen || it.destino) && (
-              <span className="block truncate text-[11px] text-vialto-steel">
-                {it.origen ?? "—"} → {it.destino ?? "—"}
-              </span>
-            )}
-            {it.extra && (
-              <span className="block text-[11px] text-vialto-steel">{it.extra}</span>
-            )}
-          </span>
-          <span className="shrink-0 text-sm tabular-nums text-vialto-charcoal">
-            {it.importe}
-          </span>
-        </button>
-      ))}
+            <span className="shrink-0 text-sm tabular-nums text-vialto-charcoal">
+              {it.importe}
+            </span>
+          </button>
+        );
+      })}
     </div>
   );
 }
