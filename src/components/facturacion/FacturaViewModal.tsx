@@ -355,6 +355,7 @@ export function FacturaViewModal({
           mostrarIdPropio2 && v.idPropio2?.trim()
             ? `${labelIdPropio2}: ${v.idPropio2.trim()}`
             : null,
+        observacion: v.observaciones,
         importe: fmtImporte(v.monedaMonto, Number(v.monto) || 0, 2),
       }))}
       vacio={cantViajes > 0 ? 'Sin detalle disponible.' : 'Sin viajes asociados.'}

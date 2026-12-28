@@ -409,6 +409,7 @@ export function LiquidacionViewModal({
             mostrarIdPropio2 && v?.idPropio2?.trim()
               ? `${labelIdPropio2}: ${v.idPropio2.trim()}`
               : null,
+          observacion: v?.observaciones,
           importe: fmtSignedLiquidacionMoney(Number(row.subtotal) || 0, "plus"),
         };
       })}

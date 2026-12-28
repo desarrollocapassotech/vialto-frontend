@@ -563,6 +563,7 @@ export interface ViajeFacturacionItem {
   fechaCarga: string | null;
   origen: string | null;
   destino: string | null;
+  observaciones?: string | null;
   monto: number | null;
   monedaMonto: string;
   cantidadFactura: number | null;
@@ -1107,6 +1108,7 @@ export interface LiquidacionViajeItem {
     fechaCarga: string | null;
     origen: string | null;
     destino: string | null;
+    observaciones?: string | null;
     precioTransportistaExterno?: number | null;
     precioTransportistaIvaIncluidoPct?: number | null;
     tramosTransportista?: unknown;
