@@ -27,7 +27,7 @@ export function useTenantOwnerDashboard() {
   }, [getToken]);
 
   const [period, setPeriod] = useState<DashboardPeriodKind>('month');
-  const [customFrom, setCustomFrom] = useState('2001-01-01');
+  const [customFrom, setCustomFrom] = useState(() => hoyArgentinaIso());
   const [customTo, setCustomTo] = useState(() => hoyArgentinaIso());
   const [data, setData] = useState<OwnerDashboardResponse | null>(null);
   const [loading, setLoading] = useState(false);
